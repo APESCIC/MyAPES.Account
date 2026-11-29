@@ -22,7 +22,8 @@ Route::get('/open-a-ticket/check-email', [PublicTicketEntryController::class, 'c
     ->name('tickets.public.check-email');
 Route::get('/open-a-ticket/confirm/{ticket}/{token}', GuestOpenTicketConfirmController::class)
     ->middleware(['auth', 'account.public'])
-    ->where(['ticket' => '[0-9]+', 'token' => '[A-Za-z0-9]+'])
+    ->whereNumber('ticket')
+    ->whereAlphaNumeric('token')
     ->name('tickets.public.confirm');
 Route::get('/open-a-ticket/{service}/{area}/start', [PublicTicketEntryController::class, 'start'])
     ->where(['service' => '[a-z-]+', 'area' => '[a-z_]+'])
