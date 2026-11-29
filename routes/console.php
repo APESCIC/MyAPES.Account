@@ -81,6 +81,8 @@ Schedule::command('audit:prune')->daily();
 Schedule::command('call-logs:prune')->daily();
 Schedule::command('mail:prune-log')->daily();
 Schedule::command('push:prune-log')->daily();
+Schedule::command('tickets:prune-guest-drafts')->daily();
+Schedule::command('accounts:flag-unclaimed-invited')->daily();
 Schedule::command('tickets:inbound-poll')->everyMinute()->withoutOverlapping(10);
 Schedule::command('inbound-mail:prune')->daily();
 Schedule::command('inbound-mail:empty-folders')->daily();

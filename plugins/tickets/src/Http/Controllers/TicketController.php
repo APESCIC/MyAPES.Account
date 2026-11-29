@@ -74,7 +74,7 @@ class TicketController extends Controller
             $user->can($prefix.'view-own') || $user->can($prefix.'view-all'),
             403,
         );
-        $statuses = ['open', 'in_progress', 'resolved', 'closed'];
+        $statuses = ['open', 'in_progress', 'resolved', 'closed', 'draft'];
         $filters = \App\Core\Search\ListFilterQuery::fromRequest($request, $statuses);
         $query = SupportTicket::query()
             ->forSubCore($instance->subCore->key)

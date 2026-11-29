@@ -1,5 +1,60 @@
 [
     {
+        "version": "0.82.0",
+        "date": "2026-11-29",
+        "channel": "stable",
+        "type": "minor",
+        "title": "Guest open-a-ticket form with account sign-up",
+        "summary": "Guests can open a ticket without signing in first. The form creates a Public Account and profile, emails temporary sign-in details with the ticket reference, and keeps entered fields when someone signs in from the panel.",
+        "changes": [
+            "Replace the login-first Open a ticket page with a guest form that includes a sign-in panel and keeps a session draft of entered fields.",
+            "Require profile details (name, date of birth, address, mobile, email) and consent on guest submissions; signed-in public users see their details filled without the sign-up section.",
+            "Create the ticket, invited Public Account and profile in one transaction for new emails, with audits and a welcome email that includes the ticket reference and temporary password (forced change on first sign-in).",
+            "When the email already has an account, show the same Check your email page, keep a draft ticket for seven days, and email the holder a sign-in confirmation link.",
+            "Run profile matching on new guest accounts: exact date of birth, postcode and address line 1 matches link automatically; partial matches go to the staff review queue without enumeration.",
+            "Reuse BotProtection on the form, limit guest submits to five per hour per IP and per email, and fall back to sign-in only when public registration is closed.",
+            "Flag invited accounts that never sign in after 30 days on Admin → People → Public Accounts, without deleting their tickets.",
+            "Update Help, the staff guide and the Tickets wiki for the guest form, drafts and review."
+        ],
+        "affected_areas": [
+            "Open a ticket",
+            "Public Account registration and temporary passwords",
+            "Profile matching",
+            "Admin → People → Public Accounts",
+            "Help and wiki"
+        ],
+        "categories": [
+            "added",
+            "changed"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "MINOR: replaces login-first open-a-ticket with a guest form that creates accounts and profiles; no breaking public API.",
+        "validation": [
+            "PHPUnit GuestOpenTicketFormTest, PublicOpenTicketPageTest and TicketEmbedFormTest (33 tests).",
+            "Herd preview at https://myapes-account.test for the guest form.",
+            "composer milestone:bump -- v0.82.0 --check and myapes:changelog-validate against origin/main."
+        ],
+        "known_limitations": [
+            "The v0.69.0 embed guest form remains a separate path until later Forms milestones.",
+            "Tickets without an email address remain out of scope."
+        ],
+        "rollback": "Redeploy the previous release tag (v0.81.0). Guest draft columns and invited_unclaimed_flagged_at can remain.",
+        "provenance": "Milestone v0.82.0 Beta: Guest open-a-ticket form with account sign-up, Epic #870, pull request #1075.",
+        "references": [
+            {
+                "label": "Issue #870",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/870"
+            },
+            {
+                "label": "Pull request #1075",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1075"
+            }
+        ]
+    },
+    {
         "version": "0.81.0",
         "date": "2026-11-29",
         "channel": "stable",

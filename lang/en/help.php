@@ -80,6 +80,7 @@ return [
             'pin' => 'You must set a 4–8 digit phone verification PIN. It is shown once after you save — write it down for the caller, then it disappears. The PIN is stored hashed and is never emailed, logged or printed again.',
             'email' => 'Email is optional. If you enter an email and tick the set-password option, the person gets a one-time link that expires after 72 hours. That email never includes the PIN or a password.',
             'consent' => 'Tick staff-assisted consent to record that you created the account with the person\'s agreement. The audit log stores who created it and whether the email was sent, without the PIN or password.',
+            'guest_tickets' => 'Guest open-a-ticket (v0.82.0) can create invited Public Accounts. If someone uses an email that already has an account, a draft ticket waits up to 7 days for the holder to confirm. Filter Public Accounts by Unclaimed invited (30+ days) for invited accounts that never signed in — tickets stay on the account. Partial profile matches from guest submissions appear in the same match-suggestion review queue as registration matching.',
         ],
         'call_logs' => [
             'heading' => 'Call logs',

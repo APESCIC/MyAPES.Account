@@ -40,6 +40,9 @@
                         <option value="">{{ __('admin.access.all_statuses') }}</option>
                         <option value="active" @selected(($filters['status'] ?? '') === 'active')>{{ __('admin.users.active') }}</option>
                         <option value="suspended" @selected(($filters['status'] ?? '') === 'suspended')>{{ __('admin.overview.suspended') }}</option>
+                        @if(($filters['account_type'] ?? '') === 'public')
+                            <option value="unclaimed_invited" @selected(($filters['status'] ?? '') === 'unclaimed_invited')>{{ __('admin.users.unclaimed_invited') }}</option>
+                        @endif
                     </select>
                 </div>
                 @if(($filters['account_type'] ?? '') === 'staff')
@@ -113,6 +116,9 @@
                         {{ $identityTypes[$user->identity_type] ?? 'Unknown' }}
                         @if($user->identity_type === \App\Core\Accounts\User::IDENTITY_CLOUDRON_OIDC && blank($user->oidc_sub))
                             <br><span class="status">{{ __('admin.users.pending_first_login') }}</span>
+                        @endif
+                        @if($user->invited_unclaimed_flagged_at !== null)
+                            <br><span class="status">{{ __('admin.users.unclaimed_invited') }}</span>
                         @endif
                     </td>
                     <td>{{ $user->suspended_at === null ? __('admin.users.active') : __('admin.overview.suspended') }}</td>

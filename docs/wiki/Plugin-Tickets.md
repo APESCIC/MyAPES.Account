@@ -7,12 +7,20 @@
 
 ## Open a ticket (public)
 
-From v0.65.0, `/open-a-ticket` is login-first:
+From v0.82.0, `/open-a-ticket` is a **guest form** that can also create a Public Account:
 
-1. Guests see **Public Login** and **Public Register** links, not a submit form.
-2. Signed-in public users pick a service and area on one combined form; the ticket goes straight into that service's ticket system (APES CIC, Shelter, or Pet Care). There is no triage queue.
-3. Staff Accounts cannot complete the public form.
-4. Old `/open-a-ticket/{service}/{area}/start` URLs redirect to the combined form with the service and area pre-selected (guests are sent through sign-in or Public Register first).
+1. Guests fill in their profile details (name, date of birth, address, mobile, email), pick a service and area, and submit with consent. They can use **Already have an account? Sign in** at the top; entered fields are kept in the session and restored after sign-in.
+2. A new email creates an invited Public Account, a profile, and an open ticket in one step. Sign-in details and the ticket reference are emailed (temporary password, forced change on first sign-in).
+3. If the email already belongs to a Public Account, the on-screen message is the same (“Check your email”). A **draft** ticket is held for 7 days until the holder signs in and confirms it; staff can filter drafts in each service’s ticket list.
+4. Profile matching (v0.81.0) runs on new accounts: a full date of birth + postcode + address line 1 match links automatically; partial matches go to the staff review queue without telling the guest.
+5. Signed-in public users see the form with their details filled and no sign-up section. Staff Accounts cannot complete the public form.
+6. When **Admin → Settings → General** has registration closed, the guest form falls back to sign-in only.
+7. Invited accounts that never sign in are flagged after 30 days on **Admin → People → Public Accounts** (status filter **Unclaimed invited**). Their tickets are kept.
+
+## Staff guide: drafts and matching review
+
+- **Draft tickets** (status `draft`) appear when someone used an existing account’s email. They expire after 7 days if not confirmed. Confirmations are emailed to the account holder.
+- **Profile match suggestions** from guest submissions use the same staff/admin review queues as registration matching (see the Profile matching wiki page).
 
 ## Embed a guest open-a-ticket form (v0.69.0)
 

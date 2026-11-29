@@ -42,12 +42,13 @@ class TicketEmbedFormTest extends TestCase
         ]);
     }
 
-    public function test_open_a_ticket_remains_login_first_for_guests(): void
+    public function test_open_a_ticket_is_the_guest_account_form_not_the_embed(): void
     {
         $this->get(route('tickets.public.index'))
             ->assertOk()
-            ->assertSee('data-public-open-ticket-mode="guest"', false)
-            ->assertDontSee('data-public-open-ticket-form', false);
+            ->assertSee('data-public-open-ticket-mode="form"', false)
+            ->assertSee('data-public-open-ticket-form', false)
+            ->assertSee('data-guest-sign-in-panel', false);
     }
 
     public function test_staff_cannot_use_the_embed_as_themselves(): void
