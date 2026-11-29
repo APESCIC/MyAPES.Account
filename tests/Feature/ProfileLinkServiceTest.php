@@ -11,6 +11,7 @@ use App\Services\ProfileLinkService;
 use App\Services\ProfileUnlinkService;
 use DomainException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Plugins\Tickets\Models\SupportTicket;
 use Tests\TestCase;
 
 /**
@@ -116,6 +117,49 @@ class ProfileLinkServiceTest extends TestCase
         $this->assertSame('E2 8AA', $profile->profile->postcode);
 
         $this->assertTrue(AuditLog::query()->where('event', 'profile.unlinked')->exists());
+    }
+
+    public function test_link_moves_owned_records_in_one_transaction_and_unlink_restores_them(): void
+    {
+        $account = $this->authenticatingClient([
+            'first_name' => 'Account',
+            'last_name' => 'Records',
+            'date_of_birth' => '1990-01-01',
+            'address_line_1' => '1 Account Lane',
+            'postcode' => 'N1 1AA',
+            'mobile_number' => '+447700900031',
+        ], 'records.account@example.com');
+
+        $profile = $this->profileOnlyClient([
+            'first_name' => 'Profile',
+            'last_name' => 'Records',
+            'date_of_birth' => '1988-02-02',
+            'address_line_1' => '9 Canal Road',
+            'postcode' => 'E2 8AA',
+            'mobile_number' => '+447700900032',
+        ], 'records.profile@example.com');
+
+        $ticket = SupportTicket::query()->create([
+            'sub_core_key' => 'apes-cic',
+            'user_id' => $profile->id,
+            'service_area' => 'operations_facilities',
+            'sub_category' => 'premises',
+            'subject' => 'Profile ticket',
+            'priority' => 'medium',
+            'status' => 'open',
+            'description' => 'Should move on link.',
+        ]);
+
+        $actor = User::factory()->protectedRole(AuthorizationProfile::ROLE_ADMINISTRATOR)->create();
+        $link = $this->links->link($account, $profile, $actor, 'staff_manual');
+
+        $ticket->refresh();
+        $this->assertSame($account->id, $ticket->user_id);
+        $this->assertSame([$ticket->id], $link->snapshot['records']['tickets'] ?? []);
+
+        $this->unlinks->unlink($link, $actor, 'Restore records');
+        $ticket->refresh();
+        $this->assertSame($profile->id, $ticket->user_id);
     }
 
     public function test_refuses_to_link_two_authenticating_accounts(): void

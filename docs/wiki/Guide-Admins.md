@@ -8,7 +8,7 @@
 ## Menu sections (v0.80.0)
 
 - **Overview** — account, service and plugin numbers.
-- **People** — Public Accounts, Public Profiles (profile-only), Staff Accounts. Access moved out of People into Security.
+- **People** — Public Accounts, Public Profiles (profile-only), Staff Accounts. Access moved out of People into Security. Public Profiles include **Match suggestions** for partial registration matches, plus link/unlink on the hub (v0.81.0). See [[Profile matching and account linking|Profile-matching-and-account-linking]].
 - **Security** — Overview (2FA / passkey / suspension counts and recent events), Audit log (filter and export), Access (groups, roles, permissions), Keys and secrets, Sign-in policy. Links to API clients and Webhooks (those pages stay under Settings).
 - **Modules** — Modules, Plugins, Versions.
 - **Communication** — Email Templates, Email import.
