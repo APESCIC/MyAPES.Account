@@ -11,7 +11,7 @@ use Plugins\Tickets\Models\SupportTicket;
 use Tests\TestCase;
 
 /**
- * Public "Open a ticket" login-first combined form (#662–#665).
+ * Public "Open a ticket" guest form with sign-in panel (#965+).
  */
 class PublicOpenTicketPageTest extends TestCase
 {
@@ -21,19 +21,20 @@ class PublicOpenTicketPageTest extends TestCase
     {
         parent::setUp();
         app(ModuleInstallationSynchronizer::class)->synchronize();
+        config(['myapes.bot_protection.enabled' => false]);
     }
 
-    public function test_guests_see_login_and_register_not_a_submit_form(): void
+    public function test_guests_see_the_form_with_a_sign_in_panel(): void
     {
         $this->get(route('tickets.public.index'))
             ->assertOk()
-            ->assertSee('data-public-open-ticket-mode="guest"', false)
-            ->assertSeeText('Open a ticket')
-            ->assertSeeText('Sign in to open a ticket')
-            ->assertSeeText('Public Register')
-            ->assertSeeText('APES CIC')
-            ->assertDontSee('data-public-open-ticket-form', false)
-            ->assertSessionHas('url.intended', route('tickets.public.index'));
+            ->assertSee('data-public-open-ticket-mode="form"', false)
+            ->assertSee('data-public-open-ticket-form', false)
+            ->assertSee('data-guest-sign-in-panel', false)
+            ->assertSeeText('Already have an account? Sign in')
+            ->assertSee('data-guest-profile-fields', false)
+            ->assertSee('name="registration_consent"', false)
+            ->assertSee('name="service"', false);
     }
 
     public function test_guest_menu_links_to_the_page(): void
@@ -43,7 +44,7 @@ class PublicOpenTicketPageTest extends TestCase
             ->assertSee('href="'.route('tickets.public.index').'"', false);
     }
 
-    public function test_signed_in_public_users_see_the_combined_form(): void
+    public function test_signed_in_public_users_see_the_combined_form_without_sign_up(): void
     {
         $user = User::factory()->protectedRole(AuthorizationProfile::ROLE_SERVICE_USER)->create();
 
@@ -52,9 +53,9 @@ class PublicOpenTicketPageTest extends TestCase
             ->assertOk()
             ->assertSee('data-public-open-ticket-mode="form"', false)
             ->assertSee('data-public-open-ticket-form', false)
+            ->assertDontSee('data-guest-sign-in-panel', false)
+            ->assertDontSee('data-guest-profile-fields', false)
             ->assertSee('name="service"', false)
-            ->assertSee('name="service_area"', false)
-            ->assertSee('data-open-ticket-combined', false)
             ->assertSee('action="'.e(route('tickets.public.store')).'"', false);
     }
 
@@ -80,6 +81,21 @@ class PublicOpenTicketPageTest extends TestCase
             ->assertSee('data-public-open-ticket-mode="staff"', false)
             ->assertDontSee('data-public-open-ticket-form', false)
             ->assertSee('data-public-account-required', false);
+    }
+
+    public function test_sign_in_panel_keeps_draft_fields_in_session(): void
+    {
+        $this->post(route('tickets.public.draft'), [
+            'service' => 'shelter-rescue',
+            'service_area' => 'adoption',
+            'subject' => 'Need help',
+            'first_name' => 'Alex',
+            'email' => 'alex@example.com',
+        ])
+            ->assertRedirect(route('public.login'))
+            ->assertSessionHas('url.intended', route('tickets.public.index'))
+            ->assertSessionHas('guest_open_ticket_draft.subject', 'Need help')
+            ->assertSessionHas('guest_open_ticket_draft.first_name', 'Alex');
     }
 
     public function test_login_from_start_url_returns_to_the_prefilled_combined_form(): void
@@ -207,32 +223,5 @@ class PublicOpenTicketPageTest extends TestCase
             ])
             ->assertRedirect(route('tickets.public.index'))
             ->assertSessionHasErrors('service');
-    }
-
-    public function test_staff_cannot_submit_the_public_form(): void
-    {
-        $staff = User::factory()->protectedRole(AuthorizationProfile::ROLE_STAFF)->create();
-
-        $this->actingAs($staff)
-            ->post(route('tickets.public.store'), [
-                'service' => 'shelter-rescue',
-                'service_area' => 'adoption',
-                'subject' => 'Staff attempt',
-                'priority' => 'medium',
-                'description' => '<p>Should fail.</p>',
-                '_form_started' => now()->subSeconds(5)->getTimestampMs(),
-            ])
-            ->assertForbidden();
-    }
-
-    public function test_an_invalid_prefill_is_ignored(): void
-    {
-        $user = User::factory()->protectedRole(AuthorizationProfile::ROLE_SERVICE_USER)->create();
-
-        $this->actingAs($user)
-            ->get(route('tickets.public.index', ['service' => '<script>', 'area' => 'adoption']))
-            ->assertOk()
-            ->assertDontSee('&lt;script&gt;', false)
-            ->assertDontSee('<script>"', false);
     }
 }

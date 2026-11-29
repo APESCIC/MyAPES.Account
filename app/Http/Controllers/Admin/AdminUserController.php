@@ -212,7 +212,7 @@ class AdminUserController extends Controller
                     User::IDENTITY_CLOUDRON_OIDC,
                 ]),
             ],
-            'status' => ['nullable', Rule::in(['active', 'suspended'])],
+            'status' => ['nullable', Rule::in(['active', 'suspended', 'unclaimed_invited'])],
             'protected_role' => [
                 'nullable',
                 Rule::in($profile->protectedRolesByPrecedence()),
@@ -259,6 +259,9 @@ class AdminUserController extends Controller
             $query->whereNull('suspended_at');
         } elseif (($filters['status'] ?? null) === 'suspended') {
             $query->whereNotNull('suspended_at');
+        } elseif (($filters['status'] ?? null) === 'unclaimed_invited') {
+            $query->where('account_state', User::ACCOUNT_STATE_INVITED)
+                ->whereNotNull('invited_unclaimed_flagged_at');
         }
 
         if (isset($filters['protected_role'])) {

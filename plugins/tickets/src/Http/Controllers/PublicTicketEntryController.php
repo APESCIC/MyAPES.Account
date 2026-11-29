@@ -7,20 +7,24 @@ use App\Core\Accounts\AccountClassifier;
 use App\Core\BotProtection\BotProtection;
 use App\Core\Extensions\Modules\ModulePackageRegistry;
 use App\Core\Extensions\Plugins\PluginEnablement;
+use App\Core\Settings\GeneralSettings;
 use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
+use App\Support\PrivacyNotice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Plugins\Tickets\GuestOpenTicketDraft;
+use Plugins\Tickets\GuestOpenTicketService;
 use Plugins\Tickets\TicketCategoryResolver;
 use Plugins\Tickets\TicketCreator;
 use Plugins\Tickets\TicketServiceConfiguration;
 use Plugins\Tickets\TicketsArea;
 
 /**
- * Public "Open a ticket" flow (#662–#665): login-first, combined form, auto-route by division.
+ * Public "Open a ticket" flow: guest form with account sign-up (#965–#972).
  */
 class PublicTicketEntryController extends Controller
 {
@@ -33,6 +37,8 @@ class PublicTicketEntryController extends Controller
         private readonly ModulePackageRegistry $modulePackages,
         private readonly PluginEnablement $enablement,
         private readonly AccountClassifier $accounts,
+        private readonly GuestOpenTicketDraft $draft,
+        private readonly GeneralSettings $general,
     ) {}
 
     public function index(Request $request): View|RedirectResponse
@@ -40,27 +46,41 @@ class PublicTicketEntryController extends Controller
         $services = $this->enabledServices();
         $user = $request->user();
 
-        if ($user === null) {
-            $request->session()->put('url.intended', route('tickets.public.index', $request->query()));
-
-            return view('tickets::public.index', [
-                'mode' => 'guest',
-                'services' => $services,
-                'prefillService' => null,
-                'prefillArea' => null,
-            ]);
-        }
-
-        if ($this->accounts->isStaffSide($user)) {
+        if ($user !== null && $this->accounts->isStaffSide($user)) {
             return view('tickets::public.index', [
                 'mode' => 'staff',
                 'services' => $services,
                 'prefillService' => null,
                 'prefillArea' => null,
+                'showGuestSignUp' => false,
+                'profileDefaults' => [],
+                'draft' => $this->draft,
+                'registrationOpen' => $this->general->registrationOpen(),
+                'privacyNoticeUrl' => PrivacyNotice::url(),
+                'privacyOpensExternally' => PrivacyNotice::opensExternally(),
             ]);
         }
 
         [$prefillService, $prefillArea] = $this->resolvePrefill($request, $services);
+        $showGuestSignUp = $user === null;
+        $profileDefaults = [];
+
+        if ($user !== null) {
+            $user->loadMissing('profile');
+            $profile = $user->profile;
+            $profileDefaults = [
+                'first_name' => $profile?->first_name,
+                'last_name' => $profile?->last_name,
+                'date_of_birth' => $profile?->date_of_birth?->format('d/m/Y'),
+                'address_line_1' => $profile?->address_line_1,
+                'address_line_2' => $profile?->address_line_2,
+                'town_city' => $profile?->town_city,
+                'county' => $profile?->county,
+                'postcode' => $profile?->postcode,
+                'mobile_number' => $profile?->mobile_number ?: $profile?->phone,
+                'email' => $user->email,
+            ];
+        }
 
         return view('tickets::public.index', [
             'mode' => 'form',
@@ -74,30 +94,69 @@ class PublicTicketEntryController extends Controller
             'cicWebsites' => $this->available('apes-cic')
                 ? $this->categories->websites('apes-cic')
                 : [],
+            'showGuestSignUp' => $showGuestSignUp,
+            'profileDefaults' => $profileDefaults,
+            'draft' => $this->draft,
+            'registrationOpen' => $this->general->registrationOpen(),
+            'privacyNoticeUrl' => PrivacyNotice::url(),
+            'privacyOpensExternally' => PrivacyNotice::opensExternally(),
         ]);
+    }
+
+    public function saveDraft(Request $request): RedirectResponse
+    {
+        $this->draft->put($request, $request->all());
+        $request->session()->put('url.intended', route('tickets.public.index'));
+
+        return redirect()->route('public.login');
     }
 
     public function store(
         Request $request,
         BotProtection $botProtection,
         TicketCreator $creator,
+        GuestOpenTicketService $guestOpen,
         AuditLogger $auditLogger,
     ): RedirectResponse {
         $user = $request->user();
-        abort_unless($user !== null && ! $this->accounts->isStaffSide($user), 403);
+
+        if ($user !== null) {
+            abort_unless(! $this->accounts->isStaffSide($user), 403);
+
+            $services = $this->enabledServices();
+            $serviceKeys = array_column($services, 'key');
+
+            $validated = $request->validate([
+                'service' => ['required', 'string', Rule::in($serviceKeys)],
+            ]);
+
+            $service = $validated['service'];
+            Gate::authorize(TicketsArea::forModule($service)->permission('create'));
+            $botProtection->check($request, BotProtection::TICKET);
+
+            return $creator->createFromRequest($request, $user, $service, $auditLogger);
+        }
 
         $services = $this->enabledServices();
         $serviceKeys = array_column($services, 'key');
 
-        $validated = $request->validate([
-            'service' => ['required', 'string', Rule::in($serviceKeys)],
-        ]);
+        try {
+            $result = $guestOpen->submit($request, $serviceKeys);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->draft->put($request, $request->all());
+            throw $e;
+        }
 
-        $service = $validated['service'];
-        Gate::authorize(TicketsArea::forModule($service)->permission('create'));
-        $botProtection->check($request, BotProtection::TICKET);
+        $this->draft->clear($request);
 
-        return $creator->createFromRequest($request, $user, $service, $auditLogger);
+        return redirect()
+            ->route('tickets.public.check-email')
+            ->with('guest_open_ticket_outcome', $result['outcome']);
+    }
+
+    public function checkEmail(): View
+    {
+        return view('tickets::public.check-email');
     }
 
     public function start(Request $request, string $service, string $area): RedirectResponse
@@ -154,8 +213,8 @@ class PublicTicketEntryController extends Controller
      */
     private function resolvePrefill(Request $request, array $services): array
     {
-        $service = old('service', $request->query('service'));
-        $area = old('service_area', $request->query('area'));
+        $service = old('service', $this->draft->value($request, 'service', $request->query('service')));
+        $area = old('service_area', $this->draft->value($request, 'service_area', $request->query('area')));
 
         if (! is_string($service) || ! is_string($area)) {
             return [is_string($service) ? $service : null, null];
