@@ -106,7 +106,7 @@ class AccountSecurityMatrixTest extends TestCase
                 'services' => ['apes-cic'],
                 'registration_consent' => '1',
             ])
-            ->assertRedirect(route('verification.notice'));
+            ->assertRedirect(route('public.register.profile-match'));
 
         $user = User::query()->where('email', 'matrix.ok@example.com')->sole();
         $this->assertNull($user->email_verified_at);

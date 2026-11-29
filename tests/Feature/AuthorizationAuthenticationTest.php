@@ -26,7 +26,7 @@ class AuthorizationAuthenticationTest extends TestCase
             'registration_consent' => '1',
         ]);
 
-        $response->assertRedirect(route('verification.notice'));
+        $response->assertRedirect(route('public.register.profile-match'));
         $response->assertSessionHas('myapes.authentication_method', 'password');
         $response->assertSessionHas('myapes.authorization_epoch', 1);
 

@@ -122,6 +122,18 @@ return [
         'help' => 'Help',
         'help_suffix' => 'if you need a hand.',
         'already_have_account' => 'Already have an account?',
+        'profile_match' => [
+            'title' => 'Previous APES services | MyAPES Account',
+            'description' => 'Confirm whether you have used APES services before by matching your date of birth, postcode and address.',
+            'heading' => 'Have you used APES services before?',
+            'intro' => 'If you have a client record with APES CIC, entering the details we hold on file can link your new account to it. You can skip this step and continue to email verification.',
+            'postcode' => 'Postcode',
+            'address_line_1' => 'First line of address',
+            'submit' => 'Submit',
+            'skip' => 'Skip',
+            'linked_success' => 'We linked your account to your existing APES client record. Check your email to verify your address next.',
+            'neutral_result' => 'We could not confirm a link automatically. Staff may review partial matches. Check your email to verify your address next.',
+        ],
     ],
 
     'forgot_password' => [

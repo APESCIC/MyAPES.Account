@@ -31,6 +31,7 @@ use App\Http\Controllers\Auth\ConfirmPasswordController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\OidcAuthController;
+use App\Http\Controllers\Auth\ProfileMatchController;
 use App\Http\Controllers\Auth\PublicAuthController;
 use App\Http\Controllers\Auth\PublicPasswordResetController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
@@ -206,7 +207,18 @@ Route::middleware([
                 ->name('deactivate');
         });
 
+    Route::controller(ProfileMatchController::class)->group(function (): void {
+        Route::get('/register/profile-match', 'show')->name('public.register.profile-match');
+        Route::post('/register/profile-match', 'submit')->name('public.register.profile-match.submit');
+        Route::post('/register/profile-match/skip', 'skip')->name('public.register.profile-match.skip');
+    });
+
     Route::get('/email/verify', function (Request $request) {
+        if ($request->session()->get(ProfileMatchController::SESSION_PENDING) === true
+            && $request->session()->get(ProfileMatchController::SESSION_COMPLETED) !== true) {
+            return redirect()->route('public.register.profile-match');
+        }
+
         return $request->user()->hasVerifiedEmail()
             ? redirect()->route('onboarding.edit')
             : view('auth.verify-email');

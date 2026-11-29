@@ -37,7 +37,7 @@ class RolelessApplicationCompatibilityTest extends TestCase
             'registration_consent' => '1',
         ]);
 
-        $response->assertRedirect(route('verification.notice'));
+        $response->assertRedirect(route('public.register.profile-match'));
         $user = User::query()->sole();
         $this->assertSame(User::IDENTITY_LOCAL, $user->identity_type);
         $this->assertSame(User::ROLE_SERVICE_USER, $user->accessLevel());
