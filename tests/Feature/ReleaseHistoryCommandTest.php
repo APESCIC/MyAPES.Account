@@ -299,24 +299,24 @@ class ReleaseHistoryCommandTest extends TestCase
         $this->assertSame(
             [
                 [
-                    'label' => 'Issue #868',
-                    'url' => 'https://github.com/APESCIC/MyAPES-Account/issues/868',
+                    'label' => 'Issue #869',
+                    'url' => 'https://github.com/APESCIC/MyAPES-Account/issues/869',
                 ],
                 [
-                    'label' => 'Pull request #1073',
-                    'url' => 'https://github.com/APESCIC/MyAPES-Account/pull/1073',
+                    'label' => 'Pull request #1074',
+                    'url' => 'https://github.com/APESCIC/MyAPES-Account/pull/1074',
                 ],
             ],
             $current['references'],
         );
         $currentText = strtolower(json_encode($current, JSON_THROW_ON_ERROR));
         foreach ([
-            'security',
-            'public profiles',
-            'audit log',
-            'keys and secrets',
-            'pull request #1073',
-            'issue #868',
+            'profile matching',
+            'account linking',
+            'match suggestions',
+            'date of birth',
+            'pull request #1074',
+            'issue #869',
         ] as $requiredReleaseText) {
             $this->assertStringContainsString($requiredReleaseText, $currentText);
         }

@@ -54,6 +54,7 @@ trait BuildsUserProfileHub
         UserProfileHubActions $actions,
         UserActivityTimeline $timeline,
         TotpTwoFactorService $twoFactor,
+        bool $isAdminHub = false,
     ): array {
         $tab = $this->resolveHubTab($request);
         $isOverview = $tab === 'overview';
@@ -110,8 +111,33 @@ trait BuildsUserProfileHub
             'hubOpenProfileLink' => $isAccountManagement
                 ? $this->hubOpenProfileLink($managedUser)
                 : null,
+            'hubProfileLinkRoute' => $this->hubProfileLinkRouteName($managedUser, $isAdminHub),
+            'hubProfileUnlinkRoute' => $this->hubProfileUnlinkRouteName($managedUser, $isAdminHub),
+            'hubProfileLinkParam' => $isAdminHub ? 'user' : 'client',
             'hubCanViewDateOfBirth' => $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_SENSITIVE),
         ];
+    }
+
+    private function hubProfileLinkRouteName(User $managedUser, bool $isAdminHub): string
+    {
+        if (! $isAdminHub) {
+            return 'clients.link-profile';
+        }
+
+        return $managedUser->isProfileOnly()
+            ? 'admin.public-profiles.link-profile'
+            : 'admin.public-accounts.link-profile';
+    }
+
+    private function hubProfileUnlinkRouteName(User $managedUser, bool $isAdminHub): string
+    {
+        if (! $isAdminHub) {
+            return 'clients.unlink-profile';
+        }
+
+        return $managedUser->isProfileOnly()
+            ? 'admin.public-profiles.unlink-profile'
+            : 'admin.public-accounts.unlink-profile';
     }
 
     /**

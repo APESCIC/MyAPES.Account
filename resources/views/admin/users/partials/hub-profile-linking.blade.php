@@ -1,15 +1,10 @@
 @php
     $accountUser = $accountUser ?? ($managedUser ?? $client);
-    $isAdminAccountHub = $isAdminHub ?? false;
     $canLink = $hubCanManageProfileLinking ?? false;
     $openLink = $hubOpenProfileLink ?? null;
-    $linkRoute = $isAdminAccountHub
-        ? ($accountUser->isProfileOnly() ? 'admin.public-profiles.link-profile' : 'admin.public-accounts.link-profile')
-        : 'clients.link-profile';
-    $unlinkRoute = $isAdminAccountHub
-        ? ($accountUser->isProfileOnly() ? 'admin.public-profiles.unlink-profile' : 'admin.public-accounts.unlink-profile')
-        : 'clients.unlink-profile';
-    $routeParam = $isAdminAccountHub ? 'user' : 'client';
+    $linkRoute = $hubProfileLinkRoute ?? 'clients.link-profile';
+    $unlinkRoute = $hubProfileUnlinkRoute ?? 'clients.unlink-profile';
+    $routeParam = $hubProfileLinkParam ?? 'client';
 @endphp
 @if($canLink)
     @if($openLink === null)
@@ -38,9 +33,9 @@
                     <input type="checkbox" name="confirm_unlink" value="1" required>
                     <span>{{ __('profile_matching.unlink.confirm') }}</span>
                 </label>
-                <div class="actions">
-                    <button class="danger-btn" type="submit">{{ __('profile_matching.unlink.submit') }}</button>
-                </div>
+                <p class="actions">
+                    <button type="submit" class="button button-danger">{{ __('profile_matching.unlink.action') }}</button>
+                </p>
             </form>
         </section>
     @endif

@@ -456,6 +456,7 @@ class AdminUserController extends Controller
                 $actions,
                 $timeline,
                 $twoFactor,
+                isAdminHub: true,
             ),
         ]);
     }

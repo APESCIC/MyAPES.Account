@@ -31,21 +31,25 @@ class ProfileMatchSuggestionController extends Controller
 
     public function approve(
         Request $request,
-        ProfileMatchSuggestion $suggestion,
+        int $suggestion,
         ProfileMatchSuggestionService $service,
     ): RedirectResponse {
         Gate::authorize(AuthorizationProfile::PERMISSION_CLIENT_MANAGE);
 
-        return $this->approveMatchSuggestion($request, $suggestion, $service, 'clients.match-suggestions.index');
+        $model = ProfileMatchSuggestion::query()->findOrFail($suggestion);
+
+        return $this->approveMatchSuggestion($request, $model, $service, 'clients.match-suggestions.index');
     }
 
     public function reject(
         Request $request,
-        ProfileMatchSuggestion $suggestion,
+        int $suggestion,
         ProfileMatchSuggestionService $service,
     ): RedirectResponse {
         Gate::authorize(AuthorizationProfile::PERMISSION_CLIENT_MANAGE);
 
-        return $this->rejectMatchSuggestion($request, $suggestion, $service, 'clients.match-suggestions.index');
+        $model = ProfileMatchSuggestion::query()->findOrFail($suggestion);
+
+        return $this->rejectMatchSuggestion($request, $model, $service, 'clients.match-suggestions.index');
     }
 }

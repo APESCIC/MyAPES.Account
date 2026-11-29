@@ -11,26 +11,19 @@
     <p class="muted">{{ __('profile_matching.match_queue.empty') }}</p>
 @else
     @foreach($suggestions as $row)
-        @php
-            /** @var array{suggestion: \App\Core\Accounts\ProfileMatchSuggestion, fields: list<array<string, mixed>>} $row */
-            $suggestion = $row['suggestion'];
-            $fields = $row['fields'];
-            $account = $suggestion->accountUser;
-            $profile = $suggestion->profileUser;
-        @endphp
-        <section class="panel profile-match-suggestion" aria-labelledby="suggestion-{{ $suggestion->id }}-title">
-            <h2 id="suggestion-{{ $suggestion->id }}-title">
-                {{ __('profile_matching.match_queue.score') }}: {{ $suggestion->score }}
-                · {{ __('profile_matching.match_queue.strength') }}: {{ $suggestion->strength }}
+        <section class="panel profile-match-suggestion" aria-labelledby="suggestion-{{ $row['suggestion']->id }}-title">
+            <h2 id="suggestion-{{ $row['suggestion']->id }}-title">
+                {{ __('profile_matching.match_queue.score') }}: {{ $row['suggestion']->score }}
+                · {{ __('profile_matching.match_queue.strength') }}: {{ $row['suggestion']->strength }}
             </h2>
             <p class="muted">
-                <a href="{{ route($accountShowRoute, [$accountShowParam => $account]) }}">{{ __('profile_matching.match_queue.view_account') }}</a>
+                <a href="{{ route($accountShowRoute, [$accountShowParam => $row['suggestion']->accountUser]) }}">{{ __('profile_matching.match_queue.view_account') }}</a>
                 ·
-                <a href="{{ route($profileShowRoute, [$profileShowParam => $profile]) }}">{{ __('profile_matching.match_queue.view_profile') }}</a>
+                <a href="{{ route($profileShowRoute, [$profileShowParam => $row['suggestion']->profileUser]) }}">{{ __('profile_matching.match_queue.view_profile') }}</a>
             </p>
-            @if(is_array($suggestion->matched_fields) && $suggestion->matched_fields !== [])
+            @if(is_array($row['suggestion']->matched_fields) && $row['suggestion']->matched_fields !== [])
                 <p><strong>{{ __('profile_matching.match_queue.matched_fields') }}:</strong>
-                    {{ collect($suggestion->matched_fields)->implode(', ') }}
+                    {{ collect($row['suggestion']->matched_fields)->implode(', ') }}
                 </p>
             @endif
 
@@ -43,7 +36,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach($fields as $field)
+                    @foreach($row['fields'] as $field)
                         <tr @class(['profile-match-compare--differs' => $field['differs'] ?? false])>
                             <th scope="row">{{ $field['label'] }}</th>
                             <td>{{ $field['account'] ?? __('profile_matching.link.blank') }}</td>
@@ -55,19 +48,19 @@
 
             <input type="hidden" name="_token" value="{{ csrf_token() }}" disabled>
             <div class="profile-match-suggestion__actions">
-                <form method="post" action="{{ route($approveRoute, $suggestion) }}" class="profile-match-suggestion__approve">
+                <form method="post" action="{{ route($approveRoute, $row['suggestion']) }}" class="profile-match-suggestion__approve">
                     @csrf
-                    <label for="approve-reason-{{ $suggestion->id }}">{{ __('profile_matching.match_queue.reason') }}</label>
-                    <textarea id="approve-reason-{{ $suggestion->id }}" name="reason" required maxlength="500">{{ old('reason') }}</textarea>
+                    <label for="approve-reason-{{ $row['suggestion']->id }}">{{ __('profile_matching.match_queue.reason') }}</label>
+                    <textarea id="approve-reason-{{ $row['suggestion']->id }}" name="reason" required maxlength="500">{{ old('reason') }}</textarea>
                     <p class="muted">{{ __('profile_matching.match_queue.reason_help') }}</p>
                     <div class="actions">
                         <button type="submit">{{ __('profile_matching.match_queue.approve') }}</button>
                     </div>
                 </form>
-                <form method="post" action="{{ route($rejectRoute, $suggestion) }}" class="profile-match-suggestion__reject">
+                <form method="post" action="{{ route($rejectRoute, $row['suggestion']) }}" class="profile-match-suggestion__reject">
                     @csrf
-                    <label for="reject-reason-{{ $suggestion->id }}">{{ __('profile_matching.match_queue.reason') }}</label>
-                    <textarea id="reject-reason-{{ $suggestion->id }}" name="reason" required maxlength="500"></textarea>
+                    <label for="reject-reason-{{ $row['suggestion']->id }}">{{ __('profile_matching.match_queue.reason') }}</label>
+                    <textarea id="reject-reason-{{ $row['suggestion']->id }}" name="reason" required maxlength="500"></textarea>
                     <div class="actions">
                         <button class="danger-btn" type="submit">{{ __('profile_matching.match_queue.reject') }}</button>
                     </div>

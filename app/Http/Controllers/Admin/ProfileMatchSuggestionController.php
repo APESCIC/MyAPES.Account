@@ -30,21 +30,25 @@ class ProfileMatchSuggestionController extends Controller
 
     public function approve(
         Request $request,
-        ProfileMatchSuggestion $suggestion,
+        int $suggestion,
         ProfileMatchSuggestionService $service,
     ): RedirectResponse {
         Gate::authorize('admin.public-profiles.manage');
 
-        return $this->approveMatchSuggestion($request, $suggestion, $service, 'admin.public-profiles.match-suggestions.index');
+        $model = ProfileMatchSuggestion::query()->findOrFail($suggestion);
+
+        return $this->approveMatchSuggestion($request, $model, $service, 'admin.public-profiles.match-suggestions.index');
     }
 
     public function reject(
         Request $request,
-        ProfileMatchSuggestion $suggestion,
+        int $suggestion,
         ProfileMatchSuggestionService $service,
     ): RedirectResponse {
         Gate::authorize('admin.public-profiles.manage');
 
-        return $this->rejectMatchSuggestion($request, $suggestion, $service, 'admin.public-profiles.match-suggestions.index');
+        $model = ProfileMatchSuggestion::query()->findOrFail($suggestion);
+
+        return $this->rejectMatchSuggestion($request, $model, $service, 'admin.public-profiles.match-suggestions.index');
     }
 }
