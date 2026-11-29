@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\AuthorizationCompatibilityDatabaseGuard;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -11,10 +12,13 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table): void {
             $table->foreignId('linked_into_user_id')
                 ->nullable()
-                ->after('suspended_by')
                 ->constrained('users')
                 ->nullOnDelete();
         });
+
+        // Schema::table rebuilds users on SQLite and drops authorization
+        // compatibility triggers; reinstall them like other users-altering migrations.
+        app(AuthorizationCompatibilityDatabaseGuard::class)->upgrade();
 
         Schema::create('profile_match_suggestions', function (Blueprint $table): void {
             $table->id();
@@ -68,5 +72,7 @@ return new class extends Migration
         Schema::table('users', function (Blueprint $table): void {
             $table->dropConstrainedForeignId('linked_into_user_id');
         });
+
+        app(AuthorizationCompatibilityDatabaseGuard::class)->upgrade();
     }
 };
