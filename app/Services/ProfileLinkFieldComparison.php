@@ -49,7 +49,7 @@ final class ProfileLinkFieldComparison
 
             $rows[] = [
                 'key' => $key,
-                'label' => (string) __('profile_matching.fields.'.$key),
+                'label' => (string) __("profile_matching.fields.{$key}"),
                 'account' => $left,
                 'profile' => $right,
                 'differs' => $this->normalise($left) !== $this->normalise($right),
