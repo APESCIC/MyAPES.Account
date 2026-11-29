@@ -7,8 +7,10 @@ use App\Core\Accounts\ProfileLink;
 use App\Core\Accounts\ProfileMatchSuggestion;
 use App\Core\Accounts\User;
 use App\Core\Accounts\UserProfile;
+use App\Notifications\ProfileLinkedNotification;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Links a profile-only record into an authenticating account (#960).
@@ -105,7 +107,12 @@ final class ProfileLinkService
                 'records' => $snapshot['records'] ?? [],
             ]);
 
-            return $link->fresh();
+            $fresh = $link->fresh();
+            if ($fresh !== null && is_string($account->email) && trim($account->email) !== '') {
+                Notification::send($account, new ProfileLinkedNotification($profile, $actor, $fresh));
+            }
+
+            return $fresh ?? $link;
         });
     }
 

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Concerns;
 
 use App\Core\Accounts\AuditLog;
+use App\Core\Accounts\ProfileLink;
 use App\Core\Accounts\User;
 use App\Services\AuthorizationProfile;
 use App\Services\TotpTwoFactorService;
@@ -105,6 +106,10 @@ trait BuildsUserProfileHub
                 ? $this->hubRoleLabels($managedUser)
                 : [],
             'hubCanManageAccess' => $this->hubViewerCanManageAccess($viewer, $managedUser),
+            'hubCanManageProfileLinking' => $this->hubViewerCanManageProfileLinking($viewer, $managedUser),
+            'hubOpenProfileLink' => $isAccountManagement
+                ? $this->hubOpenProfileLink($managedUser)
+                : null,
             'hubCanViewDateOfBirth' => $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_SENSITIVE),
         ];
     }
@@ -149,6 +154,33 @@ trait BuildsUserProfileHub
         } catch (\Throwable) {
             return null;
         }
+    }
+
+    protected function hubViewerCanManageProfileLinking(User $viewer, User $managedUser): bool
+    {
+        if ($viewer->suspended_at !== null) {
+            return false;
+        }
+
+        if ($viewer->can('admin.users.manage') || $viewer->can('admin.public-profiles.manage')) {
+            return ! app(AuthorizationProfile::class)->hasDirectoryProtectedEligibility($managedUser);
+        }
+
+        return $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_MANAGE)
+            && ! app(AuthorizationProfile::class)->hasDirectoryProtectedEligibility($managedUser);
+    }
+
+    protected function hubOpenProfileLink(User $managedUser): ?ProfileLink
+    {
+        return ProfileLink::query()
+            ->whereNull('unlinked_at')
+            ->where(static function ($query) use ($managedUser): void {
+                $query->where('account_user_id', $managedUser->id)
+                    ->orWhere('profile_user_id', $managedUser->id);
+            })
+            ->with(['accountUser', 'profileUser'])
+            ->latest('id')
+            ->first();
     }
 
     protected function hubViewerCanManageAccess(User $viewer, User $managedUser): bool

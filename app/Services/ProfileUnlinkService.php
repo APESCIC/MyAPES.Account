@@ -6,8 +6,10 @@ use App\Core\Accounts\ClientRecords\ClientRecordRegistry;
 use App\Core\Accounts\ProfileLink;
 use App\Core\Accounts\User;
 use App\Core\Accounts\UserProfile;
+use App\Notifications\ProfileUnlinkedNotification;
 use DomainException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 
 /**
  * Reverses a profile link within 30 days (#961 / #960 foundation).
@@ -59,14 +61,23 @@ final class ProfileUnlinkService
                 'unlinked_by' => $actor->id,
             ])->save();
 
-            $this->audit->record('profile.unlinked', $actor, $link->accountUser, [
+            $account = $link->accountUser;
+            $this->audit->record('profile.unlinked', $actor, $account, [
                 'profile_user_id' => $profile->id,
                 'profile_link_id' => $link->id,
                 'reason' => $reason,
                 'records' => $snapshot['records'] ?? [],
             ]);
 
-            return $link->fresh();
+            $fresh = $link->fresh();
+            if ($fresh !== null
+                && $account instanceof User
+                && is_string($account->email)
+                && trim($account->email) !== '') {
+                Notification::send($account, new ProfileUnlinkedNotification($profile, $fresh));
+            }
+
+            return $fresh ?? $link;
         });
     }
 

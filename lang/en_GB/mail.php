@@ -208,6 +208,27 @@ return [
         'action' => 'Open consultation',
     ],
 
+    'profile' => [
+        'linked' => [
+            'subject' => 'A client record was linked to your MyAPES Account',
+            'greeting' => 'Hello :name,',
+            'intro' => 'APES staff linked an existing client record (“:profile”) to your MyAPES Account so your sign-in and service history stay together.',
+            'data_moved' => 'Where your account had blank profile fields, we may have copied details from the linked record. Tickets, cases and other services owned by that record now appear under your account. We keep an audit trail of this change.',
+            'unexpected' => 'If you did not expect this, sign in to review your profile and contact APES support straight away. We process this under our privacy notice.',
+            'action' => 'Open Public Login',
+            'outro' => 'You do not need to reply to this email.',
+        ],
+        'unlinked' => [
+            'subject' => 'A client record was unlinked from your MyAPES Account',
+            'greeting' => 'Hello :name,',
+            'intro' => 'APES staff unlinked the client record “:profile” from your MyAPES Account within the allowed reversal window.',
+            'data_restored' => 'Profile details and service records that had moved to your account were restored to the separate profile record. Your sign-in account stays active.',
+            'unexpected' => 'If you did not expect this, sign in and contact APES support. We process this under our privacy notice.',
+            'action' => 'Open Public Login',
+            'outro' => 'You do not need to reply to this email.',
+        ],
+    ],
+
     'auth' => [
         'verify' => [
             'subject' => 'Verify your MyAPES Account email',
