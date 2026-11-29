@@ -53,6 +53,7 @@ return [
         'staff_email' => 'Staff email addresses cannot open a public ticket here. Use the staff ticket screens instead.',
         'registration_closed' => 'Public registration is closed. Sign in with your existing account to open a ticket.',
         'rate_limited' => 'Too many ticket submissions from this address. Please wait and try again later.',
+        'service_area_invalid' => 'Choose a valid service area for that service.',
     ],
     'check_email' => [
         'title' => 'Check your email',

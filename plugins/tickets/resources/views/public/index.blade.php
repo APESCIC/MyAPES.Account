@@ -18,7 +18,7 @@
             <x-public-account-required only-staff-side />
         @else
             @if($showGuestSignUp)
-                <p class="muted">{{ $registrationOpen ? __('tickets::public.intro_guest_form') : __('tickets::public.intro_guest_form_closed') }}</p>
+                <p class="muted">{{ $registrationOpen ? __('tickets::public.intro_guest_form') : __('tickets::public.intro_guest_closed') }}</p>
                 <div class="actions" data-guest-sign-in-panel>
                     <p><strong>{{ __('tickets::public.already_have_account') }}</strong></p>
                     <form method="post" action="{{ route('tickets.public.draft') }}" data-guest-sign-in-draft>

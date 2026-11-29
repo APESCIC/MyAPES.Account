@@ -255,7 +255,7 @@ final class GuestOpenTicketService
 
         if (! in_array($validated['service_area'], $ticketService->serviceAreas, true)) {
             throw ValidationException::withMessages([
-                'service_area' => __('validation.in', ['attribute' => 'service area']),
+                'service_area' => __('tickets::public.validation.service_area_invalid'),
             ]);
         }
 
