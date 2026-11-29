@@ -1,0 +1,59 @@
+{
+    "version": "0.81.0",
+    "date": "2026-11-29",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Profile matching and account linking",
+    "summary": "New registrants can confirm they already used APES services; staff review partial matches and can link or unlink a Profile only client to a Public Account, moving records in one step.",
+    "changes": [
+        "After public registration, offer an optional check using date of birth, postcode and first line of address; exact matches link the Profile only record into the new account.",
+        "Partial matches go to a staff review queue; no-match, partial and rate-limited answers share the same neutral message so the form cannot be used to fish for other people’s details.",
+        "Limit the check to five attempts per hour per account and per IP; log outcomes without storing the answers.",
+        "Staff and admins can approve or reject suggestions, and manually link a Profile only client to an account after comparing fields (two signed-in accounts are refused).",
+        "Linking moves tickets, pets, cases, consultations and recruitment applications in one transaction; account values win where both sides have data.",
+        "Unlink within 30 days restores the Profile only record and moves those items back, with an audited reason.",
+        "Email the account holder on every link and unlink, and record security-activity entries.",
+        "Publish the staff/admin guide and a DPIA note for this processing."
+    ],
+    "affected_areas": [
+        "Public registration",
+        "Clients → Match suggestions",
+        "Admin → Public Profiles → Match suggestions",
+        "Account Management link and unlink",
+        "Account holder email and security activity",
+        "Help and wiki"
+    ],
+    "categories": [
+        "added",
+        "changed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new registration verification step and staff linking that move records between profile and account; no breaking public API.",
+    "validation": [
+        "PHPUnit ProfileMatchingServiceTest, ProfileLinkServiceTest, RegistrationProfileMatchTest and StaffProfileMatchingTest (22 tests).",
+        "Herd preview at https://myapes-account.test for login and registration flows.",
+        "composer milestone:bump -- v0.81.0 --check and myapes:changelog-validate against origin/main."
+    ],
+    "known_limitations": [
+        "Matching is only within MyAPES Account; other APES apps are out of scope.",
+        "Linking two signed-in accounts (merge) is refused and remains out of scope.",
+        "Unlink is only available within 30 days of the link."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.80.0). Profile match tables and users.linked_into_user_id can remain.",
+    "provenance": "Milestone v0.81.0 Profile matching and account linking, Epic #869, pull request #1074.",
+    "references": [
+        {
+            "label": "Issue #869",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/869"
+        },
+        {
+            "label": "Pull request #1074",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1074"
+        }
+    ],
+    "slug": "release-v0-81-0",
+    "previous_version": "0.80.0"
+}
