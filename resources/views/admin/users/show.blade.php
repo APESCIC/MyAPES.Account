@@ -132,6 +132,7 @@
 
         @if($hubTab === 'account_management')
             @include('admin.users.partials.hub-create-account-soon')
+            @include('admin.users.partials.hub-profile-linking', ['isAdminHub' => true])
             @if(! $hubIsProfileOnly)
             @include('admin.users.partials.hub-account-summary')
             @include('admin.users.partials.hub-account-actions')
