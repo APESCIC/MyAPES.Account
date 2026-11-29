@@ -24,3 +24,7 @@ Administrators with Security permissions can open:
 - **Access** — groups, roles and the permission catalogue (moved here from People).
 - **Keys and secrets** — operator-entered secrets (step-up still required).
 - **Sign-in policy** — temporary-password lifetime, telephone PIN length bounds and staff two-factor requirement.
+
+## DPIA notes
+
+- Profile matching and account linking (v0.81.0): [`docs/dpia/profile-matching-and-account-linking.md`](https://github.com/APESCIC/MyAPES.Account/blob/main/docs/dpia/profile-matching-and-account-linking.md) — DOB/postcode/address matching, staff review, link/unlink, mitigations for enumeration. Guide: [[Profile matching and account linking|Profile-matching-and-account-linking]].

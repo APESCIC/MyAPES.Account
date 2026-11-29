@@ -21,6 +21,8 @@ final class AccountSecurityActivity
         'profile.phone_pin_',
         'profile.username_updated',
         'profile.email_change_',
+        'profile.linked',
+        'profile.unlinked',
     ];
 
     /** @var list<string> */

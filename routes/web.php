@@ -31,6 +31,7 @@ use App\Http\Controllers\Auth\ConfirmPasswordController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\Auth\ForcedPasswordChangeController;
 use App\Http\Controllers\Auth\OidcAuthController;
+use App\Http\Controllers\Auth\ProfileMatchController;
 use App\Http\Controllers\Auth\PublicAuthController;
 use App\Http\Controllers\Auth\PublicPasswordResetController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
@@ -54,8 +55,12 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Staff\CallerController;
+use App\Http\Controllers\Admin\ProfileMatchSuggestionController as AdminProfileMatchSuggestionController;
+use App\Http\Controllers\Admin\PublicProfileLinkController;
 use App\Http\Controllers\Staff\ClientController;
 use App\Http\Controllers\Staff\ClientNoteController;
+use App\Http\Controllers\Staff\ClientProfileLinkController;
+use App\Http\Controllers\Staff\ProfileMatchSuggestionController;
 use App\Http\Controllers\Staff\StaffClientRecordController;
 use App\Http\Controllers\Staff\StaffMessageController;
 use App\Http\Controllers\Staff\StaffReportProblemController;
@@ -206,7 +211,18 @@ Route::middleware([
                 ->name('deactivate');
         });
 
+    Route::controller(ProfileMatchController::class)->group(function (): void {
+        Route::get('/register/profile-match', 'show')->name('public.register.profile-match');
+        Route::post('/register/profile-match', 'submit')->name('public.register.profile-match.submit');
+        Route::post('/register/profile-match/skip', 'skip')->name('public.register.profile-match.skip');
+    });
+
     Route::get('/email/verify', function (Request $request) {
+        if ($request->session()->get(ProfileMatchController::SESSION_PENDING) === true
+            && $request->session()->get(ProfileMatchController::SESSION_COMPLETED) !== true) {
+            return redirect()->route('public.register.profile-match');
+        }
+
         return $request->user()->hasVerifiedEmail()
             ? redirect()->route('onboarding.edit')
             : view('auth.verify-email');
@@ -284,6 +300,19 @@ Route::middleware([
         Route::get('/{message}/preview', [StaffMessageController::class, 'preview'])->whereNumber('message')->name('preview');
         Route::post('/{message}/confirm', [StaffMessageController::class, 'confirm'])->whereNumber('message')->middleware('throttle:staff-messages')->name('confirm');
     });
+    Route::prefix('staff/clients/match-suggestions')->name('clients.match-suggestions.')->group(function (): void {
+        Route::get('/', [ProfileMatchSuggestionController::class, 'index'])
+            ->middleware('can:staff.clients.manage')
+            ->name('index');
+        Route::post('/{suggestion}/approve', [ProfileMatchSuggestionController::class, 'approve'])
+            ->whereNumber('suggestion')
+            ->middleware(['can:staff.clients.manage', 'throttle:30,1'])
+            ->name('approve');
+        Route::post('/{suggestion}/reject', [ProfileMatchSuggestionController::class, 'reject'])
+            ->whereNumber('suggestion')
+            ->middleware(['can:staff.clients.manage', 'throttle:30,1'])
+            ->name('reject');
+    });
     Route::prefix('staff/clients')->name('clients.')->group(function (): void {
         Route::get('/', [ClientController::class, 'index'])->name('index');
         Route::post('/', [ClientController::class, 'store'])->middleware('throttle:20,1')->name('store');
@@ -332,6 +361,18 @@ Route::middleware([
             ->whereNumber('client')
             ->middleware(['can:staff.clients.manage', 'throttle:20,1'])
             ->name('suspension.destroy');
+        Route::get('/{client}/link-profile', [ClientProfileLinkController::class, 'create'])
+            ->whereNumber('client')
+            ->middleware('can:staff.clients.manage')
+            ->name('link-profile');
+        Route::post('/{client}/link-profile', [ClientProfileLinkController::class, 'store'])
+            ->whereNumber('client')
+            ->middleware(['can:staff.clients.manage', 'throttle:20,1'])
+            ->name('link-profile.store');
+        Route::post('/{client}/unlink-profile', [ClientProfileLinkController::class, 'unlink'])
+            ->whereNumber('client')
+            ->middleware(['can:staff.clients.manage', 'throttle:20,1'])
+            ->name('unlink-profile');
     });
     Route::get('/support/attachments/{attachment}', [SupportAttachmentController::class, 'download'])
         ->name('support.attachments.download');
@@ -515,9 +556,38 @@ Route::middleware([
             Route::get('/public-accounts/{user}', [AdminUserController::class, 'publicAccountShow'])
                 ->middleware('can:admin.users.view')
                 ->name('public-accounts.show');
+            Route::get('/public-profiles/match-suggestions', [AdminProfileMatchSuggestionController::class, 'index'])
+                ->middleware('can:admin.public-profiles.manage')
+                ->name('public-profiles.match-suggestions.index');
+            Route::post('/public-profiles/match-suggestions/{suggestion}/approve', [AdminProfileMatchSuggestionController::class, 'approve'])
+                ->whereNumber('suggestion')
+                ->middleware(['can:admin.public-profiles.manage', 'throttle:30,1'])
+                ->name('public-profiles.match-suggestions.approve');
+            Route::post('/public-profiles/match-suggestions/{suggestion}/reject', [AdminProfileMatchSuggestionController::class, 'reject'])
+                ->whereNumber('suggestion')
+                ->middleware(['can:admin.public-profiles.manage', 'throttle:30,1'])
+                ->name('public-profiles.match-suggestions.reject');
             Route::get('/public-profiles/{user}', [AdminUserController::class, 'publicProfileShow'])
                 ->middleware('can:admin.public-profiles.view')
                 ->name('public-profiles.show');
+            Route::get('/public-profiles/{user}/link-profile', [PublicProfileLinkController::class, 'create'])
+                ->middleware('can:admin.public-profiles.manage')
+                ->name('public-profiles.link-profile');
+            Route::post('/public-profiles/{user}/link-profile', [PublicProfileLinkController::class, 'store'])
+                ->middleware(['can:admin.public-profiles.manage', 'throttle:20,1'])
+                ->name('public-profiles.link-profile.store');
+            Route::post('/public-profiles/{user}/unlink-profile', [PublicProfileLinkController::class, 'unlink'])
+                ->middleware(['can:admin.public-profiles.manage', 'throttle:20,1'])
+                ->name('public-profiles.unlink-profile');
+            Route::get('/public-accounts/{user}/link-profile', [PublicProfileLinkController::class, 'create'])
+                ->middleware('can:admin.public-profiles.manage')
+                ->name('public-accounts.link-profile');
+            Route::post('/public-accounts/{user}/link-profile', [PublicProfileLinkController::class, 'store'])
+                ->middleware(['can:admin.public-profiles.manage', 'throttle:20,1'])
+                ->name('public-accounts.link-profile.store');
+            Route::post('/public-accounts/{user}/unlink-profile', [PublicProfileLinkController::class, 'unlink'])
+                ->middleware(['can:admin.public-profiles.manage', 'throttle:20,1'])
+                ->name('public-accounts.unlink-profile');
             Route::get('/staff-accounts/{user}', [AdminUserController::class, 'staffAccountShow'])
                 ->middleware('can:admin.users.view')
                 ->name('staff-accounts.show');

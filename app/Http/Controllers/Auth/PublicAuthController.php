@@ -214,7 +214,10 @@ class PublicAuthController extends Controller
         $auditLogger->record('auth.public_registration_success', $user, $user);
         $user->sendEmailVerificationNotification();
 
-        return redirect()->route('verification.notice');
+        $request->session()->forget(ProfileMatchController::SESSION_COMPLETED);
+        $request->session()->put(ProfileMatchController::SESSION_PENDING, true);
+
+        return redirect()->route('public.register.profile-match');
     }
 
     public function localStaffLogin(Request $request, AuditLogger $auditLogger): RedirectResponse

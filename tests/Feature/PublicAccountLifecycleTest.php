@@ -33,7 +33,7 @@ class PublicAccountLifecycleTest extends TestCase
             'registration_consent' => '1',
         ]);
 
-        $response->assertRedirect(route('verification.notice'));
+        $response->assertRedirect(route('public.register.profile-match'));
         $user = User::query()->sole();
         $this->assertSame('public.person', $user->username);
         $this->assertSame('public@example.com', $user->email);

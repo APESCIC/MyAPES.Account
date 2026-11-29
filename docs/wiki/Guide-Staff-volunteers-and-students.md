@@ -16,6 +16,10 @@ Staff, volunteers and students with `staff.clients.search` can:
 
 On **Account Management** for a Profile only person with an email, use **Create MyAPES account** to invite them. For an Invited person, use **Resend sign-in details** if the temporary password expired or was lost (the previous temporary password stops working).
 
+## Profile matching and linking (v0.81.0)
+
+After someone registers, they can confirm they already used APES services by entering date of birth, postcode and first line of address (or skip). Exact matches link automatically; partial matches go to **Clients → Match suggestions**. Staff with `staff.clients.manage` can also **Link profile to account** from Account Management (with a field comparison and reason), and **Unlink** within 30 days. See [[Profile matching and account linking|Profile-matching-and-account-linking]].
+
 ## Creating a public client account (v0.79.0)
 
 Staff, volunteers and students with `staff.clients.create` can open **Clients** and use **Add a client** for a local public account:

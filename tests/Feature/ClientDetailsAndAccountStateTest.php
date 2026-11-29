@@ -133,7 +133,7 @@ class ClientDetailsAndAccountStateTest extends TestCase
             'password_confirmation' => 'Correct-horse-42',
             'services' => ['apes-cic'],
             'registration_consent' => '1',
-        ])->assertRedirect(route('verification.notice'));
+        ])->assertRedirect(route('public.register.profile-match'));
 
         $user = User::query()->where('email', 'public.person@example.com')->firstOrFail();
         $this->assertSame('Public Person', $user->name);

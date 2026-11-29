@@ -39,6 +39,10 @@
             <a href="{{ route('clients.index', ['missing_details' => 1]) }}">{{ __('clients.missing_details_link') }}</a>
             ·
             <a href="{{ route('clients.index', ['name_review' => 1]) }}">{{ __('clients.name_review_link') }}</a>
+            @can(\App\Services\AuthorizationProfile::PERMISSION_CLIENT_MANAGE)
+                ·
+                <a href="{{ route('clients.match-suggestions.index') }}">{{ __('profile_matching.match_queue.nav') }}</a>
+            @endcan
         </p>
     </div>
 
