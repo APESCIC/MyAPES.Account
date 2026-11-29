@@ -49,6 +49,7 @@ use Spatie\Permission\Traits\HasRoles;
     'password',
     'onboarding_completed_at',
     'ldap_groups',
+    'linked_into_user_id',
 ])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail, PasskeyUser
@@ -239,6 +240,26 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     public function suspendedBy(): BelongsTo
     {
         return $this->belongsTo(self::class, 'suspended_by');
+    }
+
+    public function linkedIntoUser(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'linked_into_user_id');
+    }
+
+    public function profileMatchSuggestionsAsAccount(): HasMany
+    {
+        return $this->hasMany(ProfileMatchSuggestion::class, 'account_user_id');
+    }
+
+    public function profileLinksAsAccount(): HasMany
+    {
+        return $this->hasMany(ProfileLink::class, 'account_user_id');
+    }
+
+    public function profileLinksAsProfile(): HasMany
+    {
+        return $this->hasMany(ProfileLink::class, 'profile_user_id');
     }
 
     public function roleSources(): HasMany
