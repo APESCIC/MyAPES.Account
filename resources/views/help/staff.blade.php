@@ -60,6 +60,7 @@
             <p>{{ __('help.staff.clients.pin') }}</p>
             <p>{{ __('help.staff.clients.email') }}</p>
             <p>{{ __('help.staff.clients.consent') }}</p>
+            <p>{{ __('help.staff.clients.guest_tickets') }}</p>
         </section>
 
         <section id="call-logs">
