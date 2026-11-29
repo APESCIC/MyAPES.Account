@@ -34,7 +34,7 @@
                     <span>{{ __('profile_matching.unlink.confirm') }}</span>
                 </label>
                 <p class="actions">
-                    <button type="submit" class="button button-danger">{{ __('profile_matching.unlink.action') }}</button>
+                    <button class="danger-btn" type="submit">{{ __('profile_matching.unlink.submit') }}</button>
                 </p>
             </form>
         </section>
