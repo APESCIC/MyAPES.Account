@@ -23,7 +23,7 @@
             @include('admin.forms.tabs.overview')
             @break
         @case('fields')
-            @include('admin.forms.tabs.fields')
+            @include('admin.forms.tabs.fields', ['recruitmentRoles' => $recruitmentRoles ?? collect()])
             @break
         @case('spam')
             @include('admin.forms.tabs.spam')

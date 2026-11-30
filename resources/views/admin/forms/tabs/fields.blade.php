@@ -28,4 +28,8 @@
             </tbody>
         </table>
     @endif
+
+    @if (($recruitmentRoles ?? collect())->isNotEmpty())
+        @include('admin.forms.partials.recruitment-vacancies', ['recruitmentRoles' => $recruitmentRoles])
+    @endif
 </section>

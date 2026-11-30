@@ -9,6 +9,7 @@ use App\Services\Admin\FormHubHistoryService;
 use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Plugins\Recruitment\Models\RecruitmentRole;
 use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\TicketServiceConfiguration;
 
@@ -135,6 +136,9 @@ class AdminFormsController extends Controller
                 || str_starts_with($definition->key, 'tickets.embed.'),
             'ticketServiceOptions' => $this->ticketServiceOptions($ticketServices),
             'historyEntries' => $history->forForm($definition->key),
+            'recruitmentRoles' => $definition->key === 'recruitment.job-application'
+                ? RecruitmentRole::query()->open()->with('questions')->orderBy('title')->get()
+                : collect(),
         ]);
     }
 
