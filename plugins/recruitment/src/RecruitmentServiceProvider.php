@@ -14,7 +14,9 @@ use App\Core\Extensions\Plugins\PluginNavigationItem;
 use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
+use Plugins\Recruitment\Forms\RecruitmentJobApplicationFormDetailsProvider;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Search\RecordSearchRegistry;
@@ -49,6 +51,10 @@ class RecruitmentServiceProvider extends PluginServiceProvider
         $this->registerPublicNavigation();
         $this->registerStaffNavigation();
         $this->registerForms(app(FormRegistry::class));
+
+        $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
+            $registry->register(app(RecruitmentJobApplicationFormDetailsProvider::class));
+        });
     }
 
     private function registerForms(FormRegistry $registry): void

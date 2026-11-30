@@ -814,6 +814,10 @@ Route::middleware([
             Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
                 ->where('form', '[A-Za-z0-9._-]+')
                 ->name('forms.show');
+            Route::get('/forms/{form}/tab/{tab}', [AdminFormsController::class, 'show'])
+                ->where('form', '[A-Za-z0-9._-]+')
+                ->where('tab', 'overview|fields|spam|privacy|submissions|history')
+                ->name('forms.show.tab');
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');

@@ -15,7 +15,10 @@ use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Core\Extensions\Settings\ManagedListDefinition;
 use App\Core\Extensions\Settings\ManagedListRegistry;
 use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
+use Plugins\Tickets\Forms\TicketEmbedFormDetailsProvider;
+use Plugins\Tickets\Forms\TicketOpenFormDetailsProvider;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Push\PushRouteServiceLabelRegistry;
@@ -81,6 +84,11 @@ class TicketsServiceProvider extends PluginServiceProvider
         ]);
 
         $this->registerForms(app(FormRegistry::class));
+
+        $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
+            $registry->register(app(TicketOpenFormDetailsProvider::class));
+            $registry->register(app(TicketEmbedFormDetailsProvider::class));
+        });
     }
 
     private function registerForms(FormRegistry $registry): void

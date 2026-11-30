@@ -14,30 +14,28 @@
         </div>
     </header>
 
-    <section class="panel" aria-labelledby="form-overview-heading">
-        <h2 id="form-overview-heading">{{ __('admin.forms.tabs.overview') }}</h2>
-        <dl class="definition-list">
-            <div>
-                <dt>{{ __('admin.forms.columns.type') }}</dt>
-                <dd>{{ __('admin.forms.types.'.$form->type) }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('admin.forms.columns.owner') }}</dt>
-                <dd>{{ $form->ownerModule ?? $form->ownerPlugin ?? __('admin.forms.owner_core') }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('admin.forms.columns.status') }}</dt>
-                <dd>{{ __('admin.forms.statuses.'.$form->status) }}</dd>
-            </div>
-            @if ($form->publicUrl)
-                <div>
-                    <dt>{{ __('admin.forms.show.public_url') }}</dt>
-                    <dd><a href="{{ $form->publicUrl }}" target="_blank" rel="noopener">{{ $form->publicUrl }}</a></dd>
-                </div>
-            @endif
-        </dl>
-        @if ($form->external)
-            <p class="muted">{{ __('admin.forms.show.external_only') }}</p>
-        @endif
-    </section>
+    @if (count($tabs) > 1)
+        @include('admin.forms._tabs', ['form' => $form, 'tab' => $tab, 'tabs' => $tabs])
+    @endif
+
+    @switch($tab)
+        @case('overview')
+            @include('admin.forms.tabs.overview')
+            @break
+        @case('fields')
+            @include('admin.forms.tabs.fields')
+            @break
+        @case('spam')
+            @include('admin.forms.tabs.spam')
+            @break
+        @case('privacy')
+            @include('admin.forms.tabs.privacy')
+            @break
+        @case('submissions')
+            @include('admin.forms.tabs.submissions')
+            @break
+        @case('history')
+            @include('admin.forms.tabs.history')
+            @break
+    @endswitch
 @endsection

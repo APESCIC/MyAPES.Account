@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
+use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -94,16 +95,26 @@ class AdminFormsController extends Controller
         ]);
     }
 
-    public function show(Request $request, FormRegistry $registry, string $form): View
+    public function show(Request $request, FormRegistry $registry, FormHubPresenter $presenter, string $form, ?string $tab = null): View
     {
         abort_unless($request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'), 403);
 
         $definition = $registry->find($form);
         abort_if($definition === null, 404);
 
+        $requestedTab = $tab ?? $request->query('tab');
+        $requestedTab = is_string($requestedTab) ? $requestedTab : null;
+        $activeTab = $presenter->resolveTab($definition, $requestedTab);
+
         return view('admin.forms.show', [
             'form' => $definition,
-            'tab' => 'overview',
+            'tab' => $activeTab,
+            'tabs' => $presenter->tabsFor($definition),
+            'fields' => $presenter->fields($definition),
+            'spam' => $presenter->spamSettings($definition),
+            'privacy' => $presenter->privacySettings($definition),
+            'submissionsCount' => $definition->submissionsInLast30Days(),
+            'embedForm' => $presenter->embedForm($definition),
         ]);
     }
 }
