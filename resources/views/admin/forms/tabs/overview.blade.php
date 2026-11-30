@@ -36,7 +36,7 @@
                 <dd><a href="{{ $form->publicUrl }}" target="_blank" rel="noopener">{{ $form->publicUrl }}</a></dd>
             </div>
         @endif
-        @if ($embedForm ?? null)
+        @if (($embedForm ?? null) && ($canFormsAdmin ?? false))
             <div>
                 <dt>{{ __('admin.forms.show.public_key') }}</dt>
                 <dd><code>{{ $embedForm->public_key }}</code></dd>

@@ -115,9 +115,9 @@ final class StaffTopMenuBuilder
     /**
      * Forms-only staff reach embed forms without a full Admin panel (#893 / #998).
      */
-    public function formsMegaMenu(User $user, bool $hasAdminPanel): ?MegaMenuTopItem
+    public function formsMegaMenu(User $user): ?MegaMenuTopItem
     {
-        if ($hasAdminPanel || ! $this->canManageForms($user)) {
+        if (! $this->canManageForms($user) || $this->hasFullAdminPanel($user)) {
             return null;
         }
 
@@ -214,9 +214,9 @@ final class StaffTopMenuBuilder
         return $items;
     }
 
-    public function formsUserMenuItem(User $user, bool $hasAdminPanel): ?NavItem
+    public function formsUserMenuItem(User $user): ?NavItem
     {
-        if ($hasAdminPanel || ! $this->canManageForms($user)) {
+        if (! $this->canManageForms($user) || $this->hasFullAdminPanel($user)) {
             return null;
         }
 
@@ -230,10 +230,18 @@ final class StaffTopMenuBuilder
         );
     }
 
+    public function hasFullAdminPanel(User $user): bool
+    {
+        return $this->permissions->can($user, 'admin.analytics.view');
+    }
+
+    public function canManageFormsPublic(User $user): bool
+    {
+        return $this->canManageForms($user);
+    }
+
     private function canManageForms(User $user): bool
     {
-        // Embed-form routes authorize admin.settings.manage today; forms.manage lands with #998.
-        return $this->permissions->can($user, 'admin.settings.manage')
-            && ! $this->profile->isAdministrator($user);
+        return $this->permissions->can($user, AuthorizationProfile::PERMISSION_FORMS_MANAGE);
     }
 }

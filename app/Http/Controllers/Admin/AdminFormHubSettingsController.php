@@ -4,46 +4,66 @@ namespace App\Http\Controllers\Admin;
 
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
+use App\Services\Admin\FormHubAudit;
+use App\Services\Admin\FormHubAuthorization;
 use App\Services\Admin\FormHubSettingsService;
-use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Plugins\Tickets\Models\TicketEmbedForm;
 
 /**
  * Per-form spam protection and privacy settings (#995).
  */
 class AdminFormHubSettingsController extends Controller
 {
-    public function updateSpam(Request $request, FormRegistry $registry, FormHubSettingsService $settings, string $form, AuditLogger $audit): RedirectResponse
-    {
-        $this->authorizeManage($request);
+    public function __construct(
+        private readonly FormHubAuthorization $formsAccess,
+        private readonly FormHubAudit $formAudit,
+    ) {}
+
+    public function updateSpam(
+        Request $request,
+        FormRegistry $registry,
+        FormHubSettingsService $settings,
+        string $form,
+    ): RedirectResponse {
         $definition = $registry->find($form);
         abort_if($definition === null || $definition->external, 404);
 
-        $validated = $request->validate([
-            'spam_score_threshold' => ['nullable', 'numeric', 'min:0', 'max:1'],
+        $canThreshold = $this->formsAccess->canUseFullFormsAdmin($request->user());
+        $rules = [
             'honeypot_enabled' => ['sometimes', 'boolean'],
             'min_fill_enabled' => ['sometimes', 'boolean'],
-        ]);
+        ];
+        if ($canThreshold) {
+            $rules['spam_score_threshold'] = ['nullable', 'numeric', 'min:0', 'max:1'];
+        }
+
+        $validated = $request->validate($rules);
 
         $payload = [
-            'spam_score_threshold' => isset($validated['spam_score_threshold'])
-                ? (float) $validated['spam_score_threshold']
-                : null,
             'honeypot_enabled' => $request->boolean('honeypot_enabled'),
             'min_fill_enabled' => $request->boolean('min_fill_enabled'),
         ];
 
+        if ($canThreshold) {
+            $payload['spam_score_threshold'] = isset($validated['spam_score_threshold'])
+                ? (float) $validated['spam_score_threshold']
+                : null;
+        }
+
+        $before = [];
         if ($embed = $settings->embedForm($form)) {
+            $before = $embed->only(['spam_score_threshold', 'honeypot_enabled', 'min_fill_enabled']);
             $embed->fill($payload)->save();
         } else {
+            $before = $settings->row($form)?->only(['spam_score_threshold', 'honeypot_enabled', 'min_fill_enabled']) ?? [];
             $settings->upsert($form, $payload);
         }
 
-        $audit->record('admin.forms.spam_updated', $request->user(), context: [
+        $this->formAudit->record('admin.forms.spam_updated', $request->user(), [
             'form_key' => $form,
-            'spam_score_threshold' => $payload['spam_score_threshold'],
+            'before' => $before,
+            'after' => $payload,
         ]);
 
         return redirect()
@@ -51,9 +71,12 @@ class AdminFormHubSettingsController extends Controller
             ->with('status', __('admin.forms.spam.saved'));
     }
 
-    public function updatePrivacy(Request $request, FormRegistry $registry, FormHubSettingsService $settings, string $form, AuditLogger $audit): RedirectResponse
-    {
-        $this->authorizeManage($request);
+    public function updatePrivacy(
+        Request $request,
+        FormRegistry $registry,
+        FormHubSettingsService $settings,
+        string $form,
+    ): RedirectResponse {
         $definition = $registry->find($form);
         abort_if($definition === null || $definition->external, 404);
 
@@ -70,26 +93,21 @@ class AdminFormHubSettingsController extends Controller
         ];
 
         if ($embed = $settings->embedForm($form)) {
+            $before = $embed->only(array_keys($payload));
             $embed->fill($payload)->save();
         } else {
+            $before = $settings->row($form)?->only(array_keys($payload));
             $settings->upsert($form, $payload);
         }
 
-        $audit->record('admin.forms.privacy_updated', $request->user(), context: [
+        $this->formAudit->record('admin.forms.privacy_updated', $request->user(), [
             'form_key' => $form,
-            'policy_version' => $payload['policy_version'],
+            'before' => $before ?? [],
+            'after' => $payload,
         ]);
 
         return redirect()
             ->route('admin.forms.show', ['form' => $form, 'tab' => 'privacy'])
             ->with('status', __('admin.forms.privacy.saved'));
-    }
-
-    private function authorizeManage(Request $request): void
-    {
-        abort_unless(
-            $request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'),
-            403,
-        );
     }
 }

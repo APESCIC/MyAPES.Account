@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
+use App\Services\Admin\FormHubAuthorization;
 use App\Services\Admin\FormHubHistoryService;
 use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
@@ -18,10 +19,12 @@ use Plugins\Tickets\TicketServiceConfiguration;
  */
 class AdminFormsController extends Controller
 {
+    public function __construct(
+        private readonly FormHubAuthorization $formsAccess,
+    ) {}
+
     public function index(Request $request, FormRegistry $registry): View
     {
-        abort_unless($request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'), 403);
-
         $filters = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', 'string', 'max:40'],
@@ -30,11 +33,11 @@ class AdminFormsController extends Controller
             'embedding' => ['nullable', 'string', 'in:yes,no,external'],
         ]);
 
-        $canManageForms = $request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage');
+        $canSeeDrafts = $this->formsAccess->canUseFullFormsAdmin($request->user());
 
         $forms = collect($registry->all())
-            ->filter(static function (FormDefinition $form) use ($filters, $canManageForms): bool {
-                if ($form->status === FormDefinition::STATUS_DRAFT && ! $canManageForms) {
+            ->filter(static function (FormDefinition $form) use ($filters, $canSeeDrafts): bool {
+                if ($form->status === FormDefinition::STATUS_DRAFT && ! $canSeeDrafts) {
                     return false;
                 }
                 $q = trim((string) ($filters['q'] ?? ''));
@@ -112,16 +115,14 @@ class AdminFormsController extends Controller
         TicketServiceConfiguration $ticketServices,
         string $form,
         ?string $tab = null,
-    ): View
-    {
-        abort_unless($request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'), 403);
-
+    ): View {
         $definition = $registry->find($form);
         abort_if($definition === null, 404);
 
         $requestedTab = $tab ?? $request->query('tab');
         $requestedTab = is_string($requestedTab) ? $requestedTab : null;
         $activeTab = $presenter->resolveTab($definition, $requestedTab);
+        $user = $request->user();
 
         return view('admin.forms.show', [
             'form' => $definition,
@@ -134,6 +135,7 @@ class AdminFormsController extends Controller
             'embedForm' => $presenter->embedForm($definition),
             'canManageTicketCopy' => $definition->key === 'tickets.open-a-ticket'
                 || str_starts_with($definition->key, 'tickets.embed.'),
+            'canFormsAdmin' => $this->formsAccess->canUseFullFormsAdmin($user),
             'ticketServiceOptions' => $this->ticketServiceOptions($ticketServices),
             'historyEntries' => $history->forForm($definition->key),
             'recruitmentRoles' => $definition->key === 'recruitment.job-application'

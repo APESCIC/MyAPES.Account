@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\AuditLogger;
+use App\Services\Admin\FormHubAudit;
+use App\Services\Admin\FormHubAuthorization;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -17,11 +18,12 @@ class AdminFormTicketCopyController extends Controller
 {
     public function __construct(
         private readonly TicketServiceConfiguration $ticketServices,
+        private readonly FormHubAuthorization $formsAccess,
+        private readonly FormHubAudit $formAudit,
     ) {}
 
-    public function copy(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    public function copy(Request $request, string $form): RedirectResponse
     {
-        $this->authorizeManage($request);
         abort_unless(in_array($form, ['tickets.open-a-ticket'], true) || str_starts_with($form, 'tickets.embed.'), 404);
 
         $source = $this->sourceEmbedForm($form);
@@ -46,7 +48,7 @@ class AdminFormTicketCopyController extends Controller
             'created_by' => $request->user()->id,
         ]);
 
-        $audit->record('admin.forms.ticket_copy_created', $request->user(), context: [
+        $this->formAudit->record('admin.forms.ticket_copy_created', $request->user(), [
             'source_form_key' => $form,
             'ticket_embed_form_id' => $copy->id,
             'name' => $copy->name,
@@ -57,9 +59,8 @@ class AdminFormTicketCopyController extends Controller
             ->with('status', __('admin.forms.copies.created', ['name' => $copy->name]));
     }
 
-    public function update(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    public function update(Request $request, string $form): RedirectResponse
     {
-        $this->authorizeManage($request);
         $embed = $this->requireEmbedForm($form);
 
         $validated = $request->validate([
@@ -69,15 +70,18 @@ class AdminFormTicketCopyController extends Controller
             'confirmation_text' => ['nullable', 'string', 'max:2000'],
         ]);
 
+        $before = $embed->only(['name', 'enabled_services', 'confirmation_text']);
         $embed->fill([
             'name' => $validated['name'],
             'enabled_services' => array_values(array_unique($validated['enabled_services'])),
             'confirmation_text' => $validated['confirmation_text'] ?? null,
         ])->save();
 
-        $audit->record('admin.forms.ticket_copy_updated', $request->user(), context: [
+        $this->formAudit->record('admin.forms.ticket_copy_updated', $request->user(), [
             'ticket_embed_form_id' => $embed->id,
             'name' => $embed->name,
+            'before' => $before,
+            'after' => $embed->only(['name', 'enabled_services', 'confirmation_text']),
         ]);
 
         return redirect()
@@ -85,10 +89,10 @@ class AdminFormTicketCopyController extends Controller
             ->with('status', __('admin.forms.copies.updated', ['name' => $embed->name]));
     }
 
-    public function pause(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    public function pause(Request $request, string $form): RedirectResponse
     {
-        $this->authorizeManage($request);
         $embed = $this->requireEmbedForm($form);
+        $beforeStatus = $embed->status;
         $embed->forceFill([
             'status' => $embed->status === TicketEmbedForm::STATUS_LIVE
                 ? TicketEmbedForm::STATUS_PAUSED
@@ -98,12 +102,13 @@ class AdminFormTicketCopyController extends Controller
         $embed->save();
 
         $live = $embed->status === TicketEmbedForm::STATUS_LIVE;
-        $audit->record(
+        $this->formAudit->record(
             $live ? 'admin.forms.ticket_copy_resumed' : 'admin.forms.ticket_copy_paused',
             $request->user(),
-            context: [
+            [
                 'ticket_embed_form_id' => $embed->id,
                 'status' => $embed->status,
+                'before_status' => $beforeStatus,
             ],
         );
 
@@ -114,9 +119,10 @@ class AdminFormTicketCopyController extends Controller
                 : 'admin.forms.copies.paused', ['name' => $embed->name]));
     }
 
-    public function destroy(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    public function destroy(Request $request, string $form): RedirectResponse
     {
-        $this->authorizeManage($request);
+        abort_unless($this->formsAccess->canUseFullFormsAdmin($request->user()), 403);
+
         $embed = $this->requireEmbedForm($form);
         $name = $embed->name;
 
@@ -125,7 +131,7 @@ class AdminFormTicketCopyController extends Controller
         ]);
         abort_if($validated['confirm_name'] !== $embed->name, 422);
 
-        $audit->record('admin.forms.ticket_copy_deleted', $request->user(), context: [
+        $this->formAudit->record('admin.forms.ticket_copy_deleted', $request->user(), [
             'ticket_embed_form_id' => $embed->id,
             'name' => $name,
         ]);
@@ -169,13 +175,5 @@ class AdminFormTicketCopyController extends Controller
             'https://www.apes.org.uk',
             'https://apes.org.uk',
         ])));
-    }
-
-    private function authorizeManage(Request $request): void
-    {
-        abort_unless(
-            $request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'),
-            403,
-        );
     }
 }

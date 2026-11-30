@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminFormHubSettingsController;
 use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminFormsController;
+use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AdminGroupController;
@@ -543,8 +544,7 @@ Route::middleware([
         ->name('admin.')
         ->middleware('admin.denial-audit')
         ->group(function (): void {
-            Route::get('/', StaffAdminController::class)
-                ->middleware('can:admin.analytics.view')
+            Route::get('/', AdminHomeController::class)
                 ->name('index');
 
             Route::get('/public-accounts', [AdminUserController::class, 'publicAccountsIndex'])
@@ -811,34 +811,36 @@ Route::middleware([
             Route::post('/settings/webhooks/deliveries/{webhookDelivery}/replay', [AdminWebhookController::class, 'replay'])
                 ->middleware(['can:admin.settings.manage', 'throttle:30,1'])
                 ->name('settings.webhooks.replay');
-            Route::get('/forms', [AdminFormsController::class, 'index'])
-                ->name('forms.index');
-            Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
-                ->where('form', '[A-Za-z0-9._-]+')
-                ->name('forms.show');
-            Route::get('/forms/{form}/tab/{tab}', [AdminFormsController::class, 'show'])
-                ->where('form', '[A-Za-z0-9._-]+')
-                ->where('tab', 'overview|fields|spam|privacy|submissions|history')
-                ->name('forms.show.tab');
-            Route::post('/forms/{form}/copy', [AdminFormTicketCopyController::class, 'copy'])
-                ->where('form', '[A-Za-z0-9._-]+')
-                ->middleware('throttle:20,1')
-                ->name('forms.copy');
-            Route::put('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'update'])
-                ->where('form', 'tickets\.embed\.\d+')
-                ->name('forms.ticket-copy.update');
-            Route::post('/forms/{form}/pause', [AdminFormTicketCopyController::class, 'pause'])
-                ->where('form', 'tickets\.embed\.\d+')
-                ->name('forms.ticket-copy.pause');
-            Route::delete('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'destroy'])
-                ->where('form', 'tickets\.embed\.\d+')
-                ->name('forms.ticket-copy.destroy');
-            Route::put('/forms/{form}/spam', [AdminFormHubSettingsController::class, 'updateSpam'])
-                ->where('form', '[A-Za-z0-9._-]+')
-                ->name('forms.spam.update');
-            Route::put('/forms/{form}/privacy', [AdminFormHubSettingsController::class, 'updatePrivacy'])
-                ->where('form', '[A-Za-z0-9._-]+')
-                ->name('forms.privacy.update');
+            Route::middleware('can:forms.manage')->group(function (): void {
+                Route::get('/forms', [AdminFormsController::class, 'index'])
+                    ->name('forms.index');
+                Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.show');
+                Route::get('/forms/{form}/tab/{tab}', [AdminFormsController::class, 'show'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->where('tab', 'overview|fields|spam|privacy|submissions|history')
+                    ->name('forms.show.tab');
+                Route::post('/forms/{form}/copy', [AdminFormTicketCopyController::class, 'copy'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->middleware('throttle:20,1')
+                    ->name('forms.copy');
+                Route::put('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'update'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.ticket-copy.update');
+                Route::post('/forms/{form}/pause', [AdminFormTicketCopyController::class, 'pause'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.ticket-copy.pause');
+                Route::delete('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'destroy'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.ticket-copy.destroy');
+                Route::put('/forms/{form}/spam', [AdminFormHubSettingsController::class, 'updateSpam'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.spam.update');
+                Route::put('/forms/{form}/privacy', [AdminFormHubSettingsController::class, 'updatePrivacy'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.privacy.update');
+            });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');

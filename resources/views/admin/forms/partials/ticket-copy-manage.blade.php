@@ -36,14 +36,16 @@
             <button type="submit">{{ $embedForm->is_active ? __('admin.forms.copies.pause') : __('admin.forms.copies.resume') }}</button>
         </form>
 
-        <form method="post" action="{{ route('admin.forms.ticket-copy.destroy', $form->key) }}" class="stacked-form" data-confirm-delete>
-            @csrf
-            @method('DELETE')
-            <p>{{ __('admin.forms.copies.delete_help') }}</p>
-            <label for="confirm-name">{{ __('admin.forms.copies.delete_confirm', ['name' => $embedForm->name]) }}</label>
-            <input id="confirm-name" name="confirm_name" autocomplete="off" required>
-            <button type="submit" class="danger">{{ __('admin.forms.copies.delete') }}</button>
-        </form>
+        @if ($canFormsAdmin ?? false)
+            <form method="post" action="{{ route('admin.forms.ticket-copy.destroy', $form->key) }}" class="stacked-form" data-confirm-delete>
+                @csrf
+                @method('DELETE')
+                <p>{{ __('admin.forms.copies.delete_help') }}</p>
+                <label for="confirm-name">{{ __('admin.forms.copies.delete_confirm', ['name' => $embedForm->name]) }}</label>
+                <input id="confirm-name" name="confirm_name" autocomplete="off" required>
+                <button type="submit" class="danger">{{ __('admin.forms.copies.delete') }}</button>
+            </form>
+        @endif
     @else
         <form method="post" action="{{ route('admin.forms.copy', $form->key) }}" class="stacked-form">
             @csrf

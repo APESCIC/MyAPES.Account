@@ -640,6 +640,7 @@ return [
             'off' => 'Off',
             'min_fill_on' => 'On (:seconds seconds)',
             'threshold_help' => 'Scores from 0.0 (likely a bot) to 1.0 (likely a person). Applies to this form only.',
+            'threshold_admin_only' => 'Only an administrator can change the reCAPTCHA score threshold. You can still turn honeypot and minimum fill time on or off.',
             'save' => 'Save spam protection',
         ],
         'privacy' => [

@@ -7,10 +7,14 @@
         <form method="post" action="{{ route('admin.forms.spam.update', $form->key) }}" class="stacked-form">
             @csrf
             @method('PUT')
-            <label for="spam_score_threshold">{{ __('admin.forms.spam.recaptcha_threshold') }}</label>
-            <input id="spam_score_threshold" name="spam_score_threshold" type="number" min="0" max="1" step="0.01"
-                value="{{ old('spam_score_threshold', $spam['threshold']) }}">
-            <p class="muted">{{ __('admin.forms.spam.threshold_help') }}</p>
+            @if ($canFormsAdmin ?? false)
+                <label for="spam_score_threshold">{{ __('admin.forms.spam.recaptcha_threshold') }}</label>
+                <input id="spam_score_threshold" name="spam_score_threshold" type="number" min="0" max="1" step="0.01"
+                    value="{{ old('spam_score_threshold', $spam['threshold']) }}">
+                <p class="muted">{{ __('admin.forms.spam.threshold_help') }}</p>
+            @else
+                <p class="muted">{{ __('admin.forms.spam.threshold_admin_only') }}</p>
+            @endif
 
             <label class="inline-check">
                 <input type="checkbox" name="honeypot_enabled" value="1" @checked(old('honeypot_enabled', $spam['honeypot_enabled']))>

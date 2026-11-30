@@ -241,7 +241,7 @@ final class AdminSearchCatalogue
                 'description' => __('admin.search.sections.forms'),
                 'url' => route('admin.forms.index'),
                 'keywords_key' => 'admin.search.keywords.forms',
-                'abilities' => ['admin.settings.manage', 'forms.manage'],
+                'abilities' => ['forms.manage'],
             ],
             [
                 'id' => 'admin.settings',
