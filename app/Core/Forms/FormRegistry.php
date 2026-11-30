@@ -15,6 +15,9 @@ final class FormRegistry
     /** @var array<string, \Closure(): FormDefinition> */
     private array $definitions = [];
 
+    /** @var list<\Closure(): list<FormDefinition>> */
+    private array $contributors = [];
+
     public function __construct(
         private readonly PluginEnablement $enablement,
         private readonly ModulePackageRegistry $modules,
@@ -28,22 +31,38 @@ final class FormRegistry
         $this->definitions[$key] = $definition;
     }
 
+    /**
+     * Dynamic forms (for example each ticket embed copy) resolved when listing.
+     *
+     * @param  \Closure(): list<FormDefinition>  $contributor
+     */
+    public function contribute(\Closure $contributor): void
+    {
+        $this->contributors[] = $contributor;
+    }
+
     public function has(string $key): bool
     {
-        return isset($this->definitions[$key]);
+        return $this->find($key) !== null;
     }
 
     public function find(string $key): ?FormDefinition
     {
         $factory = $this->definitions[$key] ?? null;
 
-        if ($factory === null) {
-            return null;
+        if ($factory !== null) {
+            $form = $factory();
+
+            return $this->isVisible($form) ? $form : null;
         }
 
-        $form = $factory();
+        foreach ($this->resolvedContributions() as $form) {
+            if ($form->key === $key) {
+                return $form;
+            }
+        }
 
-        return $this->isVisible($form) ? $form : null;
+        return null;
     }
 
     /**
@@ -61,7 +80,29 @@ final class FormRegistry
             }
         }
 
+        foreach ($this->resolvedContributions() as $form) {
+            $forms[] = $form;
+        }
+
         usort($forms, static fn (FormDefinition $a, FormDefinition $b): int => strcasecmp($a->name, $b->name));
+
+        return $forms;
+    }
+
+    /**
+     * @return list<FormDefinition>
+     */
+    private function resolvedContributions(): array
+    {
+        $forms = [];
+
+        foreach ($this->contributors as $contributor) {
+            foreach ($contributor() as $form) {
+                if ($this->isVisible($form)) {
+                    $forms[] = $form;
+                }
+            }
+        }
 
         return $forms;
     }

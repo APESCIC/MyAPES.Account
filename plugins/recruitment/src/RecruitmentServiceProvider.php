@@ -13,6 +13,8 @@ use App\Core\Extensions\Plugins\PluginMenuAction;
 use App\Core\Extensions\Plugins\PluginNavigationItem;
 use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
+use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormRegistry;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Search\RecordSearchRegistry;
@@ -46,6 +48,20 @@ class RecruitmentServiceProvider extends PluginServiceProvider
 
         $this->registerPublicNavigation();
         $this->registerStaffNavigation();
+        $this->registerForms(app(FormRegistry::class));
+    }
+
+    private function registerForms(FormRegistry $registry): void
+    {
+        $registry->register('recruitment.job-application', static fn (): FormDefinition => new FormDefinition(
+            key: 'recruitment.job-application',
+            name: __('recruitment::forms.job_application'),
+            type: FormDefinition::TYPE_RECRUITMENT,
+            ownerModule: 'apes-cic',
+            ownerPlugin: 'recruitment',
+            publicUrl: route('recruitment.index'),
+            status: FormDefinition::STATUS_LIVE,
+        ));
     }
 
     protected function clientRecords(): array

@@ -14,6 +14,8 @@ use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Core\Extensions\Settings\ManagedListDefinition;
 use App\Core\Extensions\Settings\ManagedListRegistry;
+use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormRegistry;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Push\PushRouteServiceLabelRegistry;
@@ -28,6 +30,7 @@ use Plugins\Tickets\Dashboard\SupportTicketRecentActivityProvider;
 use Plugins\Tickets\Dashboard\SupportTicketSummaryProvider;
 use Plugins\Tickets\Inbound\TicketEmailReplyHandler;
 use Plugins\Tickets\Models\SupportTicket;
+use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\Notifications\TicketUpdatedNotification;
 use Plugins\Tickets\Policies\SupportTicketPolicy;
 use Plugins\Tickets\Push\TicketsPushRouteServiceLabels;
@@ -76,6 +79,37 @@ class TicketsServiceProvider extends PluginServiceProvider
                 visibleToSignedIn: static fn (): bool => false,
             ),
         ]);
+
+        $this->registerForms(app(FormRegistry::class));
+    }
+
+    private function registerForms(FormRegistry $registry): void
+    {
+        $registry->register('tickets.open-a-ticket', static fn (): FormDefinition => new FormDefinition(
+            key: 'tickets.open-a-ticket',
+            name: __('tickets::forms.open_a_ticket'),
+            type: FormDefinition::TYPE_TICKET,
+            ownerPlugin: 'tickets',
+            publicUrl: route('tickets.public.index'),
+            status: FormDefinition::STATUS_LIVE,
+            embeddable: false,
+        ));
+
+        $registry->contribute(static function (): array {
+            return TicketEmbedForm::query()
+                ->orderBy('name')
+                ->get()
+                ->map(static fn (TicketEmbedForm $form): FormDefinition => new FormDefinition(
+                    key: 'tickets.embed.'.$form->id,
+                    name: __('tickets::forms.embed_copy', ['name' => $form->name]),
+                    type: FormDefinition::TYPE_TICKET,
+                    ownerPlugin: 'tickets',
+                    publicUrl: route('tickets.public.index'),
+                    status: $form->is_active ? FormDefinition::STATUS_LIVE : FormDefinition::STATUS_PAUSED,
+                    embeddable: true,
+                ))
+                ->all();
+        });
     }
 
     protected function mailTemplates(): array
