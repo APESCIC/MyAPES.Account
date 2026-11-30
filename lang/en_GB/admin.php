@@ -1681,7 +1681,6 @@ return [
             'emails' => 'Email templates and previews',
             'email_import' => 'Reply mailbox connection, test and import status',
             'forms' => 'List and manage every form people fill in on MyAPES',
-            'embed_forms' => 'Embeddable guest open-a-ticket forms for other APES websites',
             'settings' => 'General options, integrations, API clients, webhooks and API docs',
             'maintenance' => 'Maintenance mode windows',
         ],

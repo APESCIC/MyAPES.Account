@@ -157,6 +157,11 @@ return [
             'reason' => 'Blade PHP fragments / partial interpolations mis-read as UI copy during Admin extraction (#270).',
         ],
         [
+            'path' => 'resources/views/admin/forms/',
+            'pattern' => '#^(embeddable \? : \);|enabled_services \?\? array_keys\(\$ticketServiceOptions\);|isNotEmpty\(\)\))$#',
+            'reason' => 'Forms hub Blade @php and control-flow fragments mis-read as UI copy (#1001).',
+        ],
+        [
             'path' => 'resources/views/admin/users/partials/hub-account-profile-readonly.blade.php',
             'pattern' => "#format\\('d/m/Y'\\).*#",
             'reason' => 'Hub profile DOB display expression with empty-value em dash; labels use __() (#931).',

@@ -8,6 +8,7 @@ use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Plugins\Tickets\Models\TicketEmbedForm;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -15,11 +16,29 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
 {
     use RefreshDatabase;
 
+    private int $denialMatrixEmbedId;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->denialMatrixEmbedId = TicketEmbedForm::query()->create([
+            'name' => 'Denial matrix embed',
+            'public_key' => TicketEmbedForm::newPublicKey(),
+            'signing_secret' => TicketEmbedForm::newSigningSecret(),
+            'is_active' => true,
+            'enabled_services' => TicketEmbedForm::DEFAULT_SERVICES,
+            'allowed_origins' => ['https://example.org'],
+            'spam_score_threshold' => 0.5,
+            'confirmation_text' => 'Thanks',
+        ])->id;
+    }
+
     /**
      * Every /admin and legacy /superadmin route. A new admin route must raise
      * this number so it is covered by the denial matrix below.
      */
-    private const ADMIN_ROUTE_COUNT = 127;
+    private const ADMIN_ROUTE_COUNT = 136;
 
     /**
      * @var array<string, string>
@@ -32,6 +51,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
         'listKey' => 'service_areas',
         'itemKey' => 'other',
         'tab' => 'integrations',
+        'form' => 'tickets.open-a-ticket',
     ];
 
     /**
@@ -113,6 +133,18 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
                 static fn (array $match): string => self::PARAMETER_VALUES[$match[1]] ?? '1',
                 $route->uri(),
             );
+
+            if (preg_match('#^admin/forms/[^/]+/tab/#', $uri) === 1) {
+                $uri = str_replace('/tab/integrations', '/tab/overview', $uri);
+            }
+
+            if (str_contains($route->uri(), 'ticket-copy') || str_contains($route->uri(), '/pause')) {
+                $uri = str_replace(
+                    'tickets.open-a-ticket',
+                    'tickets.embed.'.$this->denialMatrixEmbedId,
+                    $uri,
+                );
+            }
 
             foreach (array_diff($route->methods(), ['HEAD']) as $method) {
                 $requests[] = [$method, $uri];

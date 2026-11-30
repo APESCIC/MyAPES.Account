@@ -83,7 +83,9 @@ class TicketsServiceProvider extends PluginServiceProvider
             ),
         ]);
 
-        $this->registerForms(app(FormRegistry::class));
+        $this->app->booted(function (): void {
+            $this->registerForms($this->app->make(FormRegistry::class));
+        });
 
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(TicketOpenFormDetailsProvider::class));

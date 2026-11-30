@@ -291,7 +291,7 @@ class ReleaseHistoryCommandTest extends TestCase
         $this->assertSame('2026-07-24', $releases[265]['date']);
         $this->assertSame('2026-07-24', $releases[266]['date']);
 
-        foreach (array_slice($releases, 258) as $release) {
+        foreach (array_slice($releases, 259) as $release) {
             $this->assertStringContainsString('reconstructed from merged pull request', $release['provenance']);
         }
 
@@ -301,24 +301,24 @@ class ReleaseHistoryCommandTest extends TestCase
         $this->assertSame(
             [
                 [
-                    'label' => 'Issue #870',
-                    'url' => 'https://github.com/APESCIC/MyAPES-Account/issues/870',
+                    'label' => 'Issue #987',
+                    'url' => 'https://github.com/APESCIC/MyAPES-Account/issues/987',
                 ],
                 [
-                    'label' => 'Pull request #1075',
-                    'url' => 'https://github.com/APESCIC/MyAPES-Account/pull/1075',
+                    'label' => 'Pull request #1078',
+                    'url' => 'https://github.com/APESCIC/MyAPES-Account/pull/1078',
                 ],
             ],
             $current['references'],
         );
         $currentText = strtolower(json_encode($current, JSON_THROW_ON_ERROR));
         foreach ([
-            'guest',
-            'open a ticket',
-            'public account',
-            'draft',
-            'pull request #1075',
-            'issue #870',
+            'forms hub',
+            'manage forms',
+            'formregistry',
+            'embed',
+            'pull request #1078',
+            'issue #987',
         ] as $requiredReleaseText) {
             $this->assertStringContainsString($requiredReleaseText, $currentText);
         }

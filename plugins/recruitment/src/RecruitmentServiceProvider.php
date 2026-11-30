@@ -50,7 +50,10 @@ class RecruitmentServiceProvider extends PluginServiceProvider
 
         $this->registerPublicNavigation();
         $this->registerStaffNavigation();
-        $this->registerForms(app(FormRegistry::class));
+
+        $this->app->booted(function (): void {
+            $this->registerForms($this->app->make(FormRegistry::class));
+        });
 
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(RecruitmentJobApplicationFormDetailsProvider::class));
