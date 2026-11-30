@@ -44,6 +44,7 @@ class HelpController extends Controller
 
         return view('help.staff', [
             'showAdminGuideLink' => $this->readsAdminGuide($request),
+            'showManagingForms' => $this->canManageForms($request),
         ]);
     }
 
@@ -64,6 +65,15 @@ class HelpController extends Controller
     private function readsAdminGuide(Request $request): bool
     {
         return $this->readsStaffGuide($request)
-            && Gate::forUser($request->user())->any(self::ADMIN_GUIDE_ABILITIES);
+            && (Gate::forUser($request->user())->any(self::ADMIN_GUIDE_ABILITIES)
+                || $this->canManageForms($request));
+    }
+
+    private function canManageForms(Request $request): bool
+    {
+        $user = $request->user();
+
+        return $user !== null
+            && Gate::forUser($user)->allows(AuthorizationProfile::PERMISSION_FORMS_MANAGE);
     }
 }

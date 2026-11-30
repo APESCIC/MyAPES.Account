@@ -20,7 +20,11 @@
                         <td>
                             {{ $entry->user?->name ?? '—' }}
                             @if (! empty($entry->context['actor_capacity']))
-                                <span class="muted">({{ __('admin.forms.history.capacity.'.$entry->context['actor_capacity']) }})</span>
+                                <span class="muted">({{ match ($entry->context['actor_capacity']) {
+                                    'administrator' => __('admin.forms.history.capacity.administrator'),
+                                    'forms_manager' => __('admin.forms.history.capacity.forms_manager'),
+                                    default => __('admin.forms.history.capacity.unknown'),
+                                } }})</span>
                             @endif
                         </td>
                         <td>{{ $entry->event }}</td>
