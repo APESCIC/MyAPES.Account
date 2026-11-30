@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Plugins\Tickets\Models\TicketEmbedForm;
+use Plugins\Tickets\TicketServiceConfiguration;
 
 /**
  * Admin → Forms hub (#990 / #991).
@@ -95,7 +97,14 @@ class AdminFormsController extends Controller
         ]);
     }
 
-    public function show(Request $request, FormRegistry $registry, FormHubPresenter $presenter, string $form, ?string $tab = null): View
+    public function show(
+        Request $request,
+        FormRegistry $registry,
+        FormHubPresenter $presenter,
+        TicketServiceConfiguration $ticketServices,
+        string $form,
+        ?string $tab = null,
+    ): View
     {
         abort_unless($request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'), 403);
 
@@ -115,6 +124,26 @@ class AdminFormsController extends Controller
             'privacy' => $presenter->privacySettings($definition),
             'submissionsCount' => $definition->submissionsInLast30Days(),
             'embedForm' => $presenter->embedForm($definition),
+            'canManageTicketCopy' => $definition->key === 'tickets.open-a-ticket'
+                || str_starts_with($definition->key, 'tickets.embed.'),
+            'ticketServiceOptions' => $this->ticketServiceOptions($ticketServices),
         ]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function ticketServiceOptions(TicketServiceConfiguration $ticketServices): array
+    {
+        $out = [];
+        foreach (TicketEmbedForm::DEFAULT_SERVICES as $key) {
+            try {
+                $out[$key] = $ticketServices->for($key)->serviceName;
+            } catch (\Throwable) {
+                $out[$key] = $key;
+            }
+        }
+
+        return $out;
     }
 }

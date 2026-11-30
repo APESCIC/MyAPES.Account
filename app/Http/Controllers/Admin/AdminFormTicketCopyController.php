@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Plugins\Tickets\Models\TicketEmbedForm;
+use Plugins\Tickets\TicketServiceConfiguration;
+
+/**
+ * Copy, rename, pause and delete ticket form copies from the Forms hub (#993).
+ */
+class AdminFormTicketCopyController extends Controller
+{
+    public function __construct(
+        private readonly TicketServiceConfiguration $ticketServices,
+    ) {}
+
+    public function copy(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        abort_unless(in_array($form, ['tickets.open-a-ticket'], true) || str_starts_with($form, 'tickets.embed.'), 404);
+
+        $source = $this->sourceEmbedForm($form);
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'enabled_services' => ['required', 'array', 'min:1'],
+            'enabled_services.*' => ['string', Rule::in(TicketEmbedForm::DEFAULT_SERVICES)],
+            'confirmation_text' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $origins = $source?->allowed_origins ?? $this->defaultOrigins();
+
+        $copy = TicketEmbedForm::query()->create([
+            'name' => $validated['name'],
+            'public_key' => TicketEmbedForm::newPublicKey(),
+            'signing_secret' => TicketEmbedForm::newSigningSecret(),
+            'is_active' => true,
+            'enabled_services' => array_values(array_unique($validated['enabled_services'])),
+            'allowed_origins' => $origins,
+            'confirmation_text' => $validated['confirmation_text'] ?? null,
+            'created_by' => $request->user()->id,
+        ]);
+
+        $audit->record('admin.forms.ticket_copy_created', $request->user(), context: [
+            'source_form_key' => $form,
+            'ticket_embed_form_id' => $copy->id,
+            'name' => $copy->name,
+        ]);
+
+        return redirect()
+            ->route('admin.forms.show', 'tickets.embed.'.$copy->id)
+            ->with('status', __('admin.forms.copies.created', ['name' => $copy->name]));
+    }
+
+    public function update(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        $embed = $this->requireEmbedForm($form);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'enabled_services' => ['required', 'array', 'min:1'],
+            'enabled_services.*' => ['string', Rule::in(TicketEmbedForm::DEFAULT_SERVICES)],
+            'confirmation_text' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $embed->fill([
+            'name' => $validated['name'],
+            'enabled_services' => array_values(array_unique($validated['enabled_services'])),
+            'confirmation_text' => $validated['confirmation_text'] ?? null,
+        ])->save();
+
+        $audit->record('admin.forms.ticket_copy_updated', $request->user(), context: [
+            'ticket_embed_form_id' => $embed->id,
+            'name' => $embed->name,
+        ]);
+
+        return redirect()
+            ->route('admin.forms.show', $form)
+            ->with('status', __('admin.forms.copies.updated', ['name' => $embed->name]));
+    }
+
+    public function pause(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        $embed = $this->requireEmbedForm($form);
+        $embed->forceFill(['is_active' => ! $embed->is_active])->save();
+
+        $audit->record(
+            $embed->is_active ? 'admin.forms.ticket_copy_resumed' : 'admin.forms.ticket_copy_paused',
+            $request->user(),
+            context: ['ticket_embed_form_id' => $embed->id],
+        );
+
+        return redirect()
+            ->route('admin.forms.show', $form)
+            ->with('status', __($embed->is_active
+                ? 'admin.forms.copies.resumed'
+                : 'admin.forms.copies.paused', ['name' => $embed->name]));
+    }
+
+    public function destroy(Request $request, string $form, AuditLogger $audit): RedirectResponse
+    {
+        $this->authorizeManage($request);
+        $embed = $this->requireEmbedForm($form);
+        $name = $embed->name;
+
+        $validated = $request->validate([
+            'confirm_name' => ['required', 'string', 'max:120'],
+        ]);
+        abort_if($validated['confirm_name'] !== $embed->name, 422);
+
+        $audit->record('admin.forms.ticket_copy_deleted', $request->user(), context: [
+            'ticket_embed_form_id' => $embed->id,
+            'name' => $name,
+        ]);
+
+        $embed->delete();
+
+        return redirect()
+            ->route('admin.forms.index')
+            ->with('status', __('admin.forms.copies.deleted', ['name' => $name]));
+    }
+
+    private function requireEmbedForm(string $formKey): TicketEmbedForm
+    {
+        abort_unless(str_starts_with($formKey, 'tickets.embed.'), 404);
+        $id = (int) substr($formKey, strlen('tickets.embed.'));
+
+        return TicketEmbedForm::query()->findOrFail($id);
+    }
+
+    private function sourceEmbedForm(string $formKey): ?TicketEmbedForm
+    {
+        if (! str_starts_with($formKey, 'tickets.embed.')) {
+            return null;
+        }
+        $id = (int) substr($formKey, strlen('tickets.embed.'));
+
+        return TicketEmbedForm::query()->find($id);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function defaultOrigins(): array
+    {
+        $app = rtrim((string) config('app.url'), '/');
+
+        return array_values(array_unique(array_filter([
+            $app,
+            'https://myapes-account.test',
+            'http://myapes-account.test',
+            'https://www.apes.org.uk',
+            'https://apes.org.uk',
+        ])));
+    }
+
+    private function authorizeManage(Request $request): void
+    {
+        abort_unless(
+            $request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'),
+            403,
+        );
+    }
+}

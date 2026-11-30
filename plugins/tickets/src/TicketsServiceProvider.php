@@ -111,6 +111,7 @@ class TicketsServiceProvider extends PluginServiceProvider
         $registry->contribute(static function (): array {
             return TicketEmbedForm::query()
                 ->orderBy('name')
+                ->whereNull('deleted_at')
                 ->get()
                 ->map(static function (TicketEmbedForm $form): FormDefinition {
                     $formId = $form->id;

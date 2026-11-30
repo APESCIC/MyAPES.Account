@@ -9,6 +9,7 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminEmailController;
+use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
@@ -818,6 +819,19 @@ Route::middleware([
                 ->where('form', '[A-Za-z0-9._-]+')
                 ->where('tab', 'overview|fields|spam|privacy|submissions|history')
                 ->name('forms.show.tab');
+            Route::post('/forms/{form}/copy', [AdminFormTicketCopyController::class, 'copy'])
+                ->where('form', '[A-Za-z0-9._-]+')
+                ->middleware('throttle:20,1')
+                ->name('forms.copy');
+            Route::put('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'update'])
+                ->where('form', 'tickets\.embed\.\d+')
+                ->name('forms.ticket-copy.update');
+            Route::post('/forms/{form}/pause', [AdminFormTicketCopyController::class, 'pause'])
+                ->where('form', 'tickets\.embed\.\d+')
+                ->name('forms.ticket-copy.pause');
+            Route::delete('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'destroy'])
+                ->where('form', 'tickets\.embed\.\d+')
+                ->name('forms.ticket-copy.destroy');
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');

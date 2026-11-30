@@ -47,3 +47,11 @@
         <p class="muted">{{ __('admin.forms.show.external_only') }}</p>
     @endif
 </section>
+
+@if ($canManageTicketCopy ?? false)
+    @include('admin.forms.partials.ticket-copy-manage', [
+        'form' => $form,
+        'embedForm' => $embedForm ?? null,
+        'ticketServiceOptions' => $ticketServiceOptions ?? [],
+    ])
+@endif
