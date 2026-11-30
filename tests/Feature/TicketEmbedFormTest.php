@@ -172,8 +172,7 @@ class TicketEmbedFormTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.tickets.embed-forms.index'))
-            ->assertOk()
-            ->assertSeeText('Embed forms');
+            ->assertRedirect(route('admin.forms.index'));
 
         $this->actingAs($admin)
             ->post(route('admin.tickets.embed-forms.store'), [

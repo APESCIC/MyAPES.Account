@@ -123,10 +123,10 @@ final class StaffTopMenuBuilder
 
         $item = new NavItem(
             'staff.forms',
-            __('admin.nav.embed_forms'),
-            route('admin.tickets.embed-forms.index'),
-            'code-2',
-            ['admin.tickets.embed-forms.*'],
+            __('admin.nav.forms'),
+            route('admin.forms.index'),
+            'file-input',
+            ['admin.forms.*'],
             ['embed', 'forms', 'ticket', 'iframe'],
         );
 
@@ -223,9 +223,9 @@ final class StaffTopMenuBuilder
         return new NavItem(
             'user.forms',
             __('workspace.nav.forms'),
-            route('admin.tickets.embed-forms.index'),
+            route('admin.forms.index'),
             'file-input',
-            ['admin.tickets.embed-forms.*'],
+            ['admin.forms.*'],
             ['forms', 'embed', 'ticket'],
         );
     }

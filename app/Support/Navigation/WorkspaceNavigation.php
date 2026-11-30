@@ -504,7 +504,6 @@ final class WorkspaceNavigation
             ],
             'forms' => [
                 ['admin.forms', __('admin.nav.forms'), route('admin.forms.index'), 'file-input', ['admin.settings.manage', 'forms.manage'], ['admin.forms.*']],
-                ['admin.tickets.embed-forms', __('admin.nav.embed_forms'), route('admin.tickets.embed-forms.index'), 'code-2', ['admin.settings.manage'], ['admin.tickets.embed-forms.*']],
             ],
             'system' => [
                 ['admin.settings', __('admin.nav.settings'), route('admin.settings.show', AdminSettingsController::TAB_GENERAL), 'settings', ['admin.settings.view'], ['admin.settings.*']],

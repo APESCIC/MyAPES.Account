@@ -4,7 +4,6 @@ namespace Plugins\Tickets\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
-use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -20,27 +19,18 @@ class AdminTicketEmbedFormController extends Controller
         private readonly TicketServiceConfiguration $ticketServices,
     ) {}
 
-    public function index(): View
+    public function index(): RedirectResponse
     {
         $this->authorizeManage();
 
-        return view('tickets::admin.embed-forms.index', [
-            'forms' => TicketEmbedForm::query()->orderBy('name')->get(),
-        ]);
+        return redirect()->route('admin.forms.index', status: 301);
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
         $this->authorizeManage();
 
-        $defaults = $this->defaultLocalOrigins();
-
-        return view('tickets::admin.embed-forms.edit', [
-            'form' => null,
-            'serviceOptions' => $this->serviceOptions(),
-            'defaultOrigins' => $defaults,
-            'originsText' => $this->originsText(null, $defaults),
-        ]);
+        return redirect()->route('admin.forms.index', status: 301);
     }
 
     public function store(Request $request, AuditLogger $audit): RedirectResponse
@@ -62,23 +52,16 @@ class AdminTicketEmbedFormController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.tickets.embed-forms.edit', $form)
+            ->route('admin.forms.show', $this->formsHubKey($form))
             ->with('status', __('tickets::embed.admin.created', ['name' => $form->name]));
     }
 
-    public function edit(int $embedForm): View
+    public function edit(int $embedForm): RedirectResponse
     {
         $this->authorizeManage();
         $form = TicketEmbedForm::query()->findOrFail($embedForm);
 
-        return view('tickets::admin.embed-forms.edit', [
-            'form' => $form,
-            'serviceOptions' => $this->serviceOptions(),
-            'defaultOrigins' => $this->defaultLocalOrigins(),
-            'originsText' => $this->originsText($form, $this->defaultLocalOrigins()),
-            'loaderUrl' => route('tickets.embed.loader'),
-            'embedSnippet' => $this->snippet($form),
-        ]);
+        return redirect()->route('admin.forms.show', $this->formsHubKey($form), status: 301);
     }
 
     public function update(Request $request, int $embedForm, AuditLogger $audit): RedirectResponse
@@ -94,7 +77,7 @@ class AdminTicketEmbedFormController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.tickets.embed-forms.edit', $form)
+            ->route('admin.forms.show', $this->formsHubKey($form))
             ->with('status', __('tickets::embed.admin.updated', ['name' => $form->name]));
     }
 
@@ -110,7 +93,7 @@ class AdminTicketEmbedFormController extends Controller
         $form->delete();
 
         return redirect()
-            ->route('admin.tickets.embed-forms.index')
+            ->route('admin.forms.index')
             ->with('status', __('tickets::embed.admin.deleted', ['name' => $name]));
     }
 
@@ -126,7 +109,7 @@ class AdminTicketEmbedFormController extends Controller
         );
 
         return redirect()
-            ->route('admin.tickets.embed-forms.edit', $form)
+            ->route('admin.forms.show', $this->formsHubKey($form))
             ->with('status', __($form->is_active ? 'tickets::embed.admin.enabled' : 'tickets::embed.admin.disabled', [
                 'name' => $form->name,
             ]));
@@ -147,8 +130,13 @@ class AdminTicketEmbedFormController extends Controller
         ]);
 
         return redirect()
-            ->route('admin.tickets.embed-forms.edit', $form)
+            ->route('admin.forms.show', $this->formsHubKey($form))
             ->with('status', __('tickets::embed.admin.rotated', ['name' => $form->name]));
+    }
+
+    private function formsHubKey(TicketEmbedForm $form): string
+    {
+        return 'tickets.embed.'.$form->id;
     }
 
     private function authorizeManage(): void
