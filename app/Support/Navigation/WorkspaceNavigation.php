@@ -107,7 +107,7 @@ final class WorkspaceNavigation
         if (Route::has('recruitment.index') && app(ModuleSettingsService::class)->recruitmentPublicBoardEnabled()) {
             $links[] = new NavItem(
                 'guest.recruitment',
-                __('recruitment::plugin.name'),
+                __('workspace.nav.recruitment'),
                 route('recruitment.index'),
                 'briefcase-business',
                 ['recruitment.*'],

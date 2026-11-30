@@ -8,7 +8,7 @@
         </div>
         <div>
             <dt>{{ __('admin.forms.columns.type') }}</dt>
-            <dd>{{ __('admin.forms.types.'.$form->type) }}</dd>
+            <dd>{{ __("admin.forms.types.{$form->type}") }}</dd>
         </div>
         <div>
             <dt>{{ __('admin.forms.columns.owner') }}</dt>
@@ -16,7 +16,7 @@
         </div>
         <div>
             <dt>{{ __('admin.forms.columns.status') }}</dt>
-            <dd>{{ __('admin.forms.statuses.'.$form->status) }}</dd>
+            <dd>{{ __("admin.forms.statuses.{$form->status}") }}</dd>
         </div>
         <div>
             <dt>{{ __('admin.forms.columns.embedding') }}</dt>

@@ -42,6 +42,7 @@ return [
         'user_menu' => 'User menu',
         'mega_menu' => ':module menu',
         'forms' => 'Forms',
+        'recruitment' => 'Recruitment',
         'short' => [
             'apes-cic' => 'CIC',
             'shelter-rescue' => 'Shelter',

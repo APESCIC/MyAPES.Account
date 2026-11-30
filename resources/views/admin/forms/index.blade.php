@@ -20,7 +20,7 @@
         <select id="forms-type" name="type">
             <option value="">{{ __('admin.forms.filters.any') }}</option>
             @foreach ($types as $type)
-                <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ __('admin.forms.types.'.$type) }}</option>
+                <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ __("admin.forms.types.{$type}") }}</option>
             @endforeach
         </select>
 
@@ -36,7 +36,7 @@
         <select id="forms-status" name="status">
             <option value="">{{ __('admin.forms.filters.any') }}</option>
             @foreach ($statuses as $status)
-                <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ __('admin.forms.statuses.'.$status) }}</option>
+                <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ __("admin.forms.statuses.{$status}") }}</option>
             @endforeach
         </select>
 
@@ -86,9 +86,9 @@
                                     <div class="muted"><a href="{{ $form->publicUrl }}" target="_blank" rel="noopener">{{ $form->publicUrl }}</a></div>
                                 @endif
                             </td>
-                            <td>{{ __('admin.forms.types.'.$form->type) }}</td>
+                            <td>{{ __("admin.forms.types.{$form->type}") }}</td>
                             <td>{{ $owner }}</td>
-                            <td>{{ __('admin.forms.statuses.'.$form->status) }}</td>
+                            <td>{{ __("admin.forms.statuses.{$form->status}") }}</td>
                             <td>{{ $embeddingLabel }}</td>
                             <td>
                                 @if ($form->external)
