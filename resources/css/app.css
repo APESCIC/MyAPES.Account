@@ -718,6 +718,30 @@ form.inline {
     box-shadow: var(--shadow-sg-active);
 }
 
+[data-forms-hub] .actions .button,
+[data-forms-hub] .actions .button-link,
+[data-forms-hub] .actions button,
+[data-forms-hub] [data-forms-filters] button,
+[data-forms-hub] [data-forms-filters] .button-link,
+[data-forms-hub] .admin-subnav a {
+    min-width: 24px;
+    min-height: 24px;
+}
+
+[data-forms-hub] a:focus-visible,
+[data-forms-hub] button:focus-visible,
+[data-forms-hub] input:focus-visible,
+[data-forms-hub] select:focus-visible,
+[data-forms-hub] textarea:focus-visible {
+    outline: 2px solid var(--color-sg-teal);
+    outline-offset: 2px;
+}
+
+[data-forms-hub] [data-forms-filters],
+[data-forms-hub] [data-forms-table] {
+    max-width: 100%;
+}
+
 .module-hub__heading {
     display: flex;
     gap: 1rem;

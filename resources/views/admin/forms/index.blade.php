@@ -3,6 +3,7 @@
 @section('title', __('admin.forms.page_title'))
 
 @section('content')
+    <div data-forms-hub>
     <header class="page-heading">
         <div>
             <p class="eyebrow">{{ __('admin.forms.eyebrow') }}</p>
@@ -106,4 +107,5 @@
             </table>
         @endif
     </section>
+    </div>
 @endsection

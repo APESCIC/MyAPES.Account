@@ -3,6 +3,7 @@
 @section('title', $form->name)
 
 @section('content')
+    <div data-forms-hub>
     <header class="page-heading">
         <div>
             <p class="eyebrow">{{ __('admin.forms.eyebrow') }}</p>
@@ -38,4 +39,5 @@
             @include('admin.forms.tabs.history', ['historyEntries' => $historyEntries ?? collect()])
             @break
     @endswitch
+    </div>
 @endsection
