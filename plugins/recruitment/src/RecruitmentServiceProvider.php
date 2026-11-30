@@ -61,6 +61,10 @@ class RecruitmentServiceProvider extends PluginServiceProvider
             ownerPlugin: 'recruitment',
             publicUrl: route('recruitment.index'),
             status: FormDefinition::STATUS_LIVE,
+            submissionsUrl: route('apes-cic.recruitment.applications.index'),
+            submissionsCount: static fn (): int => RecruitmentApplication::query()
+                ->where('created_at', '>=', now()->subDays(30))
+                ->count(),
         ));
     }
 

@@ -236,6 +236,14 @@ final class AdminSearchCatalogue
                 'abilities' => ['admin.emails.view'],
             ],
             [
+                'id' => 'admin.forms',
+                'label' => __('admin.nav.forms'),
+                'description' => __('admin.search.sections.forms'),
+                'url' => route('admin.forms.index'),
+                'keywords_key' => 'admin.search.keywords.forms',
+                'abilities' => ['admin.settings.manage', 'forms.manage'],
+            ],
+            [
                 'id' => 'admin.tickets.embed-forms',
                 'label' => __('admin.nav.embed_forms'),
                 'description' => __('admin.search.sections.embed_forms'),

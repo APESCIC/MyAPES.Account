@@ -502,8 +502,11 @@ final class WorkspaceNavigation
                 ['admin.emails', __('admin.nav.emails'), route('admin.emails.index'), 'mail', ['admin.emails.view'], ['admin.emails.*']],
                 ['admin.emails.import', __('admin.nav.email_import'), route('admin.emails.import.index'), 'inbox', ['admin.emails.view'], ['admin.emails.import.*']],
             ],
-            'system' => [
+            'forms' => [
+                ['admin.forms', __('admin.nav.forms'), route('admin.forms.index'), 'file-input', ['admin.settings.manage', 'forms.manage'], ['admin.forms.*']],
                 ['admin.tickets.embed-forms', __('admin.nav.embed_forms'), route('admin.tickets.embed-forms.index'), 'code-2', ['admin.settings.manage'], ['admin.tickets.embed-forms.*']],
+            ],
+            'system' => [
                 ['admin.settings', __('admin.nav.settings'), route('admin.settings.show', AdminSettingsController::TAB_GENERAL), 'settings', ['admin.settings.view'], ['admin.settings.*']],
                 ['admin.maintenance', __('admin.nav.maintenance'), route('admin.maintenance.index'), 'circle-pause', ['admin.maintenance.manage'], ['admin.maintenance.*']],
             ],
@@ -518,6 +521,7 @@ final class WorkspaceNavigation
             'security' => __('workspace.groups.security'),
             'modules' => __('workspace.groups.modules'),
             'communication' => __('workspace.groups.communication'),
+            'forms' => __('workspace.groups.forms'),
             'system' => __('workspace.groups.system'),
             'support' => __('workspace.groups.support'),
         ];

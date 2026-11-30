@@ -24,6 +24,7 @@ return [
         'security' => 'Security',
         'modules' => 'Modules',
         'communication' => 'Communication',
+        'forms' => 'Forms',
         'system' => 'System',
         'explore' => 'Explore',
         'account' => 'Account',

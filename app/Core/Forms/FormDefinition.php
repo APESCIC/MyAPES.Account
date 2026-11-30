@@ -35,6 +35,7 @@ final readonly class FormDefinition
      * @param  string|null  $submissionsUrl  Admin URL for filtered submissions
      * @param  bool  $embeddable  Whether this form can be embedded on other sites
      * @param  bool  $external  External / read-only (for example Bookings)
+     * @param  (\Closure(): ?int)|null  $submissionsCount  Submissions in the last 30 days
      */
     public function __construct(
         public string $key,
@@ -47,5 +48,15 @@ final readonly class FormDefinition
         public ?string $submissionsUrl = null,
         public bool $embeddable = false,
         public bool $external = false,
+        public ?\Closure $submissionsCount = null,
     ) {}
+
+    public function submissionsInLast30Days(): ?int
+    {
+        if ($this->submissionsCount === null) {
+            return null;
+        }
+
+        return ($this->submissionsCount)();
+    }
 }

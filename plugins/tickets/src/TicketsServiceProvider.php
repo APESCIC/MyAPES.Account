@@ -92,22 +92,39 @@ class TicketsServiceProvider extends PluginServiceProvider
             ownerPlugin: 'tickets',
             publicUrl: route('tickets.public.index'),
             status: FormDefinition::STATUS_LIVE,
+            submissionsUrl: route('apes-cic.tickets.index'),
             embeddable: false,
+            submissionsCount: static fn (): int => SupportTicket::query()
+                ->whereNull('embed_form_id')
+                ->where('created_at', '>=', now()->subDays(30))
+                ->count(),
         ));
 
         $registry->contribute(static function (): array {
             return TicketEmbedForm::query()
                 ->orderBy('name')
                 ->get()
-                ->map(static fn (TicketEmbedForm $form): FormDefinition => new FormDefinition(
-                    key: 'tickets.embed.'.$form->id,
-                    name: __('tickets::forms.embed_copy', ['name' => $form->name]),
-                    type: FormDefinition::TYPE_TICKET,
-                    ownerPlugin: 'tickets',
-                    publicUrl: route('tickets.public.index'),
-                    status: $form->is_active ? FormDefinition::STATUS_LIVE : FormDefinition::STATUS_PAUSED,
-                    embeddable: true,
-                ))
+                ->map(static function (TicketEmbedForm $form): FormDefinition {
+                    $formId = $form->id;
+                    $count = static function () use ($formId): int {
+                        return SupportTicket::query()
+                            ->where('embed_form_id', $formId)
+                            ->where('created_at', '>=', now()->subDays(30))
+                            ->count();
+                    };
+
+                    return new FormDefinition(
+                        key: 'tickets.embed.'.$formId,
+                        name: __('tickets::forms.embed_copy', ['name' => $form->name]),
+                        type: FormDefinition::TYPE_TICKET,
+                        ownerPlugin: 'tickets',
+                        publicUrl: route('tickets.public.index'),
+                        status: $form->is_active ? FormDefinition::STATUS_LIVE : FormDefinition::STATUS_PAUSED,
+                        submissionsUrl: route('apes-cic.tickets.index'),
+                        embeddable: true,
+                        submissionsCount: $count,
+                    );
+                })
                 ->all();
         });
     }

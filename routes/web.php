@@ -9,6 +9,7 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminEmailController;
+use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AdminGroupController;
@@ -808,6 +809,11 @@ Route::middleware([
             Route::post('/settings/webhooks/deliveries/{webhookDelivery}/replay', [AdminWebhookController::class, 'replay'])
                 ->middleware(['can:admin.settings.manage', 'throttle:30,1'])
                 ->name('settings.webhooks.replay');
+            Route::get('/forms', [AdminFormsController::class, 'index'])
+                ->name('forms.index');
+            Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
+                ->where('form', '[A-Za-z0-9._-]+')
+                ->name('forms.show');
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');

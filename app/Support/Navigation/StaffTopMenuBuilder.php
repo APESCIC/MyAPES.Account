@@ -183,11 +183,12 @@ final class StaffTopMenuBuilder
             'security' => 'shield-check',
             'modules' => 'building-2',
             'communication' => 'mail',
+            'forms' => 'file-input',
             'system' => 'settings',
         ];
 
         $items = [];
-        foreach (['overview', 'people', 'security', 'modules', 'communication', 'system'] as $sectionKey) {
+        foreach (['overview', 'people', 'security', 'modules', 'communication', 'forms', 'system'] as $sectionKey) {
             $group = collect($adminPanel->groups)->first(
                 static fn (NavGroup $group): bool => $group->key === $sectionKey && ! $group->isEmpty(),
             );

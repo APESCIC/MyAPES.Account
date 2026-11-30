@@ -1,0 +1,109 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormRegistry;
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+/**
+ * Admin → Forms hub (#990 / #991).
+ */
+class AdminFormsController extends Controller
+{
+    public function index(Request $request, FormRegistry $registry): View
+    {
+        abort_unless($request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'), 403);
+
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', 'string', 'max:40'],
+            'module' => ['nullable', 'string', 'max:40'],
+            'status' => ['nullable', 'string', 'max:20'],
+            'embedding' => ['nullable', 'string', 'in:yes,no,external'],
+        ]);
+
+        $forms = collect($registry->all())
+            ->filter(static function (FormDefinition $form) use ($filters): bool {
+                $q = trim((string) ($filters['q'] ?? ''));
+                if ($q !== '' && ! str_contains(mb_strtolower($form->name), mb_strtolower($q))
+                    && ! str_contains(mb_strtolower($form->key), mb_strtolower($q))) {
+                    return false;
+                }
+
+                if (($filters['type'] ?? '') !== '' && $form->type !== $filters['type']) {
+                    return false;
+                }
+
+                if (($filters['module'] ?? '') !== '') {
+                    $owner = $form->ownerModule ?? $form->ownerPlugin ?? 'core';
+                    if ($owner !== $filters['module']) {
+                        return false;
+                    }
+                }
+
+                if (($filters['status'] ?? '') !== '' && $form->status !== $filters['status']) {
+                    return false;
+                }
+
+                $embedding = $filters['embedding'] ?? '';
+                if ($embedding === 'yes' && ! $form->embeddable) {
+                    return false;
+                }
+                if ($embedding === 'no' && ($form->embeddable || $form->external)) {
+                    return false;
+                }
+                if ($embedding === 'external' && ! $form->external) {
+                    return false;
+                }
+
+                return true;
+            })
+            ->values();
+
+        $modules = collect($registry->all())
+            ->map(static fn (FormDefinition $form): string => $form->ownerModule ?? $form->ownerPlugin ?? 'core')
+            ->unique()
+            ->sort()
+            ->values()
+            ->all();
+
+        return view('admin.forms.index', [
+            'forms' => $forms,
+            'filters' => [
+                'q' => $filters['q'] ?? '',
+                'type' => $filters['type'] ?? '',
+                'module' => $filters['module'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'embedding' => $filters['embedding'] ?? '',
+            ],
+            'types' => [
+                FormDefinition::TYPE_TICKET,
+                FormDefinition::TYPE_ACCOUNT,
+                FormDefinition::TYPE_RECRUITMENT,
+                FormDefinition::TYPE_EXTERNAL,
+            ],
+            'statuses' => [
+                FormDefinition::STATUS_LIVE,
+                FormDefinition::STATUS_PAUSED,
+                FormDefinition::STATUS_DRAFT,
+            ],
+            'modules' => $modules,
+        ]);
+    }
+
+    public function show(Request $request, FormRegistry $registry, string $form): View
+    {
+        abort_unless($request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage'), 403);
+
+        $definition = $registry->find($form);
+        abort_if($definition === null, 404);
+
+        return view('admin.forms.show', [
+            'form' => $definition,
+            'tab' => 'overview',
+        ]);
+    }
+}
