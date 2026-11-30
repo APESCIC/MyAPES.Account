@@ -14,6 +14,11 @@ use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Core\Extensions\Settings\ManagedListDefinition;
 use App\Core\Extensions\Settings\ManagedListRegistry;
+use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormHubDetailsRegistry;
+use App\Core\Forms\FormRegistry;
+use Plugins\Tickets\Forms\TicketEmbedFormDetailsProvider;
+use Plugins\Tickets\Forms\TicketOpenFormDetailsProvider;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Push\PushRouteServiceLabelRegistry;
@@ -28,6 +33,7 @@ use Plugins\Tickets\Dashboard\SupportTicketRecentActivityProvider;
 use Plugins\Tickets\Dashboard\SupportTicketSummaryProvider;
 use Plugins\Tickets\Inbound\TicketEmailReplyHandler;
 use Plugins\Tickets\Models\SupportTicket;
+use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\Notifications\TicketUpdatedNotification;
 use Plugins\Tickets\Policies\SupportTicketPolicy;
 use Plugins\Tickets\Push\TicketsPushRouteServiceLabels;
@@ -76,6 +82,62 @@ class TicketsServiceProvider extends PluginServiceProvider
                 visibleToSignedIn: static fn (): bool => false,
             ),
         ]);
+
+        $this->app->booted(function (): void {
+            $this->registerForms($this->app->make(FormRegistry::class));
+        });
+
+        $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
+            $registry->register(app(TicketOpenFormDetailsProvider::class));
+            $registry->register(app(TicketEmbedFormDetailsProvider::class));
+        });
+    }
+
+    private function registerForms(FormRegistry $registry): void
+    {
+        $registry->register('tickets.open-a-ticket', static fn (): FormDefinition => new FormDefinition(
+            key: 'tickets.open-a-ticket',
+            name: __('tickets::forms.open_a_ticket'),
+            type: FormDefinition::TYPE_TICKET,
+            ownerPlugin: 'tickets',
+            publicUrl: route('tickets.public.index'),
+            status: FormDefinition::STATUS_LIVE,
+            submissionsUrl: route('apes-cic.tickets.index'),
+            embeddable: false,
+            submissionsCount: static fn (): int => SupportTicket::query()
+                ->whereNull('embed_form_id')
+                ->where('created_at', '>=', now()->subDays(30))
+                ->count(),
+        ));
+
+        $registry->contribute(static function (): array {
+            return TicketEmbedForm::query()
+                ->orderBy('name')
+                ->whereNull('deleted_at')
+                ->get()
+                ->map(static function (TicketEmbedForm $form): FormDefinition {
+                    $formId = $form->id;
+                    $count = static function () use ($formId): int {
+                        return SupportTicket::query()
+                            ->where('embed_form_id', $formId)
+                            ->where('created_at', '>=', now()->subDays(30))
+                            ->count();
+                    };
+
+                    return new FormDefinition(
+                        key: 'tickets.embed.'.$formId,
+                        name: __('tickets::forms.embed_copy', ['name' => $form->name]),
+                        type: FormDefinition::TYPE_TICKET,
+                        ownerPlugin: 'tickets',
+                        publicUrl: route('tickets.public.index'),
+                        status: $form->status,
+                        submissionsUrl: route('apes-cic.tickets.index'),
+                        embeddable: true,
+                        submissionsCount: $count,
+                    );
+                })
+                ->all();
+        });
     }
 
     protected function mailTemplates(): array

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 
@@ -19,11 +20,25 @@ use Illuminate\Support\Str;
     'enabled_services',
     'allowed_origins',
     'spam_score_threshold',
+    'honeypot_enabled',
+    'min_fill_enabled',
+    'status',
     'confirmation_text',
+    'consent_text',
+    'privacy_notice_url',
+    'policy_version',
     'created_by',
 ])]
 class TicketEmbedForm extends Model
 {
+    use SoftDeletes;
+
+    public const STATUS_LIVE = 'live';
+
+    public const STATUS_PAUSED = 'paused';
+
+    public const STATUS_DRAFT = 'draft';
+
     public const DEFAULT_SERVICES = ['apes-cic', 'shelter-rescue', 'pet-care-clinic'];
 
     protected function casts(): array
@@ -33,7 +48,19 @@ class TicketEmbedForm extends Model
             'enabled_services' => 'array',
             'allowed_origins' => 'array',
             'spam_score_threshold' => 'float',
+            'honeypot_enabled' => 'boolean',
+            'min_fill_enabled' => 'boolean',
         ];
+    }
+
+    public function acceptsSubmissions(): bool
+    {
+        return $this->status === self::STATUS_LIVE;
+    }
+
+    public function syncLegacyActive(): void
+    {
+        $this->is_active = $this->status === self::STATUS_LIVE;
     }
 
     /**

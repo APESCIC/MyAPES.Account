@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Core\Forms;
+
+/**
+ * A public or embeddable form contributed to the Forms hub (#988).
+ *
+ * Plugins and Core register these through {@see FormRegistry}. Core never
+ * names a Module or Plugin class — only string owner keys.
+ */
+final readonly class FormDefinition
+{
+    public const STATUS_LIVE = 'live';
+
+    public const STATUS_PAUSED = 'paused';
+
+    public const STATUS_DRAFT = 'draft';
+
+    public const TYPE_TICKET = 'ticket';
+
+    public const TYPE_ACCOUNT = 'account';
+
+    public const TYPE_RECRUITMENT = 'recruitment';
+
+    public const TYPE_EXTERNAL = 'external';
+
+    /**
+     * @param  string  $key  Stable registry key (for example tickets.open-a-ticket)
+     * @param  string  $name  Display name shown in Admin → Forms
+     * @param  string  $type  One of the TYPE_* constants
+     * @param  string|null  $ownerModule  Module slug, or null for Core-owned forms
+     * @param  string|null  $ownerPlugin  Plugin slug, or null for Core-owned forms
+     * @param  string|null  $publicUrl  Absolute or root-relative public URL
+     * @param  string  $status  One of the STATUS_* constants
+     * @param  string|null  $submissionsUrl  Admin URL for filtered submissions
+     * @param  bool  $embeddable  Whether this form can be embedded on other sites
+     * @param  bool  $external  External / read-only (for example Bookings)
+     * @param  (\Closure(): ?int)|null  $submissionsCount  Submissions in the last 30 days
+     */
+    public function __construct(
+        public string $key,
+        public string $name,
+        public string $type,
+        public ?string $ownerModule = null,
+        public ?string $ownerPlugin = null,
+        public ?string $publicUrl = null,
+        public string $status = self::STATUS_LIVE,
+        public ?string $submissionsUrl = null,
+        public bool $embeddable = false,
+        public bool $external = false,
+        public ?\Closure $submissionsCount = null,
+    ) {}
+
+    public function submissionsInLast30Days(): ?int
+    {
+        if ($this->submissionsCount === null) {
+            return null;
+        }
+
+        return ($this->submissionsCount)();
+    }
+}

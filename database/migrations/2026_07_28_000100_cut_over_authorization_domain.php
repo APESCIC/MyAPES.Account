@@ -64,6 +64,7 @@ return new class extends Migration
         'admin.security.manage',
         'admin.public-profiles.view',
         'admin.public-profiles.manage',
+        'forms.manage',
     ];
 
     private const DIRECTORY_MAPPINGS = [

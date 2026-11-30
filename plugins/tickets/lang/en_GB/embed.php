@@ -2,7 +2,7 @@
 
 return [
     'title' => 'Open a ticket',
-    'inactive' => 'This ticket form is not active right now.',
+    'inactive' => 'This form is closed for now. Please try again later or contact APES CIC through the APES website.',
     'denied' => 'This ticket form cannot be opened from this website.',
     'staff_blocked' => 'Staff accounts cannot use the guest embed form.',
     'success_heading' => 'Check your email',

@@ -107,7 +107,7 @@ final class WorkspaceNavigation
         if (Route::has('recruitment.index') && app(ModuleSettingsService::class)->recruitmentPublicBoardEnabled()) {
             $links[] = new NavItem(
                 'guest.recruitment',
-                __('recruitment::plugin.name'),
+                __('workspace.nav.recruitment'),
                 route('recruitment.index'),
                 'briefcase-business',
                 ['recruitment.*'],
@@ -178,7 +178,7 @@ final class WorkspaceNavigation
                 $items[] = $clients;
             }
 
-            $forms = $this->staffTopMenus->formsMegaMenu($user, $hasAdminPanel);
+            $forms = $this->staffTopMenus->formsMegaMenu($user);
             if ($forms !== null) {
                 $items[] = $forms;
             }
@@ -203,13 +203,15 @@ final class WorkspaceNavigation
         ];
 
         if ($adminPanel !== null) {
+            $formsOnly = $this->staffTopMenus->canManageFormsPublic($user)
+                && ! $this->staffTopMenus->hasFullAdminPanel($user);
             $items[] = new NavItem(
-                'user.admin',
-                __('workspace.panels.admin'),
+                $formsOnly ? 'user.forms-admin' : 'user.admin',
+                $formsOnly ? __('workspace.nav.forms') : __('workspace.panels.admin'),
                 $adminPanel->home()?->url ?? route('admin.index'),
-                'shield-check',
+                $formsOnly ? 'file-input' : 'shield-check',
                 ['admin.index', 'admin.*'],
-                ['admin', 'settings', 'workspace'],
+                $formsOnly ? ['forms', 'embed', 'ticket'] : ['admin', 'settings', 'workspace'],
             );
         }
 
@@ -258,7 +260,7 @@ final class WorkspaceNavigation
             );
         }
 
-        $forms = $this->staffTopMenus->formsUserMenuItem($user, $adminPanel !== null);
+        $forms = $this->staffTopMenus->formsUserMenuItem($user);
         if ($forms !== null) {
             $items[] = $forms;
         }
@@ -502,8 +504,10 @@ final class WorkspaceNavigation
                 ['admin.emails', __('admin.nav.emails'), route('admin.emails.index'), 'mail', ['admin.emails.view'], ['admin.emails.*']],
                 ['admin.emails.import', __('admin.nav.email_import'), route('admin.emails.import.index'), 'inbox', ['admin.emails.view'], ['admin.emails.import.*']],
             ],
+            'forms' => [
+                ['admin.forms', __('admin.nav.forms'), route('admin.forms.index'), 'file-input', ['forms.manage'], ['admin.forms.*']],
+            ],
             'system' => [
-                ['admin.tickets.embed-forms', __('admin.nav.embed_forms'), route('admin.tickets.embed-forms.index'), 'code-2', ['admin.settings.manage'], ['admin.tickets.embed-forms.*']],
                 ['admin.settings', __('admin.nav.settings'), route('admin.settings.show', AdminSettingsController::TAB_GENERAL), 'settings', ['admin.settings.view'], ['admin.settings.*']],
                 ['admin.maintenance', __('admin.nav.maintenance'), route('admin.maintenance.index'), 'circle-pause', ['admin.maintenance.manage'], ['admin.maintenance.*']],
             ],
@@ -518,6 +522,7 @@ final class WorkspaceNavigation
             'security' => __('workspace.groups.security'),
             'modules' => __('workspace.groups.modules'),
             'communication' => __('workspace.groups.communication'),
+            'forms' => __('workspace.groups.forms'),
             'system' => __('workspace.groups.system'),
             'support' => __('workspace.groups.support'),
         ];

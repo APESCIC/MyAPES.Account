@@ -63,5 +63,11 @@
             <h2>{{ __('help.admin.recruitment.heading') }}</h2>
             <p>{{ __('help.admin.recruitment.body') }}</p>
         </section>
+
+        <section id="forms">
+            <h2>{{ __('help.admin.forms.heading') }}</h2>
+            <p>{{ __('help.admin.forms.grant') }}</p>
+            <p>{{ __('help.admin.forms.holder') }}</p>
+        </section>
     </article>
 @endsection

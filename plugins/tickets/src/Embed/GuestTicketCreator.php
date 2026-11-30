@@ -65,7 +65,7 @@ final class GuestTicketCreator
             );
         }
 
-        $policyVersion = (string) config('myapes.consent.policy_version');
+        $policyVersion = (string) ($form->policy_version ?? config('myapes.consent.policy_version'));
 
         return DB::transaction(function () use ($form, $data, $service, $categoryFields, $policyVersion, $ticketService, $auditLogger): SupportTicket {
             $ticket = SupportTicket::query()->create([

@@ -1,5 +1,60 @@
 [
     {
+        "version": "0.83.0",
+        "date": "2026-11-30",
+        "channel": "stable",
+        "type": "minor",
+        "title": "Forms hub",
+        "summary": "Admin → Forms lists and manages every public form in one place. Staff with the new Manage forms permission can work on Forms without wider Admin access. Existing embed public keys and loaders stay the same.",
+        "changes": [
+            "Add Admin → Forms with a searchable, filterable list of registered forms and a detail page with Overview, Fields, Spam protection, Privacy, Submissions and History tabs.",
+            "Register today's public forms in a Core FormRegistry: Open a ticket, each embed copy, Create a MyAPES account, Job application, and Bookings (external).",
+            "Move Admin → Embed forms into the Forms hub with permanent redirects from the old URLs; public embed keys and the loader URL are unchanged.",
+            "Support Live, Paused and Draft status; paused forms show a friendly closed message. Copy, rename, pause and delete ticket form copies without losing tickets.",
+            "Set reCAPTCHA threshold, honeypot, fill-time and privacy consent wording per form; site keys stay in Integrations and are never shown on the form page.",
+            "List open vacancy questions on the Job application form page with Edit questions links to the vacancy page.",
+            "Add the Manage forms permission so named staff can reach Forms only; delete, key rotation and spam thresholds stay admin-only. Audit form changes and permission grants."
+        ],
+        "affected_areas": [
+            "Admin → Forms",
+            "Open a ticket and embed forms",
+            "Recruitment job applications",
+            "Bookings (listed as external)",
+            "Access permissions",
+            "Help and wiki"
+        ],
+        "categories": [
+            "added",
+            "changed"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "MINOR: new Admin Forms hub and Manage forms permission; no breaking public API. Embed public keys and loader URLs unchanged.",
+        "validation": [
+            "PHPUnit tests/Feature/Forms suite (43 tests) including access matrix, redirects and old public-key coverage.",
+            "Herd preview at https://myapes-account.test.",
+            "composer milestone:bump -- v0.83.0 --check and myapes:changelog-validate against origin/main."
+        ],
+        "known_limitations": [
+            "Embedding options, preview and theme per form are deferred to v0.84.0.",
+            "Staff-only create forms (tickets, cases, pets, consultations, clients) stay out of the hub."
+        ],
+        "rollback": "Redeploy the previous release tag (v0.82.0). Form hub settings and embed status columns can remain.",
+        "provenance": "Milestone v0.83.0 Forms hub, Epic #987, pull request #1078.",
+        "references": [
+            {
+                "label": "Issue #987",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/987"
+            },
+            {
+                "label": "Pull request #1078",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1078"
+            }
+        ]
+    },
+    {
         "version": "0.82.0",
         "date": "2026-11-29",
         "channel": "stable",

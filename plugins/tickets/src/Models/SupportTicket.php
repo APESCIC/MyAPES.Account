@@ -119,4 +119,28 @@ class SupportTicket extends Model implements HasSupportAttachments
     {
         return route(TicketsArea::forModule((string) $this->sub_core_key)->showRouteName(), $this);
     }
+
+    public function embedForm(): BelongsTo
+    {
+        return $this->belongsTo(TicketEmbedForm::class, 'embed_form_id')->withTrashed();
+    }
+
+    public function embedFormDisplayName(): ?string
+    {
+        if ($this->embed_form_id === null) {
+            return null;
+        }
+
+        $form = $this->relationLoaded('embedForm') ? $this->embedForm : $this->embedForm()->first();
+
+        if ($form === null) {
+            return __('tickets::forms.deleted_copy');
+        }
+
+        if ($form->trashed()) {
+            return __('tickets::forms.deleted_copy_named', ['name' => $form->name]);
+        }
+
+        return $form->name;
+    }
 }

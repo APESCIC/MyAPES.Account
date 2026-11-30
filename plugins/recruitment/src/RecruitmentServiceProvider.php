@@ -13,6 +13,10 @@ use App\Core\Extensions\Plugins\PluginMenuAction;
 use App\Core\Extensions\Plugins\PluginNavigationItem;
 use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
+use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormHubDetailsRegistry;
+use App\Core\Forms\FormRegistry;
+use Plugins\Recruitment\Forms\RecruitmentJobApplicationFormDetailsProvider;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Search\RecordSearchRegistry;
@@ -46,6 +50,31 @@ class RecruitmentServiceProvider extends PluginServiceProvider
 
         $this->registerPublicNavigation();
         $this->registerStaffNavigation();
+
+        $this->app->booted(function (): void {
+            $this->registerForms($this->app->make(FormRegistry::class));
+        });
+
+        $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
+            $registry->register(app(RecruitmentJobApplicationFormDetailsProvider::class));
+        });
+    }
+
+    private function registerForms(FormRegistry $registry): void
+    {
+        $registry->register('recruitment.job-application', static fn (): FormDefinition => new FormDefinition(
+            key: 'recruitment.job-application',
+            name: __('recruitment::forms.job_application'),
+            type: FormDefinition::TYPE_RECRUITMENT,
+            ownerModule: 'apes-cic',
+            ownerPlugin: 'recruitment',
+            publicUrl: route('recruitment.index'),
+            status: FormDefinition::STATUS_LIVE,
+            submissionsUrl: route('apes-cic.recruitment.applications.index'),
+            submissionsCount: static fn (): int => RecruitmentApplication::query()
+                ->where('created_at', '>=', now()->subDays(30))
+                ->count(),
+        ));
     }
 
     protected function clientRecords(): array

@@ -54,6 +54,7 @@ final class PermissionNaming
         'staff.messages.send',
         'staff.messages.send.all',
         'staff.messages.history.view',
+        'forms.manage',
     ];
 
     /**

@@ -95,6 +95,14 @@
             <p>{{ __('help.appearance.calm') }}</p>
         </section>
 
+        @if ($showManagingForms ?? false)
+            <section id="forms">
+                <h2>{{ __('help.staff.forms.heading') }}</h2>
+                <p>{{ __('help.staff.forms.body') }}</p>
+                <p>{{ __('help.staff.forms.ask') }}</p>
+            </section>
+        @endif
+
         <section id="support">
             <h2>{{ __('help.staff.support.heading') }}</h2>
             <p>{{ __('help.staff.support.body') }}</p>

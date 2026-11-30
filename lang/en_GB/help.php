@@ -102,6 +102,11 @@ return [
             'heading' => 'When something goes wrong',
             'body' => 'If the software looks broken, use Report a problem from the Display and help menu. For anything about a person or a record, follow your service procedure first.',
         ],
+        'forms' => [
+            'heading' => 'Managing forms',
+            'body' => 'If you hold Manage forms, open Forms from the staff menu or Admin. You can update embed ticket copies, pause or resume them, and edit privacy and spam settings that are not restricted to administrators.',
+            'ask' => 'If you need to change a form but do not see Forms, ask an administrator to grant Manage forms on your job role.',
+        ],
     ],
 
     'admin' => [
@@ -147,6 +152,11 @@ return [
         'recruitment' => [
             'heading' => 'Recruitment forms',
             'body' => 'Each role in Recruitment has its own application questions. Add short or long answer questions on the role page and move them into the order applicants should see.',
+        ],
+        'forms' => [
+            'heading' => 'Forms',
+            'grant' => 'Grant Manage forms on a job role under Admin → Security → Access, then assign that role to staff who should maintain forms without full administrator access.',
+            'holder' => 'Holders open Admin → Forms (or Forms in the staff menu). They can copy embed ticket forms, change status, wording, privacy text and allowed websites. Deleting copies, rotating keys and spam score thresholds stay with administrators.',
         ],
     ],
 ];

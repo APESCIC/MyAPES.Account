@@ -107,7 +107,7 @@ class WorkspaceNavigationTest extends TestCase
         $groupKeys = array_map(static fn (NavGroup $group): string => $group->key, $adminPanel->groups);
 
         $this->assertSame(
-            ['overview', 'people', 'security', 'modules', 'communication', 'system', 'support'],
+            ['overview', 'people', 'security', 'modules', 'communication', 'forms', 'system', 'support'],
             $groupKeys,
         );
 

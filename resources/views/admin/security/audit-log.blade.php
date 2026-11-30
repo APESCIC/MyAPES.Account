@@ -21,6 +21,13 @@
         <label for="audit-subject">{{ __('admin.security.audit.filters.subject') }}</label>
         <input id="audit-subject" name="subject" type="search" value="{{ $filters['subject'] }}">
 
+        <label for="audit-domain">{{ __('admin.security.audit.filters.domain') }}</label>
+        <select id="audit-domain" name="domain">
+            @foreach($domainOptions as $value => $label)
+                <option value="{{ $value }}" @selected(($filters['domain'] ?? '') === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+
         <label for="audit-event">{{ __('admin.security.audit.filters.event') }}</label>
         <select id="audit-event" name="event">
             <option value="">{{ __('admin.security.audit.filters.any_event') }}</option>

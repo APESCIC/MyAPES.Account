@@ -47,7 +47,7 @@ class EmbedTicketController extends Controller
     public function show(Request $request, string $publicKey): View|Response
     {
         $form = $this->resolveForm($publicKey);
-        if (! $form->is_active) {
+        if (! $form->acceptsSubmissions()) {
             return response()->view('tickets::embed.inactive', ['form' => $form], 403);
         }
 
@@ -83,7 +83,7 @@ class EmbedTicketController extends Controller
     public function mintToken(Request $request, string $publicKey): JsonResponse
     {
         $form = $this->resolveForm($publicKey);
-        abort_unless($form->is_active, 403);
+        abort_unless($form->acceptsSubmissions(), 403);
 
         $origin = $this->requestOrigin($request);
         abort_unless($form->allowsOrigin($origin), 403);
@@ -105,7 +105,7 @@ class EmbedTicketController extends Controller
         AuditLogger $auditLogger,
     ): RedirectResponse|Response {
         $form = $this->resolveForm($publicKey);
-        if (! $form->is_active) {
+        if (! $form->acceptsSubmissions()) {
             return response()->view('tickets::embed.inactive', ['form' => $form], 403);
         }
 

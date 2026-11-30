@@ -63,6 +63,7 @@ class AdminSecurityController extends Controller
         return response()->view('admin.security.audit-log', [
             'filters' => $filters,
             'eventTypes' => $browser->eventTypes(),
+            'domainOptions' => $browser->domainOptions(),
             'entries' => $browser->paginate($filters),
         ])->header('Cache-Control', 'no-store, private');
     }

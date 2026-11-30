@@ -12,10 +12,17 @@
 - **Security** — Overview (2FA / passkey / suspension counts and recent events), Audit log (filter and export), Access (groups, roles, permissions), Keys and secrets, Sign-in policy. Links to API clients and Webhooks (those pages stay under Settings).
 - **Modules** — Modules, Plugins, Versions.
 - **Communication** — Email Templates, Email import.
-- **System** — Settings (General, Integrations, Push, API clients, Webhooks, API docs — no Keys tab), Maintenance, Embed forms (Forms hub arrives later).
+- **Forms** — every in-app and embed form in one list ([[Forms]]).
+- **System** — Settings (General, Integrations, Push, API clients, Webhooks, API docs — no Keys tab), Maintenance.
 - **Support** — Admin guide in Help.
 
 Related: [mail.md](https://github.com/APESCIC/MyAPES.Account/blob/main/docs/mail.md), [[Security]], [[General settings|General-settings]].
+
+## Forms and Manage forms
+
+**Admin → Forms** lists registration, open-a-ticket, recruitment applications, embed copies and external booking links. Staff who only need to maintain forms can hold **Manage forms** (`forms.manage`) without wider Admin access: they see **Forms** in the staff menu and Admin shows only that section.
+
+Grant **Manage forms** on a job role under **Admin → Security → Access**, then assign the role to staff who need it. See [[Forms]] for what holders can change.
 
 ## Settings and related pages
 

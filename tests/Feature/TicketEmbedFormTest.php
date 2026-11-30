@@ -148,7 +148,10 @@ class TicketEmbedFormTest extends TestCase
 
     public function test_disabled_form_shows_inactive_message(): void
     {
-        $this->form->forceFill(['is_active' => false])->save();
+        $this->form->forceFill([
+            'is_active' => false,
+            'status' => TicketEmbedForm::STATUS_PAUSED,
+        ])->save();
         $token = EmbedToken::mint($this->form, 'https://www.apes.org.uk');
 
         $this->withHeader('Origin', 'https://www.apes.org.uk')
@@ -158,7 +161,7 @@ class TicketEmbedFormTest extends TestCase
                 'parent_origin' => 'https://www.apes.org.uk',
             ]))
             ->assertForbidden()
-            ->assertSeeText('not active');
+            ->assertSeeText(__('tickets::embed.inactive'));
     }
 
     public function test_admin_can_manage_embed_forms_and_non_admins_get_403(): void
@@ -172,8 +175,7 @@ class TicketEmbedFormTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.tickets.embed-forms.index'))
-            ->assertOk()
-            ->assertSeeText('Embed forms');
+            ->assertRedirect(route('admin.forms.index'));
 
         $this->actingAs($admin)
             ->post(route('admin.tickets.embed-forms.store'), [

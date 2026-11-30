@@ -8,6 +8,10 @@ use App\Core\Attachments\Scanning\DisabledScanner;
 use App\Core\Attachments\Scanning\FakeScanner;
 use App\Core\Attachments\Scanning\VirusScanner;
 use App\Core\Eloquent\MorphMap;
+use App\Core\Forms\CoreFormRegistrations;
+use App\Core\Forms\FormHubDetailsRegistry;
+use App\Core\Forms\FormRegistry;
+use App\Core\Forms\Providers\CoreRegisterFormDetailsProvider;
 use App\Core\Integrations\CoreIntegrations;
 use App\Core\Integrations\IntegrationRegistry;
 use App\Core\Search\Providers\UsersRecordSearchProvider;
@@ -54,5 +58,13 @@ class CoreServiceProvider extends ServiceProvider
     public function boot(): void
     {
         MorphMap::enforce();
+
+        $this->app->afterResolving(FormRegistry::class, static function (FormRegistry $registry): void {
+            CoreFormRegistrations::register($registry);
+        });
+
+        $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
+            $registry->register(app(CoreRegisterFormDetailsProvider::class));
+        });
     }
 }
