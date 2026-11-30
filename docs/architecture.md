@@ -155,6 +155,31 @@ The app has three areas ([#464](https://github.com/APESCIC/MyAPES-Account/issues
 
 The Staff | Admin switch only appears when a user can use both panels.
 
+## Forms hub registry
+
+`App\Core\Forms\FormRegistry` holds every public or embeddable form the Admin → Forms hub lists ([#988](https://github.com/APESCIC/MyAPES.Account/issues/988)). Core owns the registry; modules and plugins register definitions from their service providers the same way as `ManagedListRegistry`. Forms whose owner module or plugin is disabled are hidden automatically.
+
+Example — register a form from a plugin's `boot()`:
+
+```php
+use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormRegistry;
+
+app(FormRegistry::class)->register('tickets.open-a-ticket', static fn (): FormDefinition => new FormDefinition(
+    key: 'tickets.open-a-ticket',
+    name: __('tickets::forms.open_a_ticket'),
+    type: FormDefinition::TYPE_TICKET,
+    ownerModule: null,
+    ownerPlugin: 'tickets',
+    publicUrl: route('tickets.public.index'),
+    status: FormDefinition::STATUS_LIVE,
+    submissionsUrl: null,
+    embeddable: false,
+));
+```
+
+Adding a new form needs only a registration like this in its plugin (or Core provider). Core never imports a Module or Plugin class.
+
 ## Release history and change log hub
 
 | Layer | Role |
