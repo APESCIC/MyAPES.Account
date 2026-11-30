@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
+use App\Services\Admin\FormHubHistoryService;
 use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -28,8 +29,13 @@ class AdminFormsController extends Controller
             'embedding' => ['nullable', 'string', 'in:yes,no,external'],
         ]);
 
+        $canManageForms = $request->user()?->can('admin.settings.manage') || $request->user()?->can('forms.manage');
+
         $forms = collect($registry->all())
-            ->filter(static function (FormDefinition $form) use ($filters): bool {
+            ->filter(static function (FormDefinition $form) use ($filters, $canManageForms): bool {
+                if ($form->status === FormDefinition::STATUS_DRAFT && ! $canManageForms) {
+                    return false;
+                }
                 $q = trim((string) ($filters['q'] ?? ''));
                 if ($q !== '' && ! str_contains(mb_strtolower($form->name), mb_strtolower($q))
                     && ! str_contains(mb_strtolower($form->key), mb_strtolower($q))) {
@@ -101,6 +107,7 @@ class AdminFormsController extends Controller
         Request $request,
         FormRegistry $registry,
         FormHubPresenter $presenter,
+        FormHubHistoryService $history,
         TicketServiceConfiguration $ticketServices,
         string $form,
         ?string $tab = null,
@@ -127,6 +134,7 @@ class AdminFormsController extends Controller
             'canManageTicketCopy' => $definition->key === 'tickets.open-a-ticket'
                 || str_starts_with($definition->key, 'tickets.embed.'),
             'ticketServiceOptions' => $this->ticketServiceOptions($ticketServices),
+            'historyEntries' => $history->forForm($definition->key),
         ]);
     }
 

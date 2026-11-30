@@ -685,6 +685,12 @@ return [
             'history_help' => 'Important changes to this form, such as status, wording and protection.',
             'history_empty' => 'No history entries yet.',
         ],
+        'history' => [
+            'when' => 'When',
+            'event' => 'Event',
+            'details' => 'Details',
+            'status' => 'Status set to :status',
+        ],
     ],
     'security' => [
         'page_title' => 'Security | MyAPES Account',

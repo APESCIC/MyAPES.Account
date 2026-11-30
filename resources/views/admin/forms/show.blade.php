@@ -35,7 +35,7 @@
             @include('admin.forms.tabs.submissions')
             @break
         @case('history')
-            @include('admin.forms.tabs.history')
+            @include('admin.forms.tabs.history', ['historyEntries' => $historyEntries ?? collect()])
             @break
     @endswitch
 @endsection

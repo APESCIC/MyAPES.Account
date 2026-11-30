@@ -128,7 +128,7 @@ class TicketsServiceProvider extends PluginServiceProvider
                         type: FormDefinition::TYPE_TICKET,
                         ownerPlugin: 'tickets',
                         publicUrl: route('tickets.public.index'),
-                        status: $form->is_active ? FormDefinition::STATUS_LIVE : FormDefinition::STATUS_PAUSED,
+                        status: $form->status,
                         submissionsUrl: route('apes-cic.tickets.index'),
                         embeddable: true,
                         submissionsCount: $count,

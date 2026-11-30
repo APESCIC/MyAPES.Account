@@ -39,6 +39,7 @@ class AdminFormTicketCopyController extends Controller
             'public_key' => TicketEmbedForm::newPublicKey(),
             'signing_secret' => TicketEmbedForm::newSigningSecret(),
             'is_active' => true,
+            'status' => TicketEmbedForm::STATUS_LIVE,
             'enabled_services' => array_values(array_unique($validated['enabled_services'])),
             'allowed_origins' => $origins,
             'confirmation_text' => $validated['confirmation_text'] ?? null,
@@ -88,17 +89,27 @@ class AdminFormTicketCopyController extends Controller
     {
         $this->authorizeManage($request);
         $embed = $this->requireEmbedForm($form);
-        $embed->forceFill(['is_active' => ! $embed->is_active])->save();
+        $embed->forceFill([
+            'status' => $embed->status === TicketEmbedForm::STATUS_LIVE
+                ? TicketEmbedForm::STATUS_PAUSED
+                : TicketEmbedForm::STATUS_LIVE,
+        ]);
+        $embed->syncLegacyActive();
+        $embed->save();
 
+        $live = $embed->status === TicketEmbedForm::STATUS_LIVE;
         $audit->record(
-            $embed->is_active ? 'admin.forms.ticket_copy_resumed' : 'admin.forms.ticket_copy_paused',
+            $live ? 'admin.forms.ticket_copy_resumed' : 'admin.forms.ticket_copy_paused',
             $request->user(),
-            context: ['ticket_embed_form_id' => $embed->id],
+            context: [
+                'ticket_embed_form_id' => $embed->id,
+                'status' => $embed->status,
+            ],
         );
 
         return redirect()
             ->route('admin.forms.show', $form)
-            ->with('status', __($embed->is_active
+            ->with('status', __($live
                 ? 'admin.forms.copies.resumed'
                 : 'admin.forms.copies.paused', ['name' => $embed->name]));
     }
