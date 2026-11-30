@@ -35,7 +35,7 @@ class FormsAccessibilityTest extends TestCase
         $this->assertStringContainsString('data-forms-filters', $html);
         $this->assertStringContainsString('for="forms-q"', $html);
         $this->assertStringContainsString('<th scope="col">', $html);
-        $this->assertMatchesRegularExpression('/<caption[\s>]/', $html) || $this->assertStringContainsString('id="forms-results-heading"', $html);
+        $this->assertStringContainsString('id="forms-results-heading"', $html);
     }
 
     public function test_show_page_has_subnav_and_section_headings(): void
