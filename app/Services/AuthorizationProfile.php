@@ -42,6 +42,8 @@ class AuthorizationProfile
 
     public const PERMISSION_MESSAGES_HISTORY_VIEW = 'staff.messages.history.view';
 
+    public const PERMISSION_FORMS_MANAGE = 'forms.manage';
+
     private const BASE_PERMISSION_MATRIX = [
         self::ROLE_SERVICE_USER => [],
         self::ROLE_STUDENT => [
@@ -99,6 +101,7 @@ class AuthorizationProfile
             'admin.security.manage',
             'admin.public-profiles.view',
             'admin.public-profiles.manage',
+            self::PERMISSION_FORMS_MANAGE,
         ],
     ];
 

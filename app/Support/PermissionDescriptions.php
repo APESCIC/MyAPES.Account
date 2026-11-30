@@ -161,6 +161,11 @@ final class PermissionDescriptions
             'description' => 'Change Admin → Settings, including general options such as public registration and the site banner, and the reply mailbox details in Admin → Emails → Import.',
             'group' => 'Platform',
         ],
+        'forms.manage' => [
+            'title' => 'Manage forms',
+            'description' => 'Create and edit forms in Admin → Forms, publish them, and copy embed codes. Granted to administrators by default; only administrators can add or remove this permission from a role.',
+            'group' => 'Forms',
+        ],
     ];
 
     public static function title(string $permission): string
