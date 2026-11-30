@@ -59,8 +59,20 @@ final class SecurityAuditLogBrowser
             'actor' => $this->nullableString($request->query('actor')),
             'subject' => $this->nullableString($request->query('subject')),
             'event' => $this->nullableString($request->query('event')),
+            'domain' => $this->nullableString($request->query('domain')),
             'from' => $this->nullableString($request->query('from')),
             'to' => $this->nullableString($request->query('to')),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function domainOptions(): array
+    {
+        return [
+            '' => __('admin.security.audit.filters.any_domain'),
+            'forms' => __('admin.security.audit.filters.domain_forms'),
         ];
     }
 
@@ -115,7 +127,9 @@ final class SecurityAuditLogBrowser
     {
         $query = AuditLog::query()->latest('id');
 
-        if ($filters['event']) {
+        if ($filters['domain'] === 'forms') {
+            $query->where('event', 'like', 'admin.forms.%');
+        } elseif ($filters['event']) {
             $query->where('event', $filters['event']);
         } else {
             $query->where(function (Builder $builder): void {
@@ -123,7 +137,7 @@ final class SecurityAuditLogBrowser
                     $builder->orWhere('event', 'like', $prefix.'%')
                         ->orWhere('event', $prefix);
                 }
-                $builder->orWhere('event', 'like', 'forms.%');
+                $builder->orWhere('event', 'like', 'admin.forms.%');
             });
         }
 

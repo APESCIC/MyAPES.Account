@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Core\Accounts\Permission;
 use App\Core\Accounts\Role;
 use App\Core\Accounts\User;
+use App\Services\Admin\FormHubAudit;
 use App\Exceptions\AuthorizationMutationDenied;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
@@ -19,6 +20,7 @@ class AuthorizationRoleManagementService
         private readonly AuthorizationProfile $profile,
         private readonly PrivilegedMutationAuthorizer $authorizer,
         private readonly AuditLogger $auditLogger,
+        private readonly FormHubAudit $formAudit,
         private readonly PermissionRegistrar $permissionRegistrar,
     ) {}
 
@@ -162,6 +164,13 @@ class AuthorizationRoleManagementService
                             'permission_count' => count($afterPermissionIds),
                             'affected_user_count' => $affectedUsers->count(),
                         ],
+                    );
+
+                    $this->recordFormsManagePermissionChange(
+                        $actor,
+                        $stored,
+                        $beforePermissionIds,
+                        $afterPermissionIds,
                     );
                 }
 
@@ -394,6 +403,42 @@ class AuthorizationRoleManagementService
         ]);
         $user->setRememberToken(Str::random(60));
         $user->save();
+    }
+
+    /**
+     * @param  list<int>  $beforePermissionIds
+     * @param  list<int>  $afterPermissionIds
+     */
+    private function recordFormsManagePermissionChange(
+        User $actor,
+        Role $role,
+        array $beforePermissionIds,
+        array $afterPermissionIds,
+    ): void {
+        $formsPermissionId = Permission::query()
+            ->where('guard_name', 'web')
+            ->where('name', AuthorizationProfile::PERMISSION_FORMS_MANAGE)
+            ->value('id');
+
+        if ($formsPermissionId === null) {
+            return;
+        }
+
+        $formsPermissionId = (int) $formsPermissionId;
+        $hadForms = in_array($formsPermissionId, $beforePermissionIds, true);
+        $hasForms = in_array($formsPermissionId, $afterPermissionIds, true);
+
+        if (! $hadForms && $hasForms) {
+            $this->formAudit->record('admin.forms.permission_granted', $actor, [
+                'role_id' => $role->id,
+                'role_name' => $role->name,
+            ], $role);
+        } elseif ($hadForms && ! $hasForms) {
+            $this->formAudit->record('admin.forms.permission_revoked', $actor, [
+                'role_id' => $role->id,
+                'role_name' => $role->name,
+            ], $role);
+        }
     }
 
     private function deny(string $reasonCode, string $message): never

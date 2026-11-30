@@ -700,9 +700,15 @@ return [
         ],
         'history' => [
             'when' => 'When',
+            'who' => 'Who',
             'event' => 'Event',
             'details' => 'Details',
             'status' => 'Status set to :status',
+            'capacity' => [
+                'administrator' => 'administrator',
+                'forms_manager' => 'Manage forms holder',
+                'unknown' => 'unknown',
+            ],
         ],
     ],
     'security' => [
@@ -745,6 +751,9 @@ return [
             'filters' => [
                 'actor' => 'Actor',
                 'subject' => 'Subject',
+                'domain' => 'Area',
+                'any_domain' => 'All security events',
+                'domain_forms' => 'Forms',
                 'event' => 'Event type',
                 'any_event' => 'Any security event',
                 'from' => 'From',

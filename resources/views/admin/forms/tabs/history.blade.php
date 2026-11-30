@@ -8,6 +8,7 @@
             <thead>
                 <tr>
                     <th scope="col">{{ __('admin.forms.history.when') }}</th>
+                    <th scope="col">{{ __('admin.forms.history.who') }}</th>
                     <th scope="col">{{ __('admin.forms.history.event') }}</th>
                     <th scope="col">{{ __('admin.forms.history.details') }}</th>
                 </tr>
@@ -16,6 +17,12 @@
                 @foreach ($historyEntries as $entry)
                     <tr>
                         <td>{{ $entry->created_at?->timezone(config('app.timezone'))->format('Y-m-d H:i') }}</td>
+                        <td>
+                            {{ $entry->user?->name ?? '—' }}
+                            @if (! empty($entry->context['actor_capacity']))
+                                <span class="muted">({{ __('admin.forms.history.capacity.'.$entry->context['actor_capacity']) }})</span>
+                            @endif
+                        </td>
                         <td>{{ $entry->event }}</td>
                         <td>
                             @if (! empty($entry->context['status']))
