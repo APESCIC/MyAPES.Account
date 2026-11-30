@@ -8,6 +8,7 @@ use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormHubTab;
 use App\Core\Integrations\CoreIntegrations;
 use App\Core\Integrations\IntegrationRegistry;
+use App\Services\Admin\FormHubSettingsService;
 use Plugins\Tickets\Models\TicketEmbedForm;
 
 /**
@@ -18,6 +19,7 @@ final class FormHubPresenter
     public function __construct(
         private readonly FormHubDetailsRegistry $details,
         private readonly IntegrationRegistry $integrations,
+        private readonly FormHubSettingsService $settings,
     ) {}
 
     /**
@@ -64,14 +66,20 @@ final class FormHubPresenter
         }
 
         $embed = $this->embedForm($form);
-        if ($embed !== null && $embed->spam_score_threshold !== null) {
+        $row = $this->settings->row($form->key);
+        if ($embed?->spam_score_threshold !== null) {
             $threshold = (float) $embed->spam_score_threshold;
+        } elseif ($row?->spam_score_threshold !== null) {
+            $threshold = (float) $row->spam_score_threshold;
         }
+
+        $honeypot = $embed?->honeypot_enabled ?? $row?->honeypot_enabled;
+        $minFill = $embed?->min_fill_enabled ?? $row?->min_fill_enabled;
 
         return [
             'threshold' => $threshold,
-            'honeypot_enabled' => (bool) config('myapes.bot_protection.enabled', true),
-            'min_fill_enabled' => (bool) config('myapes.bot_protection.enabled', true),
+            'honeypot_enabled' => $honeypot ?? (bool) config('myapes.bot_protection.enabled', true),
+            'min_fill_enabled' => $minFill ?? (bool) config('myapes.bot_protection.enabled', true),
             'min_fill_seconds' => (int) config('myapes.bot_protection.min_fill_seconds', 2),
             'integrations_configured' => $configured,
             'bot_protection_form' => $botForm,
@@ -83,10 +91,14 @@ final class FormHubPresenter
      */
     public function privacySettings(FormDefinition $form): array
     {
+        $embed = $this->embedForm($form);
+        $row = $this->settings->row($form->key);
+
         return [
-            'consent_uses_default' => true,
-            'policy_version' => config('myapes.consent.policy_version'),
-            'privacy_notice_url' => config('myapes.consent.privacy_notice_url'),
+            'consent_text' => $embed?->consent_text ?? $row?->consent_text,
+            'consent_uses_default' => ($embed?->consent_text ?? $row?->consent_text) === null,
+            'policy_version' => $embed?->policy_version ?? $row?->policy_version ?? config('myapes.consent.policy_version'),
+            'privacy_notice_url' => $embed?->privacy_notice_url ?? $row?->privacy_notice_url ?? config('myapes.consent.privacy_notice_url'),
         ];
     }
 

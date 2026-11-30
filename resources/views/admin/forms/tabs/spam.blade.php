@@ -4,17 +4,29 @@
     @if ($spam['bot_protection_form'] === null)
         <p class="muted">{{ __('admin.forms.show.spam_not_applicable') }}</p>
     @else
-        <dl class="definition-list">
-            <div>
-                <dt>{{ __('admin.forms.spam.recaptcha_threshold') }}</dt>
-                <dd>
-                    @if ($spam['threshold'] !== null)
-                        {{ number_format($spam['threshold'], 2) }}
-                    @else
-                        {{ __('admin.forms.spam.not_set') }}
-                    @endif
-                </dd>
+        <form method="post" action="{{ route('admin.forms.spam.update', $form->key) }}" class="stacked-form">
+            @csrf
+            @method('PUT')
+            <label for="spam_score_threshold">{{ __('admin.forms.spam.recaptcha_threshold') }}</label>
+            <input id="spam_score_threshold" name="spam_score_threshold" type="number" min="0" max="1" step="0.01"
+                value="{{ old('spam_score_threshold', $spam['threshold']) }}">
+            <p class="muted">{{ __('admin.forms.spam.threshold_help') }}</p>
+
+            <label class="inline-check">
+                <input type="checkbox" name="honeypot_enabled" value="1" @checked(old('honeypot_enabled', $spam['honeypot_enabled']))>
+                {{ __('admin.forms.spam.honeypot') }}
+            </label>
+            <label class="inline-check">
+                <input type="checkbox" name="min_fill_enabled" value="1" @checked(old('min_fill_enabled', $spam['min_fill_enabled']))>
+                {{ __('admin.forms.spam.min_fill') }}
+            </label>
+
+            <div class="actions">
+                <button type="submit">{{ __('admin.forms.spam.save') }}</button>
             </div>
+        </form>
+
+        <dl class="definition-list">
             <div>
                 <dt>{{ __('admin.forms.spam.keys') }}</dt>
                 <dd>
@@ -23,20 +35,6 @@
                     @else
                         {{ __('admin.forms.spam.keys_missing') }}
                         <a href="{{ route('admin.settings.show', 'integrations') }}">{{ __('admin.forms.spam.open_integrations') }}</a>
-                    @endif
-                </dd>
-            </div>
-            <div>
-                <dt>{{ __('admin.forms.spam.honeypot') }}</dt>
-                <dd>{{ $spam['honeypot_enabled'] ? __('admin.forms.spam.on') : __('admin.forms.spam.off') }}</dd>
-            </div>
-            <div>
-                <dt>{{ __('admin.forms.spam.min_fill') }}</dt>
-                <dd>
-                    @if ($spam['min_fill_enabled'])
-                        {{ __('admin.forms.spam.min_fill_on', ['seconds' => $spam['min_fill_seconds']]) }}
-                    @else
-                        {{ __('admin.forms.spam.off') }}
                     @endif
                 </dd>
             </div>

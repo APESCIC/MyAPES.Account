@@ -9,6 +9,7 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminEmailController;
+use App\Http\Controllers\Admin\AdminFormHubSettingsController;
 use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
@@ -832,6 +833,12 @@ Route::middleware([
             Route::delete('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'destroy'])
                 ->where('form', 'tickets\.embed\.\d+')
                 ->name('forms.ticket-copy.destroy');
+            Route::put('/forms/{form}/spam', [AdminFormHubSettingsController::class, 'updateSpam'])
+                ->where('form', '[A-Za-z0-9._-]+')
+                ->name('forms.spam.update');
+            Route::put('/forms/{form}/privacy', [AdminFormHubSettingsController::class, 'updatePrivacy'])
+                ->where('form', '[A-Za-z0-9._-]+')
+                ->name('forms.privacy.update');
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');
