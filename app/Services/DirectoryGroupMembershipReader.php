@@ -106,9 +106,17 @@ class DirectoryGroupMembershipReader
 
         $legacy = $this->authorizationProfile->legacyAccessLevelFor($roleName);
 
-        return User::query()
+        $query = User::query()
             ->with('staffProfile')
-            ->withAccessLevels([$legacy])
+            ->withAccessLevels([$legacy]);
+
+        if (DirectorySource::configured() === DirectorySource::Oidc) {
+            $query->whereNotNull('oidc_sub')
+                ->whereRaw("TRIM(oidc_sub) <> ''")
+                ->whereNull('staff_directory_inactive_at');
+        }
+
+        return $query
             ->orderBy('name')
             ->orderBy('id')
             ->get()

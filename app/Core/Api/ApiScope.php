@@ -4,8 +4,10 @@ namespace App\Core\Api;
 
 use App\Core\Accounts\AccountClassifier;
 use App\Core\Accounts\User;
+use App\Core\Auth\DirectorySource;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Who an API client may see (#640). Results are always limited to the
@@ -54,6 +56,25 @@ final class ApiScope
         $query = $this->classifier->scopeStaffSide(User::query())
             ->whereNull('suspended_at')
             ->with('staffProfile');
+
+        if (DirectorySource::configured() === DirectorySource::Oidc) {
+            $query->where(static function (Builder $scoped): void {
+                $scoped
+                    ->whereNotIn('identity_type', [
+                        User::IDENTITY_CLOUDRON_OIDC,
+                        User::IDENTITY_HYBRID,
+                    ])
+                    ->orWhere(static function (Builder $directory): void {
+                        $directory
+                            ->whereNotNull('oidc_sub')
+                            ->whereRaw("TRIM(oidc_sub) <> ''");
+
+                        if (Schema::hasColumn('users', 'staff_directory_inactive_at')) {
+                            $directory->whereNull('staff_directory_inactive_at');
+                        }
+                    });
+            });
+        }
 
         if ($client->organisation !== self::UMBRELLA_ORGANISATION) {
             $query->whereHas('staffProfile', static fn (Builder $profile) => $profile->where('team', $client->organisation));

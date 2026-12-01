@@ -248,6 +248,7 @@ return [
         'reset_local_password' => 'Reset local password',
         'all_protected_roles' => 'All protected roles',
         'pending_first_login' => 'Pending first login',
+        'oidc_staff_appear_after_first_sign_in' => 'With Cloudron OIDC groups, staff who have not completed Staff sign-in yet stay pending here and do not appear in staff lists or the staff API until their first successful sign-in. After about 30 days without a sign-in or session check they drop off those lists again (they are not suspended).',
         'unclaimed_invited' => 'Unclaimed invited (30+ days)',
         'account_state' => 'Account state',
         'account_states' => [

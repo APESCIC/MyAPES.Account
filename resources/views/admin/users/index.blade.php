@@ -6,6 +6,9 @@
     <section class="panel" aria-labelledby="admin-users-title">
         <h1 id="admin-users-title">{{ $listTitle }}</h1>
         <p class="muted">{{ __('admin.users.search_accounts_and_review_their_identity_status_and_effecti') }}</p>
+        @if(($filters['account_type'] ?? '') === 'staff' && \App\Core\Auth\DirectorySource::configured() === \App\Core\Auth\DirectorySource::Oidc)
+            <p class="muted">{{ __('admin.users.oidc_staff_appear_after_first_sign_in') }}</p>
+        @endif
         <p>
             <a href="{{ route('admin.users.index', ['account_type' => 'public']) }}">{{ __('admin.nav.public_users') }}</a>
             ·
