@@ -1,6 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Plugin settings | MyAPES Account')
+@php
+    $pluginSettingsTitle = __('admin.plugins.named_plugin_settings', ['plugin' => ucfirst(str_replace('-', ' ', $moduleKey))]);
+@endphp
+@section('title', $pluginSettingsTitle.' | '.__('workspace.app_name'))
 
 @section('content')
     @php
@@ -11,7 +14,7 @@
     <header class="page-heading module-settings-heading">
         <div>
             <p class="eyebrow">{{ strtoupper(str_replace('-', ' ', $subCoreKey)) }} · {{ strtoupper($moduleKey) }}</p>
-            <h1>{{ __('admin.plugins.plugin_settings') }}</h1>
+            <h1>{{ $pluginSettingsTitle }}</h1>
             <p>Edit websites, {{ strtolower($groupLabel) }} and subcategory options used by forms.</p>
         </div>
         <div class="module-settings-toolbar actions">

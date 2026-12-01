@@ -450,6 +450,7 @@ return [
         'restore_public_board_and_apply_toggles_to_their_default_both' => 'Restore public board and apply toggles to their default (both on).',
         'reset_to_defaults' => 'Reset to defaults',
         'plugin_settings' => 'Plugin settings',
+        'named_plugin_settings' => ':plugin settings',
         'websites' => 'Websites',
         'sites_offered_when_a_subcategory_requires_a_website' => 'Sites offered when a subcategory requires a website.',
         'display_name' => 'Display name',
