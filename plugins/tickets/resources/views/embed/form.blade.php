@@ -1,4 +1,17 @@
-<x-tickets::embed.layout :parent-origin="$parentOrigin">
+@php
+    $preview = (bool) ($preview ?? false);
+    $themeSkin = $themeSkin ?? 'glassy';
+    $themeMode = $themeMode ?? 'match';
+    $shownConsent = $consentText ?? ($form->consent_text ?? null);
+    $shownConfirmation = $confirmationText ?? null;
+@endphp
+<x-tickets::embed.layout :parent-origin="$parentOrigin" :theme-skin="$themeSkin" :theme-mode="$themeMode">
+    @if ($preview)
+        <p role="status" data-embed-preview-banner>{{ __('tickets::embed.preview_banner') }}</p>
+        @if (filled($shownConfirmation))
+            <p data-preview-confirmation>{{ $shownConfirmation }}</p>
+        @endif
+    @endif
     <h1>{{ __('tickets::embed.title') }}</h1>
     @if ($errors->any())
         <div class="alert alert-danger" role="alert">
@@ -12,8 +25,16 @@
 
     <form method="post" action="{{ $storeUrl }}" data-myapes-embed-form data-ticket-create-form data-open-ticket-combined novalidate>
         @csrf
-        <input type="hidden" name="embed_token" value="{{ $token }}">
-        <input type="hidden" name="parent_origin" value="{{ $parentOrigin }}">
+        @if ($preview)
+            <input type="hidden" name="preview_token" value="{{ $token }}">
+            <input type="hidden" name="theme_skin" value="{{ $themeSkin }}">
+            <input type="hidden" name="theme_mode" value="{{ $themeMode }}">
+            <input type="hidden" name="confirmation_text" value="{{ $shownConfirmation }}">
+            <input type="hidden" name="consent_text" value="{{ $shownConsent }}">
+        @else
+            <input type="hidden" name="embed_token" value="{{ $token }}">
+            <input type="hidden" name="parent_origin" value="{{ $parentOrigin }}">
+        @endif
 
         <fieldset>
             <legend>{{ __('tickets::public.profile_heading') }}</legend>
@@ -126,19 +147,25 @@
                         required
                     >
                     <span>
-                        {{ __('tickets::public.consent_prefix') }}
-                        <a href="{{ route('terms') }}">{{ __('tickets::public.terms_of_use') }}</a>
-                        {{ __('tickets::public.consent_and') }}
-                        <a
-                            href="{{ $privacyNoticeUrl }}"
-                            @if ($privacyOpensExternally) target="_blank" rel="noopener noreferrer" @endif
-                        >{{ __('tickets::public.privacy_notice') }}</a>.
+                        @if (filled($shownConsent))
+                            {{ $shownConsent }}
+                        @else
+                            {{ __('tickets::public.consent_prefix') }}
+                            <a href="{{ route('terms') }}">{{ __('tickets::public.terms_of_use') }}</a>
+                            {{ __('tickets::public.consent_and') }}
+                            <a
+                                href="{{ $privacyNoticeUrl }}"
+                                @if ($privacyOpensExternally) target="_blank" rel="noopener noreferrer" @endif
+                            >{{ __('tickets::public.privacy_notice') }}</a>.
+                        @endif
                     </span>
                 </label>
             </p>
         </fieldset>
 
-        <x-bot-protection :form="\App\Core\BotProtection\BotProtection::TICKET_EMBED" />
+        @unless ($preview)
+            <x-bot-protection :form="\App\Core\BotProtection\BotProtection::TICKET_EMBED" />
+        @endunless
 
         <p>
             <button type="submit">{{ __('tickets::embed.submit') }}</button>

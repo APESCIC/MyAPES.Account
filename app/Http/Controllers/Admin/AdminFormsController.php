@@ -136,6 +136,7 @@ class AdminFormsController extends Controller
             'canManageTicketCopy' => $definition->key === 'tickets.open-a-ticket'
                 || str_starts_with($definition->key, 'tickets.embed.'),
             'canFormsAdmin' => $this->formsAccess->canUseFullFormsAdmin($user),
+            'canRotateEmbedKey' => $this->formsAccess->canUseFullFormsAdmin($user),
             'ticketServiceOptions' => $this->ticketServiceOptions($ticketServices),
             'historyEntries' => $history->forForm($definition->key),
             'recruitmentRoles' => $definition->key === 'recruitment.job-application'

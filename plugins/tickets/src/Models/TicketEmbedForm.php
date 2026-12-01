@@ -5,6 +5,7 @@ namespace Plugins\Tickets\Models;
 use App\Core\Accounts\User;
 use App\Core\Embed\Contracts\EmbeddableForm;
 use App\Core\Embed\OriginNormaliser;
+use App\Support\Theme\EmbedTheme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,9 @@ use Illuminate\Support\Str;
     'honeypot_enabled',
     'min_fill_enabled',
     'status',
+    'embedding_enabled',
+    'theme_skin',
+    'theme_mode',
     'confirmation_text',
     'consent_text',
     'privacy_notice_url',
@@ -47,6 +51,7 @@ class TicketEmbedForm extends Model implements EmbeddableForm
     {
         return [
             'is_active' => 'boolean',
+            'embedding_enabled' => 'boolean',
             'enabled_services' => 'array',
             'allowed_origins' => 'array',
             'spam_score_threshold' => 'float',
@@ -67,7 +72,33 @@ class TicketEmbedForm extends Model implements EmbeddableForm
 
     public function acceptsSubmissions(): bool
     {
-        return $this->status === self::STATUS_LIVE;
+        return $this->embeddingIsEnabled() && $this->status === self::STATUS_LIVE;
+    }
+
+    /**
+     * Missing column (before the switch existed) stays enabled so older rows keep working.
+     */
+    public function embeddingIsEnabled(): bool
+    {
+        if (! array_key_exists('embedding_enabled', $this->getAttributes())) {
+            return true;
+        }
+
+        return (bool) $this->embedding_enabled;
+    }
+
+    public function embedSkin(): string
+    {
+        $skin = (string) ($this->theme_skin ?? '');
+
+        return EmbedTheme::hasSkin($skin) ? $skin : EmbedTheme::DEFAULT_SKIN;
+    }
+
+    public function embedMode(): string
+    {
+        $mode = (string) ($this->theme_mode ?? '');
+
+        return EmbedTheme::hasMode($mode) ? $mode : EmbedTheme::DEFAULT_MODE;
     }
 
     public function syncLegacyActive(): void

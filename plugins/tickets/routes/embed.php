@@ -16,6 +16,15 @@ Route::get('/embed/tickets/loader.js', [EmbedTicketController::class, 'loader'])
 Route::get('/embed/forms/loader.js', [EmbedTicketController::class, 'loader'])
     ->name('embed.forms.loader');
 
+Route::get('/embed/forms/{publicKey}/preview', [EmbedTicketController::class, 'preview'])
+    ->where('publicKey', 'tef_[A-Za-z0-9]+')
+    ->name('embed.forms.preview');
+
+Route::post('/embed/forms/{publicKey}/preview', [EmbedTicketController::class, 'previewStore'])
+    ->where('publicKey', 'tef_[A-Za-z0-9]+')
+    ->middleware('throttle:20,1')
+    ->name('embed.forms.preview.store');
+
 Route::get('/embed/tickets/verify/{token}', [EmbedTicketController::class, 'verify'])
     ->where('token', '[A-Za-z0-9]+')
     ->middleware('throttle:30,1')

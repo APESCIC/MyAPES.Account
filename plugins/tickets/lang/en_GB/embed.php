@@ -18,6 +18,9 @@ return [
     'consent' => 'I agree to APES processing this information to handle my ticket, as described in the privacy notice.',
     'privacy_link' => 'Privacy notice',
     'submit' => 'Send ticket',
+    'preview_banner' => 'Preview: nothing is sent',
+    'preview_received_heading' => 'Preview only',
+    'preview_received_body' => 'Nothing was saved and no email was sent.',
     'select_service' => 'Select a service',
     'select_area' => 'Select an area',
     'validation' => [

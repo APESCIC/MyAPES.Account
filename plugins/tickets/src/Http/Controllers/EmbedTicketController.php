@@ -4,7 +4,9 @@ namespace Plugins\Tickets\Http\Controllers;
 
 use App\Core\Accounts\AccountClassifier;
 use App\Core\BotProtection\BotProtection;
+use App\Core\Embed\EmbedPreviewToken;
 use App\Core\Embed\EmbedSessionToken;
+use App\Core\Embed\Middleware\ApplyEmbedFrameAncestors;
 use App\Core\Embed\Support\EmbedParentOrigin;
 use App\Http\Controllers\Controller;
 use App\Rules\NotStaffEmail;
@@ -12,6 +14,7 @@ use App\Services\AuditLogger;
 use App\Support\ClientIdentityRules;
 use App\Support\PersonName;
 use App\Support\PrivacyNotice;
+use App\Support\Theme\EmbedTheme;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -53,8 +56,13 @@ class EmbedTicketController extends Controller
     public function show(Request $request, string $publicKey): View|Response
     {
         $form = $this->resolveForm($publicKey);
+        $theme = $this->themeChoice($request, $form);
         if (! $form->acceptsSubmissions()) {
-            return response()->view('tickets::embed.inactive', ['form' => $form], 403);
+            return response()->view('tickets::embed.inactive', [
+                'form' => $form,
+                'themeSkin' => $theme['skin'],
+                'themeMode' => $theme['mode'],
+            ], 403);
         }
 
         $this->rejectStaffUsingEmbedAsSelf($request);
@@ -67,30 +75,57 @@ class EmbedTicketController extends Controller
             return response()->view('tickets::embed.denied', [
                 'form' => $form,
                 'reason' => 'token',
+                'themeSkin' => $theme['skin'],
+                'themeMode' => $theme['mode'],
             ], 403);
         }
 
-        $services = $this->enabledServicesFor($form);
         $showRoute = $request->routeIs('embed.forms.show') ? 'embed.forms.show' : 'tickets.embed.show';
 
-        return response()->view('tickets::embed.form', [
-            'form' => $form,
-            'services' => $services,
-            'token' => $token,
-            'parentOrigin' => $origin ?? '',
-            'storeUrl' => route(
+        return response()->view('tickets::embed.form', $this->formViewData(
+            $request,
+            $form,
+            is_string($token) ? $token : '',
+            preview: false,
+            storeUrl: route(
                 $showRoute === 'embed.forms.show' ? 'embed.forms.store' : 'tickets.embed.store',
                 $form->public_key,
             ),
-            'priorities' => TicketController::PUBLIC_CREATE_PRIORITIES,
-            'cicGroups' => $form->allowsService('apes-cic')
-                ? $this->categories->serviceAreas('apes-cic')
-                : [],
-            'cicWebsites' => $form->allowsService('apes-cic')
-                ? $this->categories->websites('apes-cic')
-                : [],
-            'privacyNoticeUrl' => PrivacyNotice::url(),
-            'privacyOpensExternally' => PrivacyNotice::opensExternally(),
+            origin: $origin ?? '',
+        ));
+    }
+
+    public function preview(Request $request, string $publicKey): View
+    {
+        $form = $this->resolveForm($publicKey);
+        $this->lockPreviewFraming($request);
+        $token = $request->query('preview_token');
+        abort_unless(EmbedPreviewToken::matches($form->getPublicKey(), is_string($token) ? $token : null), 403);
+
+        return view('tickets::embed.form', $this->formViewData(
+            $request,
+            $form,
+            is_string($token) ? $token : '',
+            preview: true,
+            storeUrl: route('embed.forms.preview.store', $form->public_key),
+            origin: '',
+        ));
+    }
+
+    public function previewStore(Request $request, string $publicKey): View
+    {
+        $form = $this->resolveForm($publicKey);
+        $this->lockPreviewFraming($request);
+        $token = $request->input('preview_token', $request->query('preview_token'));
+        abort_unless(EmbedPreviewToken::matches($form->getPublicKey(), is_string($token) ? $token : null), 403);
+
+        $theme = $this->themeChoice($request, $form);
+
+        return view('tickets::embed.preview-received', [
+            'form' => $form,
+            'themeSkin' => $theme['skin'],
+            'themeMode' => $theme['mode'],
+            'confirmationText' => $this->previewText($request, 'confirmation_text', $form->confirmation_text, 2000),
         ]);
     }
 
@@ -122,7 +157,13 @@ class EmbedTicketController extends Controller
     ): RedirectResponse|Response {
         $form = $this->resolveForm($publicKey);
         if (! $form->acceptsSubmissions()) {
-            return response()->view('tickets::embed.inactive', ['form' => $form], 403);
+            $theme = $this->themeChoice($request, $form);
+
+            return response()->view('tickets::embed.inactive', [
+                'form' => $form,
+                'themeSkin' => $theme['skin'],
+                'themeMode' => $theme['mode'],
+            ], 403);
         }
 
         $this->rejectStaffUsingEmbedAsSelf($request);
@@ -207,6 +248,83 @@ class EmbedTicketController extends Controller
         return view('tickets::embed.verified', [
             'ticket' => $ticket,
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formViewData(
+        Request $request,
+        TicketEmbedForm $form,
+        string $token,
+        bool $preview,
+        string $storeUrl,
+        string $origin,
+    ): array {
+        $theme = $this->themeChoice($request, $form);
+        $services = $this->enabledServicesFor($form);
+
+        return [
+            'form' => $form,
+            'services' => $services,
+            'token' => $token,
+            'parentOrigin' => $origin,
+            'storeUrl' => $storeUrl,
+            'preview' => $preview,
+            'themeSkin' => $theme['skin'],
+            'themeMode' => $theme['mode'],
+            'confirmationText' => $preview
+                ? $this->previewText($request, 'confirmation_text', $form->confirmation_text, 2000)
+                : null,
+            'consentText' => $preview
+                ? $this->previewText($request, 'consent_text', $form->consent_text, 5000)
+                : $form->consent_text,
+            'priorities' => TicketController::PUBLIC_CREATE_PRIORITIES,
+            'cicGroups' => $form->allowsService('apes-cic')
+                ? $this->categories->serviceAreas('apes-cic')
+                : [],
+            'cicWebsites' => $form->allowsService('apes-cic')
+                ? $this->categories->websites('apes-cic')
+                : [],
+            'privacyNoticeUrl' => PrivacyNotice::url(),
+            'privacyOpensExternally' => PrivacyNotice::opensExternally(),
+        ];
+    }
+
+    /**
+     * @return array{skin: string, mode: string}
+     */
+    private function themeChoice(Request $request, TicketEmbedForm $form): array
+    {
+        $skin = $form->embedSkin();
+        $mode = $form->embedMode();
+
+        $requestedSkin = $request->query('theme_skin', $request->input('theme_skin'));
+        if (is_string($requestedSkin) && EmbedTheme::hasSkin($requestedSkin)) {
+            $skin = $requestedSkin;
+        }
+
+        $requestedMode = $request->query('theme', $request->query('theme_mode', $request->input('theme_mode')));
+        if (is_string($requestedMode) && EmbedTheme::hasMode($requestedMode)) {
+            $mode = $requestedMode;
+        }
+
+        return ['skin' => $skin, 'mode' => $mode];
+    }
+
+    private function previewText(Request $request, string $key, ?string $saved, int $max): ?string
+    {
+        $value = $request->query($key, $request->input($key));
+        if (! is_string($value) || trim($value) === '') {
+            return $saved;
+        }
+
+        return mb_substr(trim($value), 0, $max);
+    }
+
+    private function lockPreviewFraming(Request $request): void
+    {
+        $request->attributes->set(ApplyEmbedFrameAncestors::REQUEST_KEY, ["'self'"]);
     }
 
     private function resolveForm(string $publicKey): TicketEmbedForm
