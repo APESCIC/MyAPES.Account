@@ -6,6 +6,9 @@
     <div class="panel">
         <span class="service-label {{ $ticketService->presentationClass }}">{{ $ticketService->serviceName }}</span>
         <h1>Ticket #{{ $ticket->id }} - {{ $ticket->subject }}</h1>
+        @if (filled($ticket->embed_source_website))
+            <p data-embed-source>{{ __('tickets::ui.show.blade.sent_from_form', ['website' => $ticket->embed_source_website]) }}</p>
+        @endif
         <x-rich-text class="muted" :value="$ticket->description" />
 
         <dl class="ticket-meta">

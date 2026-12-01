@@ -11,6 +11,7 @@ use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Plugins\Recruitment\Models\RecruitmentRole;
+use Plugins\Tickets\Models\SupportTicket;
 use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\TicketServiceConfiguration;
 
@@ -123,6 +124,24 @@ class AdminFormsController extends Controller
         $requestedTab = is_string($requestedTab) ? $requestedTab : null;
         $activeTab = $presenter->resolveTab($definition, $requestedTab);
         $user = $request->user();
+        $embedModel = $presenter->embedForm($definition);
+        $websiteFilter = trim((string) $request->query('website', ''));
+        $submissionWebsites = collect();
+        $embedSubmissions = null;
+        if ($embedModel !== null && $activeTab === 'submissions') {
+            $base = SupportTicket::query()->where('embed_form_id', $embedModel->id);
+            $submissionWebsites = (clone $base)
+                ->whereNotNull('embed_source_website')
+                ->where('embed_source_website', '!=', '')
+                ->distinct()
+                ->orderBy('embed_source_website')
+                ->pluck('embed_source_website');
+            $embedSubmissions = (clone $base)
+                ->when($websiteFilter !== '', fn ($query) => $query->where('embed_source_website', $websiteFilter))
+                ->latest('id')
+                ->limit(50)
+                ->get();
+        }
 
         return view('admin.forms.show', [
             'form' => $definition,
@@ -132,7 +151,10 @@ class AdminFormsController extends Controller
             'spam' => $presenter->spamSettings($definition),
             'privacy' => $presenter->privacySettings($definition),
             'submissionsCount' => $definition->submissionsInLast30Days(),
-            'embedForm' => $presenter->embedForm($definition),
+            'embedForm' => $embedModel,
+            'submissionWebsites' => $submissionWebsites,
+            'submissionWebsite' => $websiteFilter,
+            'embedSubmissions' => $embedSubmissions,
             'canManageTicketCopy' => $definition->key === 'tickets.open-a-ticket'
                 || str_starts_with($definition->key, 'tickets.embed.'),
             'canFormsAdmin' => $this->formsAccess->canUseFullFormsAdmin($user),

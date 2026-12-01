@@ -656,6 +656,13 @@ return [
         'submissions' => [
             'not_tracked' => 'Not tracked',
             'open_list' => 'Open submissions',
+            'website' => 'Website',
+            'all_websites' => 'All websites',
+            'filter' => 'Show this website',
+            'subject' => 'Subject',
+            'caption' => 'Submissions from embedded forms',
+            'none' => 'No submissions from that website.',
+            'website_unknown' => 'Website not recorded',
         ],
         'copies' => [
             'manage_heading' => 'Manage this copy',
