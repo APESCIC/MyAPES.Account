@@ -66,6 +66,8 @@ Both commands give the same data every time. They refuse to run unless `APP_ENV=
 
 On local Herd, Developer sign-in is on by default: when `APP_ENV=local` and `QA_LOGIN_ENABLED` is unset (or true), `/login` and `/staff/login` show an amber **Developer sign-in** panel (tagged Local only). `composer setup` / `scripts\herd-setup.ps1` upserts `QA_LOGIN_ENABLED=true` on every run and always seeds `LocalQaSeeder` after migrate (even with `-NoDemo`), so the fake profiles exist without full demo data. Choose an account type or common stack to sign in in one click. The amber **QA pill** in the user dock switches profile in place and offers **Sign out of QA**. `/qa` is the same panel as a fallback. QA accounts have random unknown passwords — use the panel, not the password form. Set `QA_LOGIN_ENABLED=false` locally only if you need to debug with it off. Leave the flag unset on Cloudron; the feature is off in testing, staging and production.
 
+Real Cloudron staff sign-in (OpenID Connect) is **not** set up on Herd: there is no local OIDC client, and `OIDC_*` values stay empty locally (decided by Bambie, 23 Nov 2026). Use Developer sign-in and the QA role switcher to exercise staff, admin, volunteer and student roles. PHPUnit covers OIDC groups, UserInfo, refresh and revocation with `FakeOidcIdentityProvider`. Live Cloudron sign-in is verified only on production with Cloudron test accounts.
+
 ## 4. Live preview
 
 ```powershell
