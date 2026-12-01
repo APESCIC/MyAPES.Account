@@ -33,7 +33,7 @@ final class GuestTicketCreator
     ) {}
 
     /**
-     * @param  array{name: string, email: string, service: string, service_area: string, subject: string, details: string, priority?: string, sub_category?: string|null, affected_website_key?: string|null}  $data
+     * @param  array{name: string, email: string, service: string, service_area: string, subject: string, details: string, priority?: string, sub_category?: string|null, affected_website_key?: string|null, source_origin?: string, source_website?: string}  $data
      */
     public function createUnverified(
         TicketEmbedForm $form,
@@ -85,6 +85,8 @@ final class GuestTicketCreator
                 'guest_consent_method' => self::CONSENT_METHOD,
                 'guest_consent_policy_version' => $policyVersion,
                 'guest_consented_at' => now(),
+                'embed_source_origin' => ($data['source_origin'] ?? '') !== '' ? $data['source_origin'] : null,
+                'embed_source_website' => ($data['source_website'] ?? '') !== '' ? $data['source_website'] : null,
                 'status' => 'open',
             ]);
 
