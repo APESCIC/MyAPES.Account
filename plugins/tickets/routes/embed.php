@@ -1,6 +1,7 @@
 <?php
 
 use App\Core\Embed\Middleware\ApplyEmbedFrameAncestors;
+use App\Core\Embed\Middleware\ApplyEmbedTokenCors;
 use Illuminate\Support\Facades\Route;
 use Plugins\Tickets\Http\Controllers\EmbedTicketController;
 
@@ -31,9 +32,9 @@ Route::get('/embed/tickets/verify/{token}', [EmbedTicketController::class, 'veri
     ->name('tickets.embed.verify');
 
 Route::middleware([ApplyEmbedFrameAncestors::class])->group(function (): void {
-    Route::get('/embed/tickets/{publicKey}/token', [EmbedTicketController::class, 'mintToken'])
+    Route::match(['GET', 'OPTIONS'], '/embed/tickets/{publicKey}/token', [EmbedTicketController::class, 'mintToken'])
         ->where('publicKey', 'tef_[A-Za-z0-9]+')
-        ->middleware('throttle:60,1')
+        ->middleware(['throttle:60,1', ApplyEmbedTokenCors::class])
         ->name('tickets.embed.token');
 
     Route::get('/embed/tickets/{publicKey}', [EmbedTicketController::class, 'show'])
@@ -45,9 +46,9 @@ Route::middleware([ApplyEmbedFrameAncestors::class])->group(function (): void {
         ->middleware('throttle:20,1')
         ->name('tickets.embed.store');
 
-    Route::get('/embed/forms/{publicKey}/token', [EmbedTicketController::class, 'mintToken'])
+    Route::match(['GET', 'OPTIONS'], '/embed/forms/{publicKey}/token', [EmbedTicketController::class, 'mintToken'])
         ->where('publicKey', 'tef_[A-Za-z0-9]+')
-        ->middleware('throttle:60,1')
+        ->middleware(['throttle:60,1', ApplyEmbedTokenCors::class])
         ->name('embed.forms.token');
 
     Route::get('/embed/forms/{publicKey}', [EmbedTicketController::class, 'show'])

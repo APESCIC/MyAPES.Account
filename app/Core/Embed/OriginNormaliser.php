@@ -29,4 +29,24 @@ final class OriginNormaliser
 
         return $scheme.'://'.$host.$port;
     }
+
+    /**
+     * Host label staff can read, such as www.example.org.
+     */
+    public static function websiteLabel(string $origin): string
+    {
+        $normalised = self::normalise($origin);
+        if ($normalised === '') {
+            return '';
+        }
+
+        $parts = parse_url($normalised);
+        if (! is_array($parts) || ! isset($parts['host'])) {
+            return '';
+        }
+
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+
+        return $parts['host'].$port;
+    }
 }
