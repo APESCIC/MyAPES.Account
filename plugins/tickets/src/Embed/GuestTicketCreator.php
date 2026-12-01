@@ -33,7 +33,7 @@ final class GuestTicketCreator
     ) {}
 
     /**
-     * @param  array{name: string, email: string, service: string, service_area: string, subject: string, details: string, sub_category?: string|null, affected_website_key?: string|null}  $data
+     * @param  array{name: string, email: string, service: string, service_area: string, subject: string, details: string, priority?: string, sub_category?: string|null, affected_website_key?: string|null}  $data
      */
     public function createUnverified(
         TicketEmbedForm $form,
@@ -73,7 +73,7 @@ final class GuestTicketCreator
                 'sub_category' => $categoryFields['sub_category'],
                 'affected_website_key' => $categoryFields['affected_website_key'],
                 'subject' => $data['subject'],
-                'priority' => 'medium',
+                'priority' => $data['priority'] ?? 'medium',
                 'description' => $data['details'],
                 'sub_core_key' => $service,
                 'user_id' => null,

@@ -20,7 +20,10 @@
             var parentOrigin = root.getAttribute('data-parent-origin');
             function post(type, payload) {
                 if (!parentOrigin || !window.parent || window.parent === window) return;
-                window.parent.postMessage(Object.assign({ source: 'myapes-ticket-embed', type: type }, payload || {}), parentOrigin);
+                var body = Object.assign({ type: type }, payload || {});
+                ['myapes-ticket-embed', 'myapes-form-embed'].forEach(function (source) {
+                    window.parent.postMessage(Object.assign({ source: source }, body), parentOrigin);
+                });
             }
             function height() {
                 post('height', { height: Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) });

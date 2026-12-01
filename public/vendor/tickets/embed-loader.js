@@ -1,30 +1,38 @@
 /**
- * MyAPES Account guest ticket embed loader (#684).
- * Injects an iframe for data-myapes-ticket-embed[data-public-key] and resizes via postMessage.
+ * MyAPES Account embed loader.
+ * Mounts an iframe for data-myapes-form-embed and data-myapes-ticket-embed.
+ * The script URL may be /embed/forms/loader.js or /embed/tickets/loader.js.
  */
 (function () {
   'use strict';
 
-  var SOURCE = 'myapes-ticket-embed';
+  var SOURCES = {
+    'myapes-ticket-embed': true,
+    'myapes-form-embed': true
+  };
 
-  function baseUrl() {
+  var MARKERS = ['/embed/forms/loader.js', '/embed/tickets/loader.js'];
+
+  function scriptContext() {
     var scripts = document.getElementsByTagName('script');
     for (var i = 0; i < scripts.length; i++) {
       var src = scripts[i].src || '';
-      var marker = '/embed/tickets/loader.js';
-      var idx = src.indexOf(marker);
-      if (idx !== -1) {
-        return src.slice(0, idx);
+      for (var m = 0; m < MARKERS.length; m++) {
+        var idx = src.indexOf(MARKERS[m]);
+        if (idx !== -1) {
+          return {
+            root: src.slice(0, idx),
+            prefix: MARKERS[m].replace(/\/loader\.js$/, '')
+          };
+        }
       }
     }
-    return '';
+    return null;
   }
 
-  function mount(el) {
+  function mount(el, ctx) {
     var key = el.getAttribute('data-public-key');
-    if (!key) return;
-    var root = baseUrl();
-    if (!root) return;
+    if (!key || !ctx) return;
 
     var iframe = document.createElement('iframe');
     iframe.title = 'Open a ticket';
@@ -35,11 +43,11 @@
     iframe.style.overflow = 'hidden';
     el.appendChild(iframe);
 
-    var tokenUrl = root + '/embed/tickets/' + encodeURIComponent(key) + '/token';
+    var tokenUrl = ctx.root + ctx.prefix + '/' + encodeURIComponent(key) + '/token';
     fetch(tokenUrl, {
       method: 'GET',
       credentials: 'omit',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json' }
     })
       .then(function (res) {
         if (!res.ok) throw new Error('token');
@@ -51,28 +59,31 @@
         iframe.src = url;
       })
       .catch(function () {
-        el.textContent = 'This ticket form could not be loaded.';
+        el.textContent = 'This form could not be loaded.';
       });
 
     window.addEventListener('message', function (event) {
       var data = event.data;
-      if (!data || data.source !== SOURCE) return;
+      if (!data || !SOURCES[data.source]) return;
       if (iframe.contentWindow !== event.source) return;
       if (data.type === 'height' && typeof data.height === 'number') {
         iframe.style.height = Math.max(240, data.height) + 'px';
       }
       if (data.type === 'submitted') {
+        el.dispatchEvent(new CustomEvent('myapes-form-submitted', { detail: data }));
         el.dispatchEvent(new CustomEvent('myapes-ticket-submitted', { detail: data }));
       }
     });
   }
 
   function boot() {
-    var nodes = document.querySelectorAll('[data-myapes-ticket-embed][data-public-key]');
+    var ctx = scriptContext();
+    if (!ctx) return;
+    var nodes = document.querySelectorAll('[data-myapes-form-embed][data-public-key], [data-myapes-ticket-embed][data-public-key]');
     for (var i = 0; i < nodes.length; i++) {
       if (!nodes[i].getAttribute('data-mounted')) {
         nodes[i].setAttribute('data-mounted', '1');
-        mount(nodes[i]);
+        mount(nodes[i], ctx);
       }
     }
   }

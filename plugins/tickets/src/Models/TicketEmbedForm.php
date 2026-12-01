@@ -3,6 +3,8 @@
 namespace Plugins\Tickets\Models;
 
 use App\Core\Accounts\User;
+use App\Core\Embed\Contracts\EmbeddableForm;
+use App\Core\Embed\OriginNormaliser;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -29,7 +31,7 @@ use Illuminate\Support\Str;
     'policy_version',
     'created_by',
 ])]
-class TicketEmbedForm extends Model
+class TicketEmbedForm extends Model implements EmbeddableForm
 {
     use SoftDeletes;
 
@@ -51,6 +53,16 @@ class TicketEmbedForm extends Model
             'honeypot_enabled' => 'boolean',
             'min_fill_enabled' => 'boolean',
         ];
+    }
+
+    public function getEmbedFormId(): int
+    {
+        return (int) $this->getKey();
+    }
+
+    public function getPublicKey(): string
+    {
+        return (string) $this->public_key;
     }
 
     public function acceptsSubmissions(): bool
@@ -127,27 +139,12 @@ class TicketEmbedForm extends Model
 
     public static function normaliseOrigin(string $origin): string
     {
-        $origin = trim($origin);
-        if ($origin === '') {
-            return '';
-        }
-
-        $parts = parse_url($origin);
-        if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
-            return '';
-        }
-
-        $scheme = strtolower($parts['scheme']);
-        if (! in_array($scheme, ['https', 'http'], true)) {
-            return '';
-        }
-
-        $host = strtolower($parts['host']);
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-
-        return $scheme.'://'.$host.$port;
+        return OriginNormaliser::normalise($origin);
     }
 
+    /**
+     * @return list<string>
+     */
     public function frameAncestorsSources(): array
     {
         return $this->normalisedOrigins();

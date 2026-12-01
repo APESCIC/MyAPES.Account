@@ -4,9 +4,14 @@ namespace Plugins\Tickets\Http\Controllers;
 
 use App\Core\Accounts\AccountClassifier;
 use App\Core\BotProtection\BotProtection;
+use App\Core\Embed\EmbedSessionToken;
+use App\Core\Embed\Support\EmbedParentOrigin;
 use App\Http\Controllers\Controller;
 use App\Rules\NotStaffEmail;
 use App\Services\AuditLogger;
+use App\Support\ClientIdentityRules;
+use App\Support\PersonName;
+use App\Support\PrivacyNotice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -15,15 +20,14 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Plugins\Tickets\Embed\EmbedToken;
 use Plugins\Tickets\Embed\GuestTicketCreator;
 use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\TicketCategoryResolver;
 use Plugins\Tickets\TicketServiceConfiguration;
-use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
+use Throwable;
 
 /**
- * Guest embed form, token mint, submit and email verify (#682–#692).
+ * Guest embed form, token mint, submit and email verify (#682–#692, #1004).
  */
 class EmbedTicketController extends Controller
 {
@@ -33,12 +37,14 @@ class EmbedTicketController extends Controller
         private readonly AccountClassifier $accounts,
     ) {}
 
-    public function loader(): Response
+    public function loader(Request $request): Response
     {
-        $path = public_path('vendor/tickets/embed-loader.js');
+        $path = $request->routeIs('embed.forms.loader')
+            ? public_path('vendor/embed/embed-loader.js')
+            : public_path('vendor/tickets/embed-loader.js');
         abort_unless(is_file($path), 404);
 
-        return response(file_get_contents($path), 200, [
+        return response((string) file_get_contents($path), 200, [
             'Content-Type' => 'application/javascript; charset=UTF-8',
             'Cache-Control' => 'public, max-age=300',
         ]);
@@ -53,9 +59,9 @@ class EmbedTicketController extends Controller
 
         $this->rejectStaffUsingEmbedAsSelf($request);
 
-        $origin = $this->requestOrigin($request);
+        $origin = EmbedParentOrigin::fromRequest($request);
         $token = $request->query('token');
-        $tokenOk = EmbedToken::validFor($form, is_string($token) ? $token : null, $origin);
+        $tokenOk = EmbedSessionToken::validFor($form, is_string($token) ? $token : null, $origin);
 
         if (! $tokenOk) {
             return response()->view('tickets::embed.denied', [
@@ -65,18 +71,26 @@ class EmbedTicketController extends Controller
         }
 
         $services = $this->enabledServicesFor($form);
+        $showRoute = $request->routeIs('embed.forms.show') ? 'embed.forms.show' : 'tickets.embed.show';
 
         return response()->view('tickets::embed.form', [
             'form' => $form,
             'services' => $services,
             'token' => $token,
-            'parentOrigin' => TicketEmbedForm::normaliseOrigin((string) $origin),
+            'parentOrigin' => $origin ?? '',
+            'storeUrl' => route(
+                $showRoute === 'embed.forms.show' ? 'embed.forms.store' : 'tickets.embed.store',
+                $form->public_key,
+            ),
+            'priorities' => TicketController::PUBLIC_CREATE_PRIORITIES,
             'cicGroups' => $form->allowsService('apes-cic')
                 ? $this->categories->serviceAreas('apes-cic')
                 : [],
             'cicWebsites' => $form->allowsService('apes-cic')
                 ? $this->categories->websites('apes-cic')
                 : [],
+            'privacyNoticeUrl' => PrivacyNotice::url(),
+            'privacyOpensExternally' => PrivacyNotice::opensExternally(),
         ]);
     }
 
@@ -85,15 +99,17 @@ class EmbedTicketController extends Controller
         $form = $this->resolveForm($publicKey);
         abort_unless($form->acceptsSubmissions(), 403);
 
-        $origin = $this->requestOrigin($request);
+        $origin = EmbedParentOrigin::fromRequest($request);
         abort_unless($form->allowsOrigin($origin), 403);
 
         $this->rejectStaffUsingEmbedAsSelf($request);
 
+        $showRoute = $request->routeIs('embed.forms.token') ? 'embed.forms.show' : 'tickets.embed.show';
+
         return response()->json([
-            'token' => EmbedToken::mint($form, (string) $origin),
-            'form_url' => route('tickets.embed.show', ['publicKey' => $form->public_key]),
-            'expires_in' => EmbedToken::TTL_SECONDS,
+            'token' => EmbedSessionToken::mint($form, (string) $origin),
+            'form_url' => route($showRoute, ['publicKey' => $form->public_key]),
+            'expires_in' => EmbedSessionToken::TTL_SECONDS,
         ]);
     }
 
@@ -111,9 +127,9 @@ class EmbedTicketController extends Controller
 
         $this->rejectStaffUsingEmbedAsSelf($request);
 
-        $origin = $this->requestOrigin($request);
+        $origin = EmbedParentOrigin::fromRequest($request);
         $token = $request->input('embed_token');
-        if (! EmbedToken::validFor($form, is_string($token) ? $token : null, $origin)) {
+        if (! EmbedSessionToken::validFor($form, is_string($token) ? $token : null, $origin)) {
             throw ValidationException::withMessages([
                 'embed_token' => __('tickets::embed.validation.token'),
             ]);
@@ -130,20 +146,24 @@ class EmbedTicketController extends Controller
         $services = $this->enabledServicesFor($form);
         $serviceKeys = array_column($services, 'key');
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'email' => ['required', 'string', 'email', 'max:255', new NotStaffEmail],
-            'service' => ['required', 'string', Rule::in($serviceKeys)],
-            'service_area' => ['required', 'string', 'max:64'],
-            'subject' => ['required', 'string', 'max:255'],
-            'details' => ['required', 'string', 'max:10000'],
-            'sub_category' => ['nullable', 'string', 'max:64'],
-            'affected_website_key' => ['nullable', 'string', 'max:64'],
-            'consent' => ['accepted'],
-            'embed_token' => ['required', 'string'],
-        ], [
-            'consent.accepted' => __('tickets::embed.validation.consent'),
-        ]);
+        $validated = $request->validate(array_merge(
+            ClientIdentityRules::nameAndDobRules(),
+            ClientIdentityRules::addressAndMobileRules(),
+            [
+                'email' => ['required', 'string', 'email', 'max:255', new NotStaffEmail],
+                'service' => ['required', 'string', Rule::in($serviceKeys)],
+                'service_area' => ['required', 'string', 'max:64'],
+                'subject' => ['required', 'string', 'max:255'],
+                'priority' => ['required', 'string', Rule::in(TicketController::PUBLIC_CREATE_PRIORITIES)],
+                'description' => ['required', 'string', 'max:10000'],
+                'sub_category' => ['nullable', 'string', 'max:64'],
+                'affected_website_key' => ['nullable', 'string', 'max:64'],
+                'registration_consent' => ['accepted'],
+                'embed_token' => ['required', 'string'],
+            ],
+        ), array_merge(ClientIdentityRules::messages(), [
+            'registration_consent.accepted' => __('tickets::public.validation.consent_required'),
+        ]));
 
         $service = $validated['service'];
         $definition = $this->ticketServices->for($service);
@@ -161,12 +181,13 @@ class EmbedTicketController extends Controller
         $botProtection->check($request, BotProtection::TICKET_EMBED);
 
         $ticket = $creator->createUnverified($form, [
-            'name' => $validated['name'],
+            'name' => PersonName::display($validated['first_name'], $validated['last_name']),
             'email' => $validated['email'],
             'service' => $service,
             'service_area' => $validated['service_area'],
             'subject' => $validated['subject'],
-            'details' => $validated['details'],
+            'details' => $this->descriptionWithContact($validated),
+            'priority' => $validated['priority'],
             'sub_category' => $validated['sub_category'] ?? null,
             'affected_website_key' => $validated['affected_website_key'] ?? null,
         ], $auditLogger);
@@ -175,7 +196,7 @@ class EmbedTicketController extends Controller
             ->view('tickets::embed.success', [
                 'form' => $form,
                 'ticket' => $ticket,
-                'parentOrigin' => TicketEmbedForm::normaliseOrigin((string) $origin),
+                'parentOrigin' => $origin ?? '',
             ]);
     }
 
@@ -201,33 +222,33 @@ class EmbedTicketController extends Controller
         }
     }
 
-    private function requestOrigin(Request $request): ?string
+    /**
+     * Keep the guest identity on the ticket. Embed tickets have no profile columns,
+     * so the contact lines travel with the description.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function descriptionWithContact(array $validated): string
     {
-        $origin = $request->headers->get('Origin')
-            ?: $request->input('parent_origin')
-            ?: $request->query('parent_origin');
+        $address = implode(', ', array_values(array_filter([
+            $validated['address_line_1'] ?? null,
+            $validated['address_line_2'] ?? null,
+            $validated['town_city'] ?? null,
+            $validated['county'] ?? null,
+            $validated['postcode'] ?? null,
+        ], static fn (mixed $part): bool => is_string($part) && trim($part) !== '')));
 
-        if (is_string($origin) && $origin !== '') {
-            return TicketEmbedForm::normaliseOrigin($origin);
-        }
+        $contact = implode("\n", array_filter([
+            'Date of birth: '.(string) ($validated['date_of_birth'] ?? ''),
+            'Mobile: '.(string) ($validated['mobile_number'] ?? ''),
+            $address !== '' ? 'Address: '.$address : null,
+        ]));
 
-        $referer = $request->headers->get('Referer');
-        if (! is_string($referer) || $referer === '') {
-            return null;
-        }
-
-        $parts = parse_url($referer);
-        if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
-            return null;
-        }
-
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-
-        return TicketEmbedForm::normaliseOrigin($parts['scheme'].'://'.$parts['host'].$port);
+        return trim((string) $validated['description']."\n\n".$contact);
     }
 
     /**
-     * @return list<array{key: string, label: string, areas: list<string>}>
+     * @return list<array{key: string, label: string, areas: list<array{key: string, label: string}>}>
      */
     private function enabledServicesFor(TicketEmbedForm $form): array
     {
@@ -238,17 +259,22 @@ class EmbedTicketController extends Controller
             }
             try {
                 $definition = $this->ticketServices->for($key);
-            } catch (\Throwable) {
+            } catch (Throwable) {
                 continue;
             }
             $out[] = [
                 'key' => $key,
                 'label' => $definition->serviceName,
-                'areas' => $definition->serviceAreas,
+                'areas' => array_map(
+                    fn (string $area): array => [
+                        'key' => $area,
+                        'label' => $this->categories->labelForArea($key, $area),
+                    ],
+                    $definition->serviceAreas,
+                ),
             ];
         }
 
         return $out;
     }
-
 }
