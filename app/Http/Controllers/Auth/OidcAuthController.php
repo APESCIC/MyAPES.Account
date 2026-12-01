@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
+use App\Core\Auth\Contracts\DirectoryGroupSource;
 use App\Core\Auth\OidcFlow;
 use App\Exceptions\DirectoryIdentityNotFound;
 use App\Exceptions\DirectoryUnavailable;
@@ -14,7 +15,6 @@ use App\Http\Middleware\EnsureRecentStepUp;
 use App\Services\AuditLogger;
 use App\Services\DirectoryRoleSynchronizer;
 use App\Services\DirectoryUserSynchronizer;
-use App\Services\LdapUserResolver;
 use App\Services\MaintenanceResponseFactory;
 use App\Services\SessionAuthorizationContext;
 use App\Services\StaffProfileDirectorySynchronizer;
@@ -117,7 +117,7 @@ class OidcAuthController extends Controller
     public function callback(
         Request $request,
         OidcIdentityProvider $identityProvider,
-        LdapUserResolver $ldapUserResolver,
+        DirectoryGroupSource $directoryGroups,
         DirectoryRoleSynchronizer $roles,
         StaffProfileDirectorySynchronizer $staffProfiles,
         SessionAuthorizationContext $authorizationContext,
@@ -180,7 +180,7 @@ class OidcAuthController extends Controller
         }
 
         try {
-            $directoryProfile = $ldapUserResolver->profileForEmail($email);
+            $directoryProfile = $directoryGroups->profileForEmail($email, $identity);
         } catch (DirectoryIdentityNotFound) {
             $this->disableKnownDirectoryIdentity(
                 $knownUser,
