@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import {
+    applicationServerKeysMatch,
     detectPushEnvironment,
     isSoftPromptSnoozed,
     shouldShowSoftPrompt,
@@ -106,6 +107,14 @@ test('soft prompt only appears for default permission before subscribe', () => {
         }),
         true,
     );
+});
+
+test('applicationServerKeysMatch compares VAPID public key bytes', () => {
+    const key = new Uint8Array([1, 2, 3, 4]);
+    assert.equal(applicationServerKeysMatch(key, key), true);
+    assert.equal(applicationServerKeysMatch(key.buffer, key), true);
+    assert.equal(applicationServerKeysMatch(new Uint8Array([1, 2, 3, 5]), key), false);
+    assert.equal(applicationServerKeysMatch(null, key), false);
 });
 
 test('unsubscribeDevice removes the browser subscription and deletes it on the server', async () => {

@@ -642,7 +642,7 @@ form.inline {
 .panel {
     margin-bottom: var(--space-section);
     padding: clamp(1rem, 2.2vw, 1.6rem);
-    overflow-x: auto;
+    overflow-x: visible;
     border: 1px solid var(--sg-edge);
     border-radius: var(--radius-sg-card);
     background: var(--sg-surface);
@@ -1443,7 +1443,7 @@ form.inline {
 }
 
 .module-settings-table-wrap {
-    overflow-x: auto;
+    overflow-x: visible;
 }
 
 .module-settings-table {
@@ -1883,6 +1883,18 @@ textarea {
     border-radius: var(--radius-sg-field);
     background: var(--sg-field-surface);
     color: var(--color-sg-ink);
+    color-scheme: light dark;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--sg-field-placeholder, var(--color-sg-muted));
+    opacity: 1;
+}
+
+select option {
+    background: var(--sg-field-surface);
+    color: var(--color-sg-ink);
 }
 
 input:focus,
@@ -1988,7 +2000,7 @@ button:disabled {
 
 table {
     width: 100%;
-    min-width: 40rem;
+    min-width: 0;
     border-collapse: collapse;
 }
 
@@ -2002,6 +2014,39 @@ td {
     border-bottom: 1px solid var(--line);
     text-align: left;
     vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+    table,
+    thead,
+    tbody,
+    th,
+    td,
+    tr {
+        display: block;
+        width: 100%;
+    }
+
+    thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+    }
+
+    tr {
+        margin-bottom: 0.75rem;
+        border: 1px solid var(--sg-line, var(--line));
+        border-radius: 0.5rem;
+        padding: 0.35rem 0.5rem;
+    }
+
+    td {
+        border-bottom: 0;
+        padding: 0.35rem 0;
+    }
 }
 
 th {
@@ -2131,7 +2176,7 @@ ol.stack {
 }
 
 .table-wrap {
-    overflow-x: auto;
+    overflow-x: visible;
 }
 
 .table-wrap:focus-visible {
@@ -2383,6 +2428,12 @@ ol.stack {
     margin-block: 0 0.75rem;
 }
 
+.push-device__status {
+    margin-block: 0.5rem 0.25rem;
+    min-height: 1.35em;
+    color: var(--sg-ink, inherit);
+}
+
 .push-device__actions {
     display: flex;
     flex-wrap: wrap;
@@ -2488,7 +2539,7 @@ ol.stack {
 }
 
 .push-profile-notifications__table-wrap {
-    overflow-x: auto;
+    overflow-x: visible;
 }
 
 .push-profile-notifications__table {
@@ -2836,7 +2887,8 @@ caption {
 }
 
 .legal-page {
-    max-width: 48rem;
+    max-width: none;
+    width: 100%;
 }
 
 .legal-page section + section {
@@ -2850,7 +2902,22 @@ caption {
 
 .legal-page p,
 .legal-page li {
-    max-width: 42rem;
+    max-width: none;
+}
+
+@media (min-width: 80rem) {
+    .legal-page .stacked-form,
+    .legal-page form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        column-gap: 1.25rem;
+        align-items: start;
+    }
+
+    .legal-page .stacked-form > .actions,
+    .legal-page form > .actions {
+        grid-column: 1 / -1;
+    }
 }
 
 .legal-page ul {
@@ -3371,7 +3438,7 @@ caption {
 
 /* Staff client directory (#927) */
 .clients-directory-header { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: flex-start; }
-.clients-directory-tabs { display: flex; gap: 0.35rem; overflow-x: auto; padding-bottom: 0.5rem; margin: 0.75rem 0 1rem; scrollbar-width: thin; }
+.clients-directory-tabs { display: flex; flex-wrap: wrap; gap: 0.35rem; overflow-x: visible; padding-bottom: 0.5rem; margin: 0.75rem 0 1rem; }
 .clients-directory-tab { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); text-decoration: none; color: var(--ink); background: color-mix(in srgb, var(--surface-raised) 80%, transparent); white-space: nowrap; }
 .clients-directory-tab[aria-selected="true"] { background: var(--brand-teal); color: #fff; border-color: transparent; }
 .clients-directory-tab-count { font-variant-numeric: tabular-nums; opacity: 0.85; }

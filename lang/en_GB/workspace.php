@@ -75,8 +75,6 @@ return [
     'header' => [
         'breadcrumb' => 'Breadcrumb',
         'search' => 'Search',
-        'view_site' => 'View site',
-        'view_site_hint' => 'Opens the MyAPES Account home page',
     ],
 
     'theme' => [
@@ -173,6 +171,5 @@ return [
         'staff_login' => ['staff', 'employee', 'sign in'],
         'open_ticket' => ['ticket', 'support', 'open a ticket', 'help'],
         'switch_panel' => ['panel', 'workspace', 'switch'],
-        'view_site' => ['home', 'public', 'site', 'landing'],
     ],
 ];

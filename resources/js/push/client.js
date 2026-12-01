@@ -213,16 +213,61 @@ export const subscribeAfterUserConsent = async ({
 
     const registration = await getRegistration();
     const applicationServerKey = await fetchVapidPublicKey(vapidUrl, fetchFn);
-    const existing = await registration.pushManager.getSubscription();
+    const keyBytes = urlBase64ToUint8Array(applicationServerKey);
     const options = {
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(applicationServerKey),
+        applicationServerKey: keyBytes,
     };
+
+    let existing = await registration.pushManager.getSubscription();
+
+    if (existing) {
+        const knownKey = existing.options?.applicationServerKey;
+
+        // Only drop the subscription when we can prove the VAPID key changed.
+        if (knownKey && !applicationServerKeysMatch(knownKey, keyBytes)) {
+            try {
+                await existing.unsubscribe();
+            } catch (error) {
+                if (typeof console !== 'undefined' && typeof console.error === 'function') {
+                    console.error('[push] failed to drop stale subscription before renew', error);
+                }
+            }
+            existing = null;
+        }
+    }
 
     const subscription = existing ?? (await registration.pushManager.subscribe(options));
     await savePushSubscription(subscription, storeUrl, fetchFn);
 
     return { permission, endpoint: subscription.endpoint };
+};
+
+/**
+ * Compare an ArrayBuffer / TypedArray applicationServerKey with the current VAPID public key.
+ */
+export const applicationServerKeysMatch = (existingKey, expectedBytes) => {
+    if (!existingKey || !expectedBytes) {
+        return false;
+    }
+
+    const existing = existingKey instanceof ArrayBuffer
+        ? new Uint8Array(existingKey)
+        : existingKey instanceof Uint8Array
+            ? existingKey
+            : null;
+
+    if (!existing || existing.length !== expectedBytes.length) {
+        return false;
+    }
+
+    for (let i = 0; i < existing.length; i += 1) {
+        if (existing[i] !== expectedBytes[i]) {
+            return false;
+        }
+    }
+
+    return true;
 };
 
 export const unsubscribeDevice = async ({

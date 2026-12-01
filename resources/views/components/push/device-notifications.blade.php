@@ -2,6 +2,7 @@
 @php
     $pushAvailable = app(\App\Core\Push\VapidCredentials::class)->isConfigured();
     $pushConfig = [
+        'available' => $pushAvailable,
         'vapidUrl' => route('push.vapid-public-key'),
         'storeUrl' => route('push.subscriptions.store'),
         'destroyUrl' => route('push.subscriptions.destroy'),
@@ -14,6 +15,8 @@
             'subscribed' => __('push.device.status_subscribed'),
             'turned_off' => __('push.device.status_turned_off'),
             'dismissed' => __('push.device.status_dismissed'),
+            'waiting' => __('push.device.status_waiting'),
+            'unavailable' => __('push.device.status_unavailable'),
             'error' => __('push.device.status_error'),
         ],
     ];
@@ -37,32 +40,26 @@
         <p class="muted push-device__intro">{{ __('push.device.intro') }}</p>
     @endif
 
-    <p class="visually-hidden" role="status" aria-live="polite" data-push-status></p>
+    {{-- One visible status line for every outcome (#1082); state regions hold extra content only. --}}
+    <p class="push-device__status" role="status" aria-live="polite" data-push-status>@unless($pushAvailable){{ __('push.device.status_unavailable') }}@endunless</p>
 
     @unless($pushAvailable)
-        <div data-push-state="unavailable">
-            <p>{{ __('push.device.unavailable') }}</p>
-        </div>
+        <div data-push-state="unavailable"></div>
     @endunless
 
-    <div data-push-state="unsupported" @unless($pushAvailable) hidden @endunless>
-        <p>{{ __('push.device.unsupported') }}</p>
-    </div>
+    <div data-push-state="unsupported" hidden></div>
 
     <div data-push-state="home_screen" hidden>
         <x-push.home-screen-guide />
     </div>
 
-    <div data-push-state="default" @unless($pushAvailable) hidden @endunless>
-        <p>{{ __('push.device.default') }}</p>
-    </div>
+    <div data-push-state="default" hidden></div>
 
-    <div data-push-state="granted" hidden>
-        <p>{{ __('push.device.granted') }}</p>
-    </div>
+    <div data-push-state="granted" hidden></div>
+
+    <div data-push-state="waiting" hidden></div>
 
     <div data-push-state="blocked" hidden>
-        <p>{{ __('push.device.blocked_intro') }}</p>
         <ul class="push-device__unblock-list">
             <li><strong>{{ __('push.device.unblock_chrome_label') }}</strong> {{ __('push.device.unblock_chrome') }}</li>
             <li><strong>{{ __('push.device.unblock_edge_label') }}</strong> {{ __('push.device.unblock_edge') }}</li>
@@ -71,9 +68,7 @@
         </ul>
     </div>
 
-    <div data-push-state="subscribed" hidden>
-        <p>{{ __('push.device.subscribed') }}</p>
-    </div>
+    <div data-push-state="subscribed" hidden></div>
 
     <div class="push-device__actions" data-push-actions @unless($pushAvailable) hidden @endunless>
         <x-button type="button" variant="primary" size="sm" data-push-turn-on icon="bell">

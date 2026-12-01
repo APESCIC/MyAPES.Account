@@ -20,12 +20,6 @@
                 </ol>
             </nav>
         @endif
-        <div class="sg-page-header__tools">
-            <a href="{{ route('home') }}" class="sg-btn sg-btn-secondary sg-btn-sm" title="{{ __('workspace.header.view_site_hint') }}">
-                <i data-lucide="external-link" aria-hidden="true"></i>
-                {{ __('workspace.header.view_site') }}
-            </a>
-        </div>
     </div>
     @if(filled($title))
         <div>

@@ -51,7 +51,7 @@ The older page variables (`--ink`, `--surface`, `--brand-teal`, `--clay` and so 
 - **Signed out:** plain text links in the app bar (Open a ticket, Bookings, Help, Public Login, Register) plus Log in / Register buttons at the right.
 - **Signed in (staff):** each enabled module is a **mega menu** trigger (`data-workspace-mega`) with a short label (CIC / Shelter / Clinic); full names stay in tooltips and aria-labels. Staff also see a Clients mega when permitted. **Admin is entered only from the user menu.** On `admin.*` routes the bar switches to Admin section megas (People, Modules, System).
 - **Below 64rem:** the same tree is copied into a left drawer (`data-workspace-drawer`) opened from the menu button (`data-workspace-menu-open`). Drawer markup reuses the rail styles for density and accordion grouping.
-- **Content header:** breadcrumb, optional H1 from `@section('page_title')`, and tools such as View site. Search / Ctrl K stays in the app bar.
+- **Content header:** breadcrumb and optional H1 from `@section('page_title')`. Search / Ctrl K stays in the app bar.
 - **Auth pages:** `public.login`, `public.register`, `staff.login`, password and two-factor pages add `is-auth-page` to the body. The page card is centred under the horizontal logo.
 
 ## Panels and the builder
@@ -87,7 +87,7 @@ Ctrl K (⌘K on Apple devices), the app bar search pill or the drawer search but
 - Every search term must appear in the option's label, section or keywords.
 
 The options are rendered as JSON (`data-workspace-palette-index`) from `WorkspaceMenu::paletteCommands()`, in this order:
-1. Quick actions: create forms, the panel switch, View site and Your account.
+1. Quick actions: create forms, the panel switch and Your account.
 2. Every permitted nav item (panel, top mega menu and palette index rows prefix the label with the module or group name when needed, e.g. `APES CIC — Tickets`).
 3. Plugin and plugin settings entries from the Admin search catalogue (settings rows already read `Plugin — Plugin settings`).
 

@@ -7,7 +7,8 @@
 @section('content')
     <div class="panel-stack">
         <section class="panel" aria-labelledby="account-settings-title">
-            <h1 id="account-settings-title">{{ __('account.settings.tabs.account') }}</h1>
+            {{-- Page title comes from the workspace page header (#1089); keep a single heading. --}}
+            <h2 id="account-settings-title" class="visually-hidden">{{ __('account.settings.tabs.account') }}</h2>
             <p class="muted">{{ __('account.settings.account_intro') }}</p>
             @include('account._subnav')
         </section>

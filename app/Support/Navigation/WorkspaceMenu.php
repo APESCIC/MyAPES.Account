@@ -105,6 +105,14 @@ final readonly class WorkspaceMenu
             }
         }
 
+        foreach ($this->topItems as $top) {
+            foreach ($top->items() as $item) {
+                if ($item->key === $this->activeItemKey) {
+                    return $item;
+                }
+            }
+        }
+
         return null;
     }
 
@@ -114,6 +122,16 @@ final readonly class WorkspaceMenu
             foreach ($group->items as $item) {
                 if ($item->key === $this->activeItemKey) {
                     return $group;
+                }
+            }
+        }
+
+        foreach ($this->topItems as $top) {
+            foreach ($top->groups as $group) {
+                foreach ($group->items as $item) {
+                    if ($item->key === $this->activeItemKey) {
+                        return $group;
+                    }
                 }
             }
         }
@@ -150,19 +168,23 @@ final readonly class WorkspaceMenu
         }
 
         $crumbs = [['label' => $panel->label, 'url' => $panel->home()?->url]];
+        $top = $this->activeTopItem();
         $group = $this->activeGroup();
         $item = $this->activeItem();
 
-        if ($group !== null && $item !== null && $group->heading !== $item->label) {
+        // Top megas (e.g. Clients) must appear as Staff → Clients (#1089).
+        if ($top !== null) {
+            $crumbs[] = ['label' => $top->label, 'url' => $top->url];
+        } elseif ($group !== null && $item !== null && $group->heading !== $item->label) {
             $crumbs[] = ['label' => $group->heading, 'url' => $group->items[0]->url];
         }
 
-        if ($item !== null) {
+        if ($item !== null && ($top === null || ($item->label !== $top->label && $item->url !== $top->url))) {
             $crumbs[] = ['label' => $item->label, 'url' => $item->url];
         }
 
         $pageTitle = trim((string) $pageTitle);
-        if ($pageTitle !== '' && $pageTitle !== ($item?->label ?? '')) {
+        if ($pageTitle !== '' && $pageTitle !== ($item?->label ?? '') && $pageTitle !== ($top?->label ?? '')) {
             $crumbs[] = ['label' => $pageTitle, 'url' => null];
         }
 
