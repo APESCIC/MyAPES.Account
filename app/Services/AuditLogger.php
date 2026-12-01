@@ -9,6 +9,27 @@ use Illuminate\Database\Eloquent\Model;
 class AuditLogger
 {
     /**
+     * Keys that must never land in audit context (OIDC tokens, secrets, group lists, claims).
+     *
+     * @var list<string>
+     */
+    private const REDACTED_KEYS = [
+        'access_token',
+        'authorization_code',
+        'claims',
+        'client_secret',
+        'code',
+        'code_verifier',
+        'groups',
+        'id_token',
+        'nonce',
+        'password',
+        'refresh_token',
+        'secret',
+        'token',
+    ];
+
+    /**
      * @param  array<string, mixed>  $context
      */
     public function record(
@@ -24,7 +45,32 @@ class AuditLogger
             'auditable_id' => $auditable?->getKey(),
             'ip_address' => request()->ip(),
             'user_agent' => request()->userAgent(),
-            'context' => $context,
+            'context' => $this->redact($context),
         ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $context
+     * @return array<string, mixed>
+     */
+    public function redact(array $context): array
+    {
+        $out = [];
+
+        foreach ($context as $key => $value) {
+            if (is_string($key) && in_array(strtolower($key), self::REDACTED_KEYS, true)) {
+                continue;
+            }
+
+            if (is_array($value)) {
+                $out[$key] = $this->redact($value);
+
+                continue;
+            }
+
+            $out[$key] = $value;
+        }
+
+        return $out;
     }
 }

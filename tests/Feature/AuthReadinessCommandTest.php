@@ -268,10 +268,15 @@ class AuthReadinessCommandTest extends TestCase
             ['client_secret_post'],
             'client_auth_missing',
         ];
-        yield 'RS256 missing' => [
+        yield 'accepted signing algorithms missing' => [
             'id_token_signing_alg_values_supported',
-            ['EdDSA'],
-            'rs256_missing',
+            ['HS256'],
+            'signing_alg_unaccepted',
+        ];
+        yield 'none signing algorithm rejected' => [
+            'id_token_signing_alg_values_supported',
+            ['none', 'RS256'],
+            'signing_alg_none_rejected',
         ];
         yield 'required provider scope missing' => [
             'scopes_supported',

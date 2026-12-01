@@ -61,13 +61,45 @@ class OidcDiscoveryValidator
         $this->requireMetadataValue($metadata, 'grant_types_supported', 'authorization_code', 'authorization_grant_missing');
         $this->requireMetadataValue($metadata, 'code_challenge_methods_supported', 'S256', 'pkce_s256_missing');
         $this->requireMetadataValue($metadata, 'token_endpoint_auth_methods_supported', 'client_secret_basic', 'client_auth_missing');
-        $this->requireMetadataValue($metadata, 'id_token_signing_alg_values_supported', 'RS256', 'rs256_missing');
+        $this->requireAcceptedIdTokenSigningAlgorithms($metadata);
 
         foreach (['openid', 'profile', 'email'] as $scope) {
             $this->requireMetadataValue($metadata, 'scopes_supported', $scope, 'required_scope_missing');
         }
 
         return $metadata;
+    }
+
+    /**
+     * Pin ID token signing to RS256 or EdDSA; reject the insecure "none" algorithm.
+     *
+     * @param  array<string, mixed>  $metadata
+     */
+    private function requireAcceptedIdTokenSigningAlgorithms(array $metadata): void
+    {
+        $values = $metadata['id_token_signing_alg_values_supported'] ?? null;
+
+        if (! is_array($values) || $values === []) {
+            throw new AuthReadinessException('oidc_discovery', 'signing_alg_missing');
+        }
+
+        $normalised = array_values(array_filter(
+            array_map(
+                static fn (mixed $value): ?string => is_string($value) ? trim($value) : null,
+                $values,
+            ),
+            static fn (?string $value): bool => $value !== null && $value !== '',
+        ));
+
+        if (in_array('none', $normalised, true)) {
+            throw new AuthReadinessException('oidc_discovery', 'signing_alg_none_rejected');
+        }
+
+        $accepted = array_intersect($normalised, ['RS256', 'EdDSA']);
+
+        if ($accepted === []) {
+            throw new AuthReadinessException('oidc_discovery', 'signing_alg_unaccepted');
+        }
     }
 
     /**
