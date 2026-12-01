@@ -7,7 +7,7 @@
 @section('content')
     <div class="panel-stack">
         <section class="panel" aria-labelledby="account-security-title">
-            <h1 id="account-security-title">{{ __('account.settings.tabs.security') }}</h1>
+            <h2 id="account-security-title" class="visually-hidden">{{ __('account.settings.tabs.security') }}</h2>
             <p class="muted">{{ __('account.settings.security_intro') }}</p>
             @include('account._subnav')
         </section>
