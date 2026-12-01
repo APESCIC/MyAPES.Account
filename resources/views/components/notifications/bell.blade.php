@@ -13,6 +13,7 @@
     popovertarget="notification-flyout"
     aria-expanded="false"
     data-notification-bell
+    style="anchor-name: --sg-notification-bell"
     aria-label="{{ $unreadCount > 0 ? __('notifications.bell_label_unread', ['count' => $unreadCount]) : __('notifications.bell_label') }}"
 >
     <i data-lucide="bell" aria-hidden="true"></i>

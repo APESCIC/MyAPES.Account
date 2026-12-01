@@ -1856,17 +1856,35 @@
 }
 
 .sg-notification-flyout {
-    border: 1px solid var(--color-sg-edge, #d7e6ec);
-    border-radius: 0.75rem;
-    background: var(--sg-dock-surface, #fff);
+    /* Anchor under the bell (#1083). Fallback top/right set by notification-bell.js. */
+    position-anchor: --sg-notification-bell;
+    top: anchor(bottom);
+    right: anchor(right);
+    left: auto;
+    bottom: auto;
+    margin: 0.35rem 0 0;
+    border: 1px solid var(--sg-edge, #d7e6ec);
+    border-radius: var(--radius-sg-card, 0.75rem);
+    /* Opaque like the user menu (#1046 / #1083) so page content does not bleed through. */
+    background: var(--color-sg-white, #ffffff);
+    color: var(--sg-ink, #0f2a32);
+    box-shadow: var(--shadow-sg-dialog);
     padding: 0.75rem;
-    width: min(22rem, 92vw);
-    inset: auto;
-    margin: 0;
+    width: min(22rem, calc(100vw - 1rem));
+    max-height: min(70vh, 32rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    inset: unset;
+    z-index: 80;
+}
+
+[data-theme='dark'] .sg-notification-flyout {
+    background: #0e1e23;
+    color: #f4fbfc;
 }
 
 .sg-notification-flyout:popover-open {
-    inset: auto;
+    display: block;
 }
 
 .sg-notification-flyout__header {
@@ -1880,11 +1898,12 @@
 .sg-notification-flyout__title {
     margin: 0;
     font-size: 1rem;
+    color: inherit;
 }
 
 .sg-notification-flyout__empty {
     margin: 0.5rem 0;
-    color: var(--color-sg-muted, #5f7a85);
+    color: var(--sg-muted, #5f7a85);
     font-size: 0.9rem;
 }
 
@@ -1902,8 +1921,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    max-height: 18rem;
-    overflow: auto;
+    /* Scroll only when the flyout itself overflows; avoid a nested bar in normal use (#1083). */
+    max-height: none;
+    overflow: visible;
 }
 
 .sg-notification-list__item {
@@ -1942,7 +1962,7 @@
 }
 
 .sg-notification-list--page .sg-notification-list__item {
-    border-bottom: 1px solid var(--color-sg-edge, #d7e6ec);
+    border-bottom: 1px solid var(--sg-edge, #d7e6ec);
     padding: 0.85rem 0;
 }
 
