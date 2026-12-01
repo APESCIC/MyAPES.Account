@@ -33,17 +33,18 @@ class AdminFormEmbedKeyController extends Controller
         $embed = $this->settings->embedForm($form);
         abort_if($embed === null, 404);
 
-        $previousKey = $embed->public_key;
         $embed->forceFill([
             'public_key' => TicketEmbedForm::newPublicKey(),
             'signing_secret' => TicketEmbedForm::newSigningSecret(),
         ])->save();
 
-        $this->formAudit->record('admin.forms.embed_key_rotated', $request->user(), [
+        $this->formAudit->recordChange('admin.forms.embed_key_rotated', $request->user(), [
+            'key_rotated' => false,
+        ], [
+            'key_rotated' => true,
+        ], [
             'form_key' => $form,
             'ticket_embed_form_id' => $embed->id,
-            'previous_public_key' => $previousKey,
-            'public_key' => $embed->public_key,
         ]);
 
         return redirect()

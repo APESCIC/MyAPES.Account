@@ -33,25 +33,38 @@ class AdminFormEmbeddingController extends Controller
 
         $origins = $this->origins->parse((string) ($validated['allowed_origins'] ?? ''));
         $enabled = $request->boolean('embedding_enabled');
-        $before = [
-            'embedding_enabled' => $embed->embeddingIsEnabled(),
-            'allowed_origins' => $embed->allowed_origins,
-        ];
+        $beforeEnabled = $embed->embeddingIsEnabled();
+        $beforeOrigins = $embed->normalisedOrigins();
 
         $embed->fill([
             'embedding_enabled' => $enabled,
             'allowed_origins' => $origins,
         ])->save();
 
-        $this->formAudit->record('admin.forms.embedding_updated', $request->user(), [
+        $context = [
             'form_key' => $form,
             'ticket_embed_form_id' => $embed->id,
-            'before' => $before,
-            'after' => [
-                'embedding_enabled' => $embed->embeddingIsEnabled(),
-                'allowed_origins' => $embed->allowed_origins,
-            ],
-        ]);
+        ];
+
+        if ($beforeEnabled !== $embed->embeddingIsEnabled()) {
+            $this->formAudit->recordChange(
+                'admin.forms.embedding_switched',
+                $request->user(),
+                ['embedding_enabled' => $beforeEnabled],
+                ['embedding_enabled' => $embed->embeddingIsEnabled()],
+                $context,
+            );
+        }
+
+        if ($beforeOrigins !== $embed->normalisedOrigins()) {
+            $this->formAudit->recordChange(
+                'admin.forms.embedding_allowlist_updated',
+                $request->user(),
+                ['allowed_origins' => $beforeOrigins],
+                ['allowed_origins' => $embed->normalisedOrigins()],
+                $context,
+            );
+        }
 
         return redirect()
             ->route('admin.forms.show', ['form' => $form, 'tab' => FormHubTab::EMBEDDING])
@@ -62,7 +75,6 @@ class AdminFormEmbeddingController extends Controller
     {
         $embed = $this->embedForm($registry, $form);
         $beforeStatus = $embed->status;
-        $origins = $embed->allowed_origins;
 
         $embed->status = $embed->status === TicketEmbedForm::STATUS_LIVE
             ? TicketEmbedForm::STATUS_PAUSED
@@ -71,15 +83,14 @@ class AdminFormEmbeddingController extends Controller
         $embed->save();
 
         $live = $embed->status === TicketEmbedForm::STATUS_LIVE;
-        $this->formAudit->record(
+        $this->formAudit->recordChange(
             $live ? 'admin.forms.embedding_resumed' : 'admin.forms.embedding_paused',
             $request->user(),
+            ['status' => $beforeStatus],
+            ['status' => $embed->status],
             [
                 'form_key' => $form,
                 'ticket_embed_form_id' => $embed->id,
-                'status' => $embed->status,
-                'before_status' => $beforeStatus,
-                'allowed_origins' => $origins,
             ],
         );
 

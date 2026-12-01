@@ -41,12 +41,13 @@ class AdminFormEmbedThemeController extends Controller
             'theme_mode' => $validated['theme_mode'],
         ])->save();
 
-        $this->formAudit->record('admin.forms.embed_theme_updated', $request->user(), [
-            'form_key' => $form,
-            'ticket_embed_form_id' => $embed->id,
-            'before' => $before,
-            'after' => $embed->only(['theme_skin', 'theme_mode']),
-        ]);
+        $after = $embed->only(['theme_skin', 'theme_mode']);
+        if ($before !== $after) {
+            $this->formAudit->recordChange('admin.forms.embed_theme_updated', $request->user(), $before, $after, [
+                'form_key' => $form,
+                'ticket_embed_form_id' => $embed->id,
+            ]);
+        }
 
         return redirect()
             ->route('admin.forms.show', ['form' => $form, 'tab' => FormHubTab::EMBEDDING])
