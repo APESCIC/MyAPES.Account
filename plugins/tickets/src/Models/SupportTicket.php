@@ -27,6 +27,8 @@ use Plugins\Tickets\TicketsArea;
     'guest_consent_method',
     'guest_consent_policy_version',
     'guest_consented_at',
+    'embed_source_origin',
+    'embed_source_website',
     'guest_confirm_token_hash',
     'guest_confirm_expires_at',
     'assigned_to',

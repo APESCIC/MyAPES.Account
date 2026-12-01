@@ -35,5 +35,7 @@ Questions: [Help for public users](https://github.com/APESCIC/MyAPES.Account/dis
 ## Staff, volunteers and students
 [[Staff, volunteers and students guide|Guide-Staff-volunteers-and-students]]
 
+People who edit an APES website and need to paste a form: [[Embedding forms|Embedding-forms]], and Help → Embed a ticket form in the app.
+
 ## Admins
 [[Admins guide|Guide-Admins]]

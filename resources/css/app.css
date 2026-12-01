@@ -3325,6 +3325,39 @@ caption {
     max-height: 100%;
 }
 
+/* Embedded ticket form (#1013). Reflow at 320px: fields use the full width, with no inner scroll trap. */
+.sg-embed-ticket,
+.sg-embed-ticket__main {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 40rem;
+    overflow: visible;
+}
+
+.sg-embed-ticket__main {
+    padding: 1rem;
+}
+
+.sg-embed-ticket :is(a, button, input, select, textarea, label) {
+    box-sizing: border-box;
+    min-width: 24px;
+    min-height: 24px;
+}
+
+.sg-embed-ticket :is(input, select, textarea) {
+    width: 100%;
+    max-width: 100%;
+}
+
+.sg-embed-ticket #embed-error-summary a:focus-visible,
+.sg-embed-ticket button:focus-visible,
+.sg-embed-ticket input:focus-visible,
+.sg-embed-ticket select:focus-visible,
+.sg-embed-ticket textarea:focus-visible {
+    outline: 2px solid var(--color-sg-teal, currentColor);
+    outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,

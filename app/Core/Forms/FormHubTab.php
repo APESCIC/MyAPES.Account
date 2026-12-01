@@ -3,7 +3,7 @@
 namespace App\Core\Forms;
 
 /**
- * Tabs on Admin → Forms detail pages (#991). Embedding is reserved for v0.84.0.
+ * Tabs on Admin → Forms detail pages (#991, embedding #1005).
  */
 final class FormHubTab
 {
@@ -19,6 +19,8 @@ final class FormHubTab
 
     public const HISTORY = 'history';
 
+    public const EMBEDDING = 'embedding';
+
     /** @var list<string> */
     public const STANDARD = [
         self::OVERVIEW,
@@ -27,6 +29,7 @@ final class FormHubTab
         self::PRIVACY,
         self::SUBMISSIONS,
         self::HISTORY,
+        self::EMBEDDING,
     ];
 
     /** @var list<string> */

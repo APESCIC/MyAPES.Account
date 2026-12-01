@@ -158,8 +158,13 @@ return [
         ],
         [
             'path' => 'resources/views/admin/forms/',
-            'pattern' => '#^(embeddable \? : \);|enabled_services \?\? array_keys\(\$ticketServiceOptions\);|isNotEmpty\(\)\))$#',
-            'reason' => 'Forms hub Blade @php and control-flow fragments mis-read as UI copy (#1001).',
+            'pattern' => '#^(embeddable \? : \);|enabled_services \?\? array_keys\(\$ticketServiceOptions\);|isNotEmpty\(\)\)|key\);|allowed_origins \?\? \[\]\)\);|embedMode\(\)\); \$skins = \\\\App\\\\Support\\\\Theme\\\\EmbedTheme::skins\(\); \$modes = \\\\App\\\\Support\\\\Theme\\\\EmbedTheme::modes\(\);)$#',
+            'reason' => 'Forms hub Blade @php and control-flow fragments mis-read as UI copy (#1001, #1016).',
+        ],
+        [
+            'path' => 'plugins/tickets/resources/views/embed/',
+            'pattern' => '#^(consent_text \?\? null\); \$shownConfirmation = \$confirmationText \?\? null;|var summary = document\.getElementById\(\'embed-error-summary\'\); if \(summary\) summary\.focus\(\);)$#',
+            'reason' => 'Embed form Blade @php and focus script mis-read as UI copy (#1016).',
         ],
         [
             'path' => 'resources/views/admin/users/partials/hub-account-profile-readonly.blade.php',

@@ -32,6 +32,7 @@ return [
             'kb' => '( KB)',
             'back' => 'Back',
             'related_records' => 'Related records',
+            'sent_from_form' => 'Sent from the form on :website',
         ],
     ],
     'index' => [

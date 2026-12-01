@@ -67,6 +67,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'csp-report',
             'mail/unsubscribe/*',
+            // Embed posts use a one-time signed token instead of the session cookie (#1010).
+            'embed/tickets/*',
+            'embed/forms/*',
         ]);
 
         $middleware->alias([

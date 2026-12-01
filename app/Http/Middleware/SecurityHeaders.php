@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Core\Embed\Middleware\ApplyEmbedFrameAncestors;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
@@ -50,8 +51,11 @@ class SecurityHeaders
             $directives['report-uri'] = [route('csp.report', absolute: false)];
         }
 
-        // Embed ticket responses (#685) replace frame-ancestors with the form allowlist only.
-        $embedAncestors = request()->attributes->get('tickets.embed.frame_ancestors');
+        // Embed responses replace frame-ancestors with the form allowlist only.
+        $embedAncestors = request()->attributes->get(ApplyEmbedFrameAncestors::REQUEST_KEY);
+        if (! is_array($embedAncestors) || $embedAncestors === []) {
+            $embedAncestors = request()->attributes->get('tickets.embed.frame_ancestors');
+        }
         if (is_array($embedAncestors) && $embedAncestors !== []) {
             $directives['frame-ancestors'] = array_values($embedAncestors);
         }

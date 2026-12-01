@@ -9,28 +9,33 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminEmailController;
-use App\Http\Controllers\Admin\AdminFormHubSettingsController;
-use App\Http\Controllers\Admin\AdminFormTicketCopyController;
-use App\Http\Controllers\Admin\AdminFormsController;
-use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
+use App\Http\Controllers\Admin\AdminFormEmbeddingController;
+use App\Http\Controllers\Admin\AdminFormEmbedKeyController;
+use App\Http\Controllers\Admin\AdminFormEmbedPreviewController;
+use App\Http\Controllers\Admin\AdminFormEmbedThemeController;
+use App\Http\Controllers\Admin\AdminFormHubSettingsController;
+use App\Http\Controllers\Admin\AdminFormsController;
+use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AdminGroupController;
+use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminInboundEmailController;
 use App\Http\Controllers\Admin\AdminIntegrationController;
 use App\Http\Controllers\Admin\AdminKeysAndSecretsController;
-use App\Http\Controllers\Admin\AdminSecurityController;
 use App\Http\Controllers\Admin\AdminLocalRepliesController;
 use App\Http\Controllers\Admin\AdminMaintenanceController;
 use App\Http\Controllers\Admin\AdminManagedListController;
 use App\Http\Controllers\Admin\AdminModuleController;
 use App\Http\Controllers\Admin\AdminOrganisationModuleController;
 use App\Http\Controllers\Admin\AdminPushNotificationsController;
+use App\Http\Controllers\Admin\AdminSecurityController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AdminVersionController;
 use App\Http\Controllers\Admin\AdminWebhookController;
-use App\Http\Controllers\Admin\StaffAdminController;
+use App\Http\Controllers\Admin\ProfileMatchSuggestionController as AdminProfileMatchSuggestionController;
+use App\Http\Controllers\Admin\PublicProfileLinkController;
 use App\Http\Controllers\Auth\ConfirmPasswordController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\Auth\ForcedPasswordChangeController;
@@ -59,8 +64,6 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Staff\CallerController;
-use App\Http\Controllers\Admin\ProfileMatchSuggestionController as AdminProfileMatchSuggestionController;
-use App\Http\Controllers\Admin\PublicProfileLinkController;
 use App\Http\Controllers\Staff\ClientController;
 use App\Http\Controllers\Staff\ClientNoteController;
 use App\Http\Controllers\Staff\ClientProfileLinkController;
@@ -819,7 +822,7 @@ Route::middleware([
                     ->name('forms.show');
                 Route::get('/forms/{form}/tab/{tab}', [AdminFormsController::class, 'show'])
                     ->where('form', '[A-Za-z0-9._-]+')
-                    ->where('tab', 'overview|fields|spam|privacy|submissions|history')
+                    ->where('tab', 'overview|fields|spam|privacy|submissions|history|embedding')
                     ->name('forms.show.tab');
                 Route::post('/forms/{form}/copy', [AdminFormTicketCopyController::class, 'copy'])
                     ->where('form', '[A-Za-z0-9._-]+')
@@ -840,6 +843,22 @@ Route::middleware([
                 Route::put('/forms/{form}/privacy', [AdminFormHubSettingsController::class, 'updatePrivacy'])
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.privacy.update');
+                Route::put('/forms/{form}/embedding', [AdminFormEmbeddingController::class, 'update'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.embedding.update');
+                Route::post('/forms/{form}/embedding/pause', [AdminFormEmbeddingController::class, 'pause'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.embedding.pause');
+                Route::put('/forms/{form}/embedding/theme', [AdminFormEmbedThemeController::class, 'update'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.embedding.theme');
+                Route::post('/forms/{form}/embedding/rotate', [AdminFormEmbedKeyController::class, 'rotate'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->middleware('throttle:20,1')
+                    ->name('forms.embed-key.rotate');
+                Route::get('/forms/{form}/embed-preview', [AdminFormEmbedPreviewController::class, 'show'])
+                    ->where('form', 'tickets\.embed\.\d+')
+                    ->name('forms.embed-preview');
             });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')

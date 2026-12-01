@@ -38,6 +38,9 @@
         @case('history')
             @include('admin.forms.tabs.history', ['historyEntries' => $historyEntries ?? collect()])
             @break
+        @case('embedding')
+            @include('admin.forms.tabs.embedding')
+            @break
     @endswitch
     </div>
 @endsection

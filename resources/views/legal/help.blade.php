@@ -68,6 +68,12 @@
         <section id="embed-ticket">
             <h2>{{ __('public.legal.help.blade.embed_ticket') }}</h2>
             <p>{{ __('public.legal.help.blade.embed_ticket_intro') }}</p>
+            <p>{{ __('public.legal.help.blade.embed_ticket_editors') }}</p>
+            <ol>
+                <li>{{ __('public.legal.help.blade.embed_ticket_paste') }}</li>
+                <li>{{ __('public.legal.help.blade.embed_ticket_preview') }}</li>
+                <li>{{ __('public.legal.help.blade.embed_ticket_website') }}</li>
+            </ol>
         </section>
 
         <section id="bookings">

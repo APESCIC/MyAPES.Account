@@ -38,7 +38,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
      * Every /admin and legacy /superadmin route. A new admin route must raise
      * this number so it is covered by the denial matrix below.
      */
-    private const ADMIN_ROUTE_COUNT = 136;
+    private const ADMIN_ROUTE_COUNT = 141;
 
     /**
      * @var array<string, string>
@@ -138,7 +138,8 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
                 $uri = str_replace('/tab/integrations', '/tab/overview', $uri);
             }
 
-            if (str_contains($route->uri(), 'ticket-copy') || str_contains($route->uri(), '/pause')) {
+            $formPattern = $route->wheres['form'] ?? null;
+            if (is_string($formPattern) && preg_match('#'.$formPattern.'#', 'tickets.open-a-ticket') !== 1) {
                 $uri = str_replace(
                     'tickets.open-a-ticket',
                     'tickets.embed.'.$this->denialMatrixEmbedId,

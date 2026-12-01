@@ -48,7 +48,6 @@ class AdminTicketEmbedFormController extends Controller
         $audit->record('admin.tickets.embed_form_created', $request->user(), context: [
             'ticket_embed_form_id' => $form->id,
             'name' => $form->name,
-            'public_key' => $form->public_key,
         ]);
 
         return redirect()
@@ -88,7 +87,7 @@ class AdminTicketEmbedFormController extends Controller
         $name = $form->name;
         $audit->record('admin.tickets.embed_form_deleted', $request->user(), context: [
             'name' => $name,
-            'public_key' => $form->public_key,
+            'ticket_embed_form_id' => $form->id,
         ]);
         $form->delete();
 
@@ -126,7 +125,7 @@ class AdminTicketEmbedFormController extends Controller
 
         $audit->record('admin.tickets.embed_form_rotated', $request->user(), context: [
             'ticket_embed_form_id' => $form->id,
-            'public_key' => $form->public_key,
+            'key_rotated' => true,
         ]);
 
         return redirect()

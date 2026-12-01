@@ -62,6 +62,11 @@
             <p>{{ __('public.legal.privacy.blade.spam_protection_body') }}</p>
         </section>
 
+        <section data-privacy-embedded-forms>
+            <h2>{{ __('public.legal.privacy.blade.embedded_forms') }}</h2>
+            <p>{{ __('public.legal.privacy.blade.embedded_forms_body') }}</p>
+        </section>
+
         <section data-privacy-web-push>
             <h2>{{ __('public.legal.privacy.blade.web_push_notifications') }}</h2>
             <p>{{ __('public.legal.privacy.blade.web_push_subscriptions') }}</p>

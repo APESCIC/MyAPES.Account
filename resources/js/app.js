@@ -56,6 +56,7 @@ import {
     X,
 } from 'lucide';
 import { initBotProtection } from './bot-protection.js';
+import { initEmbedCopyButtons } from './embed/copy-snippet.js';
 import { initChangeLog } from './change-log.js';
 import { initPasskeys } from './passkeys.js';
 import { initPushServiceWorker } from './push/register.js';
@@ -144,6 +145,7 @@ initToasts();
 initOwnerPicker();
 initStaffMessageFilter();
 initFormActions();
+initEmbedCopyButtons();
 initFileUploads();
 initRichTextEditors();
 

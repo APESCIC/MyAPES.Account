@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Core\Accounts\User;
 use App\Core\BotProtection\BotProtection;
+use App\Core\Embed\EmbedSubmitToken;
 use App\Services\AuthorizationProfile;
 use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,6 +84,9 @@ class TicketEmbedFormTest extends TestCase
             ]))
             ->assertOk()
             ->assertSee('data-myapes-embed-form', false)
+            ->assertSee('name="first_name"', false)
+            ->assertSee('name="description"', false)
+            ->assertSee('name="registration_consent"', false)
             ->assertHeader('Content-Security-Policy')
             ->assertSee('https://www.apes.org.uk', false);
     }
@@ -100,26 +104,16 @@ class TicketEmbedFormTest extends TestCase
         $token = EmbedToken::mint($this->form, 'https://www.apes.org.uk');
 
         $response = $this->withHeader('Origin', 'https://www.apes.org.uk')
-            ->post(route('tickets.embed.store', $this->form->public_key), [
-                'embed_token' => $token,
-                'parent_origin' => 'https://www.apes.org.uk',
-                'name' => 'Guest User',
-                'email' => 'guest@example.com',
-                'service' => 'shelter-rescue',
-                'service_area' => 'adoption',
-                'subject' => 'Need help',
-                'details' => 'Please call me about adoption.',
-                'consent' => '1',
-                BotProtection::HONEYPOT_FIELD => '',
-                BotProtection::STARTED_FIELD => Crypt::encryptString((string) now()->subSeconds(5)->getTimestamp()),
-            ]);
+            ->post(route('tickets.embed.store', $this->form->public_key), $this->guestSubmission($token));
 
         $response->assertOk()->assertSeeText('Check your email');
 
         $ticket = SupportTicket::query()->first();
         $this->assertNotNull($ticket);
         $this->assertNull($ticket->user_id);
+        $this->assertSame('Guest User', $ticket->guest_name);
         $this->assertSame('guest@example.com', $ticket->guest_email);
+        $this->assertStringContainsString('Please call me about adoption.', (string) $ticket->description);
         $this->assertNull($ticket->guest_email_verified_at);
         $this->assertNull($ticket->staff_notified_at);
 
@@ -206,6 +200,84 @@ class TicketEmbedFormTest extends TestCase
         $this->get(route('tickets.embed.loader'))
             ->assertOk()
             ->assertHeader('Content-Type', 'application/javascript; charset=UTF-8')
-            ->assertSee('myapes-ticket-embed', false);
+            ->assertSee('myapes-ticket-embed', false)
+            ->assertSee('myapes-form-embed', false)
+            ->assertSee('/embed/tickets/loader.js', false);
+    }
+
+    public function test_forms_loader_and_token_path_serve_a_ticket_form(): void
+    {
+        $this->get(route('embed.forms.loader'))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/javascript; charset=UTF-8')
+            ->assertSee('myapes-form-embed', false)
+            ->assertSee('myapes-ticket-embed', false)
+            ->assertSee('/embed/forms/loader.js', false)
+            ->assertSee('/embed/tickets/loader.js', false);
+
+        $minted = $this->withHeader('Origin', 'https://www.apes.org.uk')
+            ->getJson(route('embed.forms.token', $this->form->public_key))
+            ->assertOk()
+            ->assertJsonPath('form_url', route('embed.forms.show', ['publicKey' => $this->form->public_key]))
+            ->assertJsonStructure(['token', 'form_url', 'expires_in']);
+
+        $this->withHeader('Origin', 'https://www.apes.org.uk')
+            ->get(route('embed.forms.show', [
+                'publicKey' => $this->form->public_key,
+                'token' => $minted->json('token'),
+                'parent_origin' => 'https://www.apes.org.uk',
+            ]))
+            ->assertOk()
+            ->assertSee('name="first_name"', false)
+            ->assertSee('name="date_of_birth"', false)
+            ->assertSee('name="description"', false)
+            ->assertSee('name="registration_consent"', false)
+            ->assertSee('https://www.apes.org.uk', false);
+    }
+
+    public function test_forms_store_route_accepts_a_guest_submission(): void
+    {
+        Notification::fake();
+        $token = EmbedToken::mint($this->form, 'https://www.apes.org.uk');
+
+        $this->withHeader('Origin', 'https://www.apes.org.uk')
+            ->post(route('embed.forms.store', $this->form->public_key), $this->guestSubmission($token))
+            ->assertOk()
+            ->assertSeeText('Check your email');
+
+        $this->assertDatabaseHas('support_tickets', [
+            'guest_email' => 'guest@example.com',
+            'guest_name' => 'Guest User',
+            'embed_form_id' => $this->form->id,
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function guestSubmission(string $token, array $overrides = []): array
+    {
+        return array_merge([
+            'embed_token' => $token,
+            'embed_submit_token' => EmbedSubmitToken::mint($this->form, 'https://www.apes.org.uk'),
+            'parent_origin' => 'https://www.apes.org.uk',
+            'first_name' => 'Guest',
+            'last_name' => 'User',
+            'date_of_birth' => '14/03/1990',
+            'email' => 'guest@example.com',
+            'mobile_number' => '+447700900123',
+            'address_line_1' => '10 High Street',
+            'town_city' => 'Leeds',
+            'postcode' => 'LS1 1AA',
+            'service' => 'shelter-rescue',
+            'service_area' => 'adoption',
+            'priority' => 'medium',
+            'subject' => 'Need help',
+            'description' => 'Please call me about adoption.',
+            'registration_consent' => '1',
+            BotProtection::HONEYPOT_FIELD => '',
+            BotProtection::STARTED_FIELD => Crypt::encryptString((string) now()->subSeconds(5)->getTimestamp()),
+        ], $overrides);
     }
 }

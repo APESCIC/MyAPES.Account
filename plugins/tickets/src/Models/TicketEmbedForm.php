@@ -3,6 +3,9 @@
 namespace Plugins\Tickets\Models;
 
 use App\Core\Accounts\User;
+use App\Core\Embed\Contracts\EmbeddableForm;
+use App\Core\Embed\OriginNormaliser;
+use App\Support\Theme\EmbedTheme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Model;
@@ -23,13 +26,16 @@ use Illuminate\Support\Str;
     'honeypot_enabled',
     'min_fill_enabled',
     'status',
+    'embedding_enabled',
+    'theme_skin',
+    'theme_mode',
     'confirmation_text',
     'consent_text',
     'privacy_notice_url',
     'policy_version',
     'created_by',
 ])]
-class TicketEmbedForm extends Model
+class TicketEmbedForm extends Model implements EmbeddableForm
 {
     use SoftDeletes;
 
@@ -45,6 +51,7 @@ class TicketEmbedForm extends Model
     {
         return [
             'is_active' => 'boolean',
+            'embedding_enabled' => 'boolean',
             'enabled_services' => 'array',
             'allowed_origins' => 'array',
             'spam_score_threshold' => 'float',
@@ -53,9 +60,45 @@ class TicketEmbedForm extends Model
         ];
     }
 
+    public function getEmbedFormId(): int
+    {
+        return (int) $this->getKey();
+    }
+
+    public function getPublicKey(): string
+    {
+        return (string) $this->public_key;
+    }
+
     public function acceptsSubmissions(): bool
     {
-        return $this->status === self::STATUS_LIVE;
+        return $this->embeddingIsEnabled() && $this->status === self::STATUS_LIVE;
+    }
+
+    /**
+     * Missing column (before the switch existed) stays enabled so older rows keep working.
+     */
+    public function embeddingIsEnabled(): bool
+    {
+        if (! array_key_exists('embedding_enabled', $this->getAttributes())) {
+            return true;
+        }
+
+        return (bool) $this->embedding_enabled;
+    }
+
+    public function embedSkin(): string
+    {
+        $skin = (string) ($this->theme_skin ?? '');
+
+        return EmbedTheme::hasSkin($skin) ? $skin : EmbedTheme::DEFAULT_SKIN;
+    }
+
+    public function embedMode(): string
+    {
+        $mode = (string) ($this->theme_mode ?? '');
+
+        return EmbedTheme::hasMode($mode) ? $mode : EmbedTheme::DEFAULT_MODE;
     }
 
     public function syncLegacyActive(): void
@@ -127,27 +170,12 @@ class TicketEmbedForm extends Model
 
     public static function normaliseOrigin(string $origin): string
     {
-        $origin = trim($origin);
-        if ($origin === '') {
-            return '';
-        }
-
-        $parts = parse_url($origin);
-        if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
-            return '';
-        }
-
-        $scheme = strtolower($parts['scheme']);
-        if (! in_array($scheme, ['https', 'http'], true)) {
-            return '';
-        }
-
-        $host = strtolower($parts['host']);
-        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
-
-        return $scheme.'://'.$host.$port;
+        return OriginNormaliser::normalise($origin);
     }
 
+    /**
+     * @return list<string>
+     */
     public function frameAncestorsSources(): array
     {
         return $this->normalisedOrigins();

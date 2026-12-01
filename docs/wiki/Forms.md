@@ -26,13 +26,15 @@ Administrators grant **Manage forms** under **Admin → Security → Access** (j
 - **Fields** — read-only catalogue of fields (recruitment questions are edited on each vacancy).
 - **Spam protection** — honeypot and minimum fill time; administrators also set reCAPTCHA score thresholds.
 - **Privacy** — consent wording, privacy notice link and policy version.
-- **Submissions** — shortcut to the submissions list where the app tracks them.
+- **Embedding** — where the form may appear, the embed code, the theme and a live preview. See [[Embedding forms|Embedding-forms]].
+- **Submissions** — shortcut to the submissions list where the app tracks them. Embedded tickets can be filtered by website.
 - **History** — last 50 changes with who made them.
 
-Administrators only: delete an embed copy, rotate keys and open Integrations.
+Administrators only: delete an embed copy, rotate the embed key and open Integrations.
 
 ## Related
 
 - [[Admins guide|Guide-Admins]] — granting **Manage forms**
+- [[Embedding forms|Embedding-forms]]
 - [[Roles and access|Roles-and-access]]
-- [[Tickets|Plugin-Tickets]] — embed open-a-ticket forms
+- [[Tickets|Plugin-Tickets]] — guest open-a-ticket from an embed

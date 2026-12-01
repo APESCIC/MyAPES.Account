@@ -1,6 +1,6 @@
 <x-tickets::embed.layout :parent-origin="$parentOrigin">
     <x-critter name="rio" pose="welcome" class="brand-mascot" decorative />
-    <h1>{{ __('tickets::embed.success_heading') }}</h1>
+    <h1 id="embed-result" tabindex="-1" role="status" aria-live="polite">{{ __('tickets::embed.success_heading') }}</h1>
     <p>{{ __('tickets::embed.success_body', ['reference' => '#'.$ticket->id]) }}</p>
     @if ($form->confirmation_text)
         <p>{{ $form->confirmation_text }}</p>
@@ -11,5 +11,7 @@
         if (submitted) {
             post('submitted', { reference: submitted.getAttribute('data-reference') });
         }
+        var result = document.getElementById('embed-result');
+        if (result) result.focus();
     @endpush
 </x-tickets::embed.layout>

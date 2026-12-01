@@ -4,6 +4,7 @@ namespace Plugins\Tickets;
 
 use App\Core\Accounts\ClientRecords\ClientRecordType;
 use App\Core\Accounts\User;
+use App\Core\Embed\Contracts\EmbedFormLocator;
 use App\Core\Extensions\Navigation\PublicNavigationItem;
 use App\Core\Extensions\Navigation\PublicNavigationRegistry;
 use App\Core\Extensions\Plugins\PluginAbilityFactory;
@@ -17,8 +18,6 @@ use App\Core\Extensions\Settings\ManagedListRegistry;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
-use Plugins\Tickets\Forms\TicketEmbedFormDetailsProvider;
-use Plugins\Tickets\Forms\TicketOpenFormDetailsProvider;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Push\PushRouteServiceLabelRegistry;
@@ -31,6 +30,9 @@ use Plugins\Tickets\Dashboard\SupportTicketAnalyticsProvider;
 use Plugins\Tickets\Dashboard\SupportTicketAttentionProvider;
 use Plugins\Tickets\Dashboard\SupportTicketRecentActivityProvider;
 use Plugins\Tickets\Dashboard\SupportTicketSummaryProvider;
+use Plugins\Tickets\Embed\TicketEmbedFormLocator;
+use Plugins\Tickets\Forms\TicketEmbedFormDetailsProvider;
+use Plugins\Tickets\Forms\TicketOpenFormDetailsProvider;
 use Plugins\Tickets\Inbound\TicketEmailReplyHandler;
 use Plugins\Tickets\Models\SupportTicket;
 use Plugins\Tickets\Models\TicketEmbedForm;
@@ -41,6 +43,13 @@ use Plugins\Tickets\Search\TicketsRecordSearchProvider;
 
 class TicketsServiceProvider extends PluginServiceProvider
 {
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(EmbedFormLocator::class, TicketEmbedFormLocator::class);
+    }
+
     public function boot(): void
     {
         parent::boot();
