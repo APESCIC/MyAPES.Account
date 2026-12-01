@@ -365,6 +365,66 @@ class StaffOidcAuthenticationTest extends TestCase
         $this->assertSame(['reason' => 'email_already_in_use'], $context);
     }
 
+    public function test_reused_subject_with_new_email_is_denied_and_audited(): void
+    {
+        $user = User::factory()
+            ->accessLevel(User::ROLE_STAFF)
+            ->cloudronIdentity('reused-subject')
+            ->create([
+                'email' => 'original@example.com',
+            ]);
+        $this->identityProvider->identity = new OidcIdentity(
+            'reused-subject',
+            'new-owner@example.com',
+            'New Owner',
+        );
+        $this->withDirectoryGroups(['myapesaccount.staff']);
+
+        $this->get(route('staff.auth.callback'))
+            ->assertForbidden()
+            ->assertSeeText(__('auth.oidc.subject_email_mismatch'));
+
+        $this->assertGuest();
+        $user->refresh();
+        $this->assertSame('original@example.com', $user->email);
+        $this->assertSame('reused-subject', $user->oidc_sub);
+        $this->assertDatabaseHas('audit_logs', [
+            'event' => 'auth.oidc_subject_email_mismatch',
+        ]);
+        $context = AuditLog::query()
+            ->where('event', 'auth.oidc_subject_email_mismatch')
+            ->sole()
+            ->context;
+        $this->assertSame(['reason' => 'subject_email_mismatch'], $context);
+        $this->assertArrayNotHasKey('email', $context);
+    }
+
+    public function test_pending_first_login_links_oidc_sub_by_email_once(): void
+    {
+        $pending = User::factory()
+            ->accessLevel(User::ROLE_STAFF)
+            ->create([
+                'email' => 'Pending.Staff@Example.com',
+                'identity_type' => User::IDENTITY_CLOUDRON_OIDC,
+                'oidc_sub' => null,
+            ]);
+        $this->identityProvider->identity = new OidcIdentity(
+            'first-login-subject',
+            'pending.staff@example.com',
+            'Pending Staff',
+        );
+        $this->withDirectoryGroups(['myapesaccount.staff']);
+
+        $this->get(route('staff.auth.callback'))
+            ->assertRedirect(route('dashboard'));
+
+        $this->assertAuthenticatedAs($pending);
+        $pending->refresh();
+        $this->assertSame('first-login-subject', $pending->oidc_sub);
+        $this->assertSame('pending.staff@example.com', $pending->email);
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_callback_never_converts_a_subject_linked_local_password_account(): void
     {
         $user = User::factory()

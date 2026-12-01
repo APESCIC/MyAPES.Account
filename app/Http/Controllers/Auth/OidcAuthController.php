@@ -157,10 +157,25 @@ class OidcAuthController extends Controller
             abort(403, __('auth.oidc.local_account'));
         }
 
+        if ($knownUser !== null
+            && Str::lower((string) $knownUser->email) !== $email) {
+            // Reused Cloudron username with a different email — do not open the old account.
+            $auditLogger->record('auth.oidc_subject_email_mismatch', context: [
+                'reason' => 'subject_email_mismatch',
+            ]);
+            abort(403, __('auth.oidc.subject_email_mismatch'));
+        }
+
         if ($knownUser === null) {
+            // First-login email link only for pre-created Cloudron directory users
+            // with no subject yet — never convert local public accounts.
             $knownUser = User::query()
                 ->whereRaw('LOWER(email) = ?', [$email])
                 ->where('identity_type', User::IDENTITY_CLOUDRON_OIDC)
+                ->where(static function ($query): void {
+                    $query->whereNull('oidc_sub')
+                        ->orWhere('oidc_sub', '');
+                })
                 ->first();
         }
 
