@@ -96,7 +96,7 @@ return [
         ],
         'account' => [
             'heading' => 'Your account',
-            'body' => 'Staff Accounts sign in through Staff Login. Open Account from your avatar for four tabs: Account (sign-in and appearance), Profile (workplace details), Security (password, passkeys, two-factor authentication, telephone PIN and devices), and Privacy (notifications, contact preferences and data requests).',
+            'body' => 'Staff Accounts sign in through Staff Login with their APES Cloudron account. Open Account from your avatar for four tabs: Account (sign-in and appearance), Profile (workplace details), Security (password, passkeys, two-factor authentication, telephone PIN and devices), and Privacy (notifications, contact preferences and data requests).',
         ],
         'support' => [
             'heading' => 'When something goes wrong',

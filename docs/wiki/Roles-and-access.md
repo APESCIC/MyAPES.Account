@@ -7,7 +7,7 @@
 
 ## Protected roles
 
-Every account has exactly one protected role. Staff-side roles come from Cloudron groups and cannot be changed by hand.
+Every account has exactly one protected role. Staff-side roles come from Cloudron groups (`myapesaccount.*`) and cannot be changed by hand. Groups are read from LDAP and/or the OIDC `groups` claim depending on `MYAPES_DIRECTORY_SOURCE` (`ldap`, `shadow`, or `oidc`).
 
 | Role | Cloudron group | Account type |
 | --- | --- | --- |
@@ -17,7 +17,7 @@ Every account has exactly one protected role. Staff-side roles come from Cloudro
 | Student | `myapesaccount.student` | Staff side |
 | Public | none (local sign-up) | Public |
 
-Staff and public accounts are separate (v0.54). A member of staff who is also a client, for example a pet owner, uses a separate public account for their own records.
+Staff and public accounts are separate (v0.54). A member of staff who is also a client, for example a pet owner, uses a separate public account for their own records. Staff Login uses Cloudron OpenID Connect; see [[Staff OIDC emergency access|Staff-OIDC-emergency-access]] if sign-in is down.
 
 ## Job roles
 

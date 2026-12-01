@@ -15,6 +15,8 @@ Administrators and operators: which secrets are entered in Admin versus which st
 
 On live Cloudron, set the communications@ mailbox password in **Admin → Security → Keys and secrets** (enter, Test, save). `/app/data/shared/.env` is for true server-only keys (`APP_KEY`, `INBOUND_MAIL_TOKEN_KEY`, OIDC/LDAP, database, …) and is only an emergency fallback for the mailbox password.
 
+The staff OIDC client secret (`OIDC_CLIENT_SECRET`) is **not** enterable in Admin. It lives only in Cloudron (User Directory → OpenID) and the app’s Cloudron environment — no Herd copy (decided by Bambie, 23 Nov 2026). Directory group source is `MYAPES_DIRECTORY_SOURCE` (`ldap` / `shadow` / `oidc`).
+
 ## Admin → Security (v0.80.0)
 
 Administrators with Security permissions can open:

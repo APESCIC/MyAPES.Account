@@ -15,8 +15,8 @@ On **live Cloudron**, prefer Admin where a field exists. `/app/data/shared/.env`
 | `APP_KEY` | No (Keys and secrets **server-only** panel shows set/missing) | **Yes** | Cloudron `/app/data/shared/.env`. Not enterable in Admin. |
 | `INBOUND_MAIL_TOKEN_KEY` | No (server-only panel) | **Yes** | Reply-token HMAC key. Locally: `php artisan inbound-mail:key`. Not enterable in Admin. |
 | `INBOUND_MAIL_AUTHSERV_ID` | No | **Yes** on live when auth results are enforced | Trusted Authentication-Results authserv-id (name only). |
-| OIDC client secret (`OIDC_CLIENT_SECRET`) | No | **Yes** for staff OIDC | Remains `.env`-only until Bambie decides otherwise. |
-| LDAP bind password (`LDAP_BIND_PASSWORD`) | No | **Yes** when LDAP is used | Remains `.env`-only until Bambie decides otherwise. |
+| OIDC client secret (`OIDC_CLIENT_SECRET`) | No | **Yes** for staff OIDC on Cloudron | Held **only** in Cloudron (User Directory → OpenID) and the app’s Cloudron environment config — no Vault second copy, no Herd client (decided by Bambie, 23 Nov 2026). Client ID may be named in ops docs; never the secret. |
+| LDAP bind password (`LDAP_BIND_PASSWORD`) | No | **Yes** when LDAP / shadow source is used | Remains `.env`-only / Cloudron-injected until LDAP is removed (v0.86.0). |
 | `PASSKEYS_USER_HANDLE_SECRET` | No | Optional | Separates passkey handles from `APP_KEY` rotation. |
 | Mail SMTP credentials (`MAIL_*`) | No | As required by the mail transport | Live Cloudron mail transport; locally Herd catcher needs no secret. |
 | Database / Redis (`DB_*`, `REDIS_*`) | No | **Yes** | Infrastructure only. |
