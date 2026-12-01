@@ -445,15 +445,5 @@ jobs:
             fi
             sleep 1
           done
-          # Temporary one-shot for v0.85.1 baseline refresh (Refs #1088); restore to npm run test:e2e after artifact commit.
-          npm run test:e2e:update
-
-      - name: Upload refreshed theme snapshots
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: theme-snapshots-updated
-          path: tests/Browser/snapshots/theme/
-          if-no-files-found: error
-          retention-days: 3
+          npm run test:e2e
 
