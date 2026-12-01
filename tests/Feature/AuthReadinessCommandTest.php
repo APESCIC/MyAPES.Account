@@ -28,7 +28,8 @@ class AuthReadinessCommandTest extends TestCase
             'myapes.oidc.client_id' => 'oidc-client-id-canary',
             'myapes.oidc.client_secret' => 'oidc-client-secret-canary',
             'myapes.oidc.redirect_uri' => self::CALLBACK,
-            'myapes.oidc.scopes' => ['openid', 'profile', 'email'],
+            'myapes.oidc.scopes' => ['openid', 'profile', 'email', 'groups'],
+            'myapes.directory.source' => 'shadow',
             'myapes.ldap.bind_dn' => 'cn=ldap-bind-dn-canary,dc=cloudron',
             'myapes.ldap.bind_password' => 'ldap-bind-password-canary',
             'myapes.directory.required_groups' => [
@@ -267,10 +268,15 @@ class AuthReadinessCommandTest extends TestCase
             ['client_secret_post'],
             'client_auth_missing',
         ];
-        yield 'RS256 missing' => [
+        yield 'accepted signing algorithms missing' => [
             'id_token_signing_alg_values_supported',
-            ['EdDSA'],
-            'rs256_missing',
+            ['HS256'],
+            'signing_alg_unaccepted',
+        ];
+        yield 'none signing algorithm rejected' => [
+            'id_token_signing_alg_values_supported',
+            ['none', 'RS256'],
+            'signing_alg_none_rejected',
         ];
         yield 'required provider scope missing' => [
             'scopes_supported',
@@ -495,6 +501,80 @@ class AuthReadinessCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
+    public function test_command_passes_in_oidc_mode_without_contacting_ldap(): void
+    {
+        config(['myapes.directory.source' => 'oidc']);
+        Http::fake([
+            self::DISCOVERY => Http::response($this->validOidcMetadata()),
+        ]);
+
+        $this->mock(LdapGroupResolver::class, function (MockInterface $mock): void {
+            $mock->shouldNotReceive('enumerateGroups');
+        });
+
+        $exitCode = $this->callCommand();
+        $output = Artisan::output();
+
+        $this->assertSame(0, $exitCode);
+        $this->assertStringContainsString('OIDC configuration: ok', $output);
+        $this->assertStringContainsString('OIDC discovery: ok', $output);
+        $this->assertStringContainsString('OIDC groups claim: ok', $output);
+        $this->assertStringContainsString('Directory groups: ok (4 required)', $output);
+        $this->assertStringContainsString('Authentication readiness: ok', $output);
+        $this->assertStringNotContainsString('LDAP bind: ok', $output);
+        $this->assertStringNotContainsString('LDAP groups: ok', $output);
+        $this->assertCanariesAreAbsent($output);
+        Http::assertSentCount(1);
+    }
+
+    public function test_oidc_mode_fails_clearly_when_groups_scope_is_missing_from_discovery(): void
+    {
+        config(['myapes.directory.source' => 'oidc']);
+        $metadata = $this->validOidcMetadata();
+        $metadata['scopes_supported'] = ['openid', 'profile', 'email'];
+        Http::fake([
+            self::DISCOVERY => Http::response($metadata),
+        ]);
+
+        $this->mock(LdapGroupResolver::class, function (MockInterface $mock): void {
+            $mock->shouldNotReceive('enumerateGroups');
+        });
+
+        $exitCode = $this->callCommand();
+        $output = Artisan::output();
+
+        $this->assertSame(1, $exitCode);
+        $this->assertStringContainsString(
+            'Authentication readiness: failed (oidc_discovery/groups_scope_missing)',
+            $output,
+        );
+        $this->assertCanariesAreAbsent($output);
+    }
+
+    public function test_oidc_mode_fails_clearly_when_groups_claim_is_missing_from_discovery(): void
+    {
+        config(['myapes.directory.source' => 'oidc']);
+        $metadata = $this->validOidcMetadata();
+        $metadata['claims_supported'] = ['sub', 'email', 'name'];
+        Http::fake([
+            self::DISCOVERY => Http::response($metadata),
+        ]);
+
+        $this->mock(LdapGroupResolver::class, function (MockInterface $mock): void {
+            $mock->shouldNotReceive('enumerateGroups');
+        });
+
+        $exitCode = $this->callCommand();
+        $output = Artisan::output();
+
+        $this->assertSame(1, $exitCode);
+        $this->assertStringContainsString(
+            'Authentication readiness: failed (oidc_discovery/groups_claim_missing)',
+            $output,
+        );
+        $this->assertCanariesAreAbsent($output);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -511,7 +591,18 @@ class AuthReadinessCommandTest extends TestCase
             'code_challenge_methods_supported' => ['S256'],
             'token_endpoint_auth_methods_supported' => ['client_secret_basic'],
             'id_token_signing_alg_values_supported' => ['RS256'],
-            'scopes_supported' => ['openid', 'profile', 'email'],
+            'scopes_supported' => ['openid', 'profile', 'email', 'groups'],
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validOidcMetadata(): array
+    {
+        return [
+            ...$this->validMetadata(),
+            'claims_supported' => ['sub', 'email', 'name', 'groups'],
         ];
     }
 

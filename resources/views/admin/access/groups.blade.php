@@ -30,10 +30,14 @@
         </form>
 
         @can('admin.group-mappings.manage')
-            <form class="stack-spaced" method="post" action="{{ route('admin.access.sync') }}">
-                @csrf
-                <button type="submit">{{ __('admin.access.sync_from_cloudron') }}</button>
-            </form>
+            @if(! empty($directorySourceIsOidc))
+                <p class="muted">{{ __('admin.access.oidc_membership_managed_in_cloudron') }}</p>
+            @else
+                <form class="stack-spaced" method="post" action="{{ route('admin.access.sync') }}">
+                    @csrf
+                    <button type="submit">{{ __('admin.access.sync_from_cloudron') }}</button>
+                </form>
+            @endif
         @endcan
     </section>
 

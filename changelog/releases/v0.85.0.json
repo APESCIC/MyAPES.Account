@@ -1,0 +1,62 @@
+{
+    "version": "0.85.0",
+    "date": "2026-12-01",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Staff access from Cloudron OIDC groups",
+    "summary": "Staff roles and session checks can come from Cloudron OpenID Connect groups, with a safe shadow comparison against LDAP before switching.",
+    "changes": [
+        "Request the OIDC groups scope and read group names from UserInfo for staff sign-in.",
+        "Add MYAPES_DIRECTORY_SOURCE (ldap, shadow or oidc) so production can compare OIDC groups with LDAP before switching.",
+        "Assign protected roles from the active directory source on staff login, including when LDAP is unused.",
+        "Revalidate signed-in staff with a refresh token and UserInfo within minutes; revoke access on invalid tokens.",
+        "Match existing staff to their Cloudron subject safely and report link counts without personal data.",
+        "Show Admin Groups from app role holders when the source is oidc, without listing LDAP members.",
+        "Stop the hourly LDAP directory sync when the source is oidc and mark long-absent staff inactive in staff lists.",
+        "Make readiness and deploy checks pass without LDAP when the source is oidc, provided Cloudron offers groups.",
+        "Document emergency client recreate steps, staff login wording, secrets inventory and the no-Herd OIDC decision."
+    ],
+    "affected_areas": [
+        "Staff Login and OIDC callback",
+        "Session revalidation",
+        "Admin → Security → Sign-in policy",
+        "Admin → Access → Groups",
+        "Staff lists and /api/v1/staff",
+        "Deploy readiness and auth-check",
+        "Wiki, Help and README"
+    ],
+    "categories": [
+        "added",
+        "changed",
+        "security"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new OIDC groups authorisation path and directory source switch; LDAP remains available until v0.86.0.",
+    "validation": [
+        "PHPUnit suites for OIDC groups, directory sources, revalidation, Admin Groups, readiness and staff API.",
+        "Herd preview at https://myapes-account.test with Developer sign-in and QA switcher.",
+        "composer milestone:bump -- v0.85.0 --check and myapes:changelog-validate against origin/main."
+    ],
+    "known_limitations": [
+        "Production stays on shadow until a clean comparison period, then switches to oidc (#1035).",
+        "LDAP code remains until v0.86.0.",
+        "Local Herd has no Cloudron OIDC client; staff OIDC is tested with fakes and on production with Cloudron test accounts."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.84.0). Set MYAPES_DIRECTORY_SOURCE=ldap in the Cloudron app environment if needed and restart.",
+    "provenance": "Milestone v0.85.0 Staff access from Cloudron OIDC groups, Epic #1019, pull request #1080.",
+    "references": [
+        {
+            "label": "Issue #1019",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1019"
+        },
+        {
+            "label": "Pull request #1080",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1080"
+        }
+    ],
+    "slug": "release-v0-85-0",
+    "previous_version": "0.84.0"
+}

@@ -40,7 +40,7 @@ Do not disclose suspected security vulnerabilities in a public issue. Follow the
 
 - **Authentication and session context**:
   - Public service users authenticate with local email/password. Directory identities cannot use `/login` or public remember-me restoration.
-  - Staff, volunteers, students, and administrators authenticate through APES Cloudron OIDC on Staff Login (`/staff/login`) with exact LDAP group eligibility. Local staff password login is local/testing only.
+  - Staff, volunteers, students, and administrators authenticate through APES Cloudron OIDC on Staff Login (`/staff/login`). Role eligibility uses exact `myapesaccount.*` groups from LDAP and/or the OIDC `groups` claim (`MYAPES_DIRECTORY_SOURCE`). Local staff password login is local/testing only.
   - One Laravel `web` guard carries explicit `password`, `cloudron_oidc`, or local/testing-only `qa` session provenance.
   - Durable authorization epochs, recent directory-validation timestamps, suspension checks, remember-token rotation, and the Phase B session-cutover marker force reauthentication whenever authorization changes.
 - **Protected authorization**:
@@ -412,11 +412,22 @@ Create a one-time Cloudron OpenID client named **MyAPES Account** in
 
 `https://myaccount.myapes.me.uk/staff/auth/callback`
 
-Use the issuer `https://my.cloudron.apes.org.uk/openid` and the
-`openid profile email` scopes. Store `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
+Use the issuer `https://my.cloudron.apes.org.uk/openid` and scopes
+`openid profile email groups` (the `groups` claim drives staff roles when
+`MYAPES_DIRECTORY_SOURCE=oidc`). Store `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
 `OIDC_CLIENT_SECRET`, and `OIDC_REDIRECT_URI` only in the Cloudron app
 environment. The generated credentials must not be copied into GitHub,
-the repository, release archives, logs, or chat.
+the repository, release archives, logs, chat, or Herd. There is **no**
+Cloudron OIDC client for local Herd (decided by Bambie, 23 Nov 2026); use
+Developer sign-in / the QA switcher and PHPUnit’s `FakeOidcIdentityProvider`.
+
+`MYAPES_DIRECTORY_SOURCE` selects how groups are resolved after Staff Login:
+
+| Value | Behaviour |
+| --- | --- |
+| `ldap` | LDAP membership is authoritative (legacy path). |
+| `shadow` | LDAP stays authoritative; OIDC `groups` are compared for mismatch audits only (Cloudron default until the production switch). |
+| `oidc` | OIDC UserInfo `groups` are authoritative; LDAP is not contacted for membership (local Herd default for fakes). |
 
 Before deploy, create or rename Cloudron directory groups to these exact
 `myapesaccount.*` names and move members off legacy `myapes.*` duplicates:
@@ -437,8 +448,10 @@ Only the four preset groups above are synchronized and mapped; custom group
 mappings and enable/disable controls are not supported.
 
 The LAMP package injects rotating `CLOUDRON_LDAP_*` credentials. MyAPES uses
-OIDC for authentication and LDAP membership for authorization; LDAP credentials
-must not be copied into the Laravel environment file. Group matching is
+OIDC for authentication. Authorization groups come from LDAP and/or the OIDC
+`groups` claim depending on `MYAPES_DIRECTORY_SOURCE` (LDAP is on its way out;
+see the v0.86.0 milestone). LDAP credentials must not be copied into the Laravel
+environment file beyond what Cloudron injects. Group matching is
 lowercase-normalized and exact; legacy aliases and wildcards are rejected.
 LDAP connection and search limits default to five and ten seconds through
 `LDAP_CONNECT_TIMEOUT_SECONDS` and `LDAP_SEARCH_TIMEOUT_SECONDS`.
@@ -447,6 +460,9 @@ directory job's own 240-second execution timeout. The Cloudron worker keeps a
 60-second default timeout so the hardened launcher retained during code
 rollback also remains below v0.7.1's 90-second queue reservation; the Phase B
 directory job's explicit timeout overrides that worker default.
+
+Emergency recovery (client do-not-delete note, recreate steps, `myapes:auth-check`):
+see the wiki page [Staff OIDC emergency access](docs/wiki/Staff-OIDC-emergency-access.md).
 
 The authorization lifecycle commands are:
 

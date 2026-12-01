@@ -35,6 +35,9 @@ return [
         'permissions_title' => 'Permissions',
         'catalogue_member_count' => 'Catalogue member count',
         'live_directory_members' => 'Live directory members',
+        'app_role_members' => 'People with this access role',
+        'membership_from_app_roles_after_cloudron_sign_in' => 'Membership is managed in Cloudron (Users → Groups). People appear here after their first Staff sign-in; this page does not call the directory.',
+        'oidc_membership_managed_in_cloudron' => 'Membership is managed in Cloudron (Users → Groups). People appear in MyAPES Account after their first Staff sign-in — there is no LDAP sync to run.',
         'add_job_role_mapping' => 'Add job role mapping',
         'advanced_permissions' => 'Advanced permissions',
         'permission_catalogue' => 'Permission catalogue',
@@ -245,6 +248,7 @@ return [
         'reset_local_password' => 'Reset local password',
         'all_protected_roles' => 'All protected roles',
         'pending_first_login' => 'Pending first login',
+        'oidc_staff_appear_after_first_sign_in' => 'With Cloudron OIDC groups, staff who have not completed Staff sign-in yet stay pending here and do not appear in staff lists or the staff API until their first successful sign-in. After about 30 days without a sign-in or session check they drop off those lists again (they are not suspended).',
         'unclaimed_invited' => 'Unclaimed invited (30+ days)',
         'account_state' => 'Account state',
         'account_states' => [
@@ -852,6 +856,11 @@ return [
             'no_changes' => 'No changes to save.',
             'yes' => 'Yes',
             'no' => 'No',
+            'directory_source' => [
+                'heading' => 'Staff directory source',
+                'intro' => 'Where staff group membership comes from. Change this only in the Cloudron app environment (MYAPES_DIRECTORY_SOURCE), not from this page.',
+                'field' => 'Current source',
+            ],
         ],
     ],
     'settings' => [

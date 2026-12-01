@@ -34,7 +34,7 @@ class ProductionUpgradePreflightTest extends TestCase
             'myapes.oidc.client_id' => 'oidc-client-id-canary',
             'myapes.oidc.client_secret' => 'oidc-client-secret-canary',
             'myapes.oidc.redirect_uri' => 'https://myaccount.myapes.me.uk/staff/auth/callback',
-            'myapes.oidc.scopes' => ['openid', 'profile', 'email'],
+            'myapes.oidc.scopes' => ['openid', 'profile', 'email', 'groups'],
             'myapes.directory.required_groups' => [
                 'myapesaccount.staff',
                 'myapesaccount.admin',
@@ -169,7 +169,7 @@ class ProductionUpgradePreflightTest extends TestCase
             'code_challenge_methods_supported' => ['S256'],
             'token_endpoint_auth_methods_supported' => ['client_secret_basic'],
             'id_token_signing_alg_values_supported' => ['RS256'],
-            'scopes_supported' => ['openid', 'profile', 'email'],
+            'scopes_supported' => ['openid', 'profile', 'email', 'groups'],
         ];
     }
 }

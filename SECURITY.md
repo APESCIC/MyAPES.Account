@@ -45,3 +45,15 @@ When a finding lands:
 4. **Severity / response**: treat High/Critical production exposure as a hotfix candidate (Bambie's written approval on the hotfix issue). Medium/Low ride the next planned milestone unless they block a release.
 
 Do not paste secrets, production `APP_KEY` values, or personal data into issues, pull requests or alert comments.
+
+## Staff Cloudron OIDC sessions
+
+Staff sign-in uses Cloudron OpenID Connect (authorization code + PKCE S256). Security controls that must stay in place:
+
+- **State, nonce and PKCE S256** are required on the authorization request; a replayed or mismatched `state` fails closed. Nonce is verified against the ID token claims by the OIDC client.
+- **ID token signing** is pinned to `RS256` or `EdDSA` from discovery metadata; the insecure `none` algorithm is rejected at readiness.
+- **Session ID** is regenerated after a successful staff OIDC callback (including step-up re-authentication).
+- **Logout** revokes the refresh token at Cloudron’s token revocation endpoint when present, then invalidates the app session. Cloudron has no end-session endpoint; a `prompt=login` re-authentication cookie forces a fresh Cloudron login after explicit logout.
+- **Audit rows** record reason codes and counts only — never refresh/access/ID tokens, authorization codes, group lists or raw claims. `AuditLogger` redacts those keys if they are passed by mistake.
+
+Local Herd does not use a Cloudron OIDC client; PHPUnit uses `FakeOidcIdentityProvider`. The live client secret stays only in Cloudron and the app environment (see [`docs/secrets-inventory.md`](docs/secrets-inventory.md)).

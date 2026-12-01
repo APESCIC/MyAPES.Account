@@ -79,7 +79,7 @@ class LocalisationAuthExtractionTest extends TestCase
     {
         $this->assertSame('Password updated.', __('flash.password_updated'));
         $this->assertSame(
-            'Cloudron sign-in is temporarily unavailable.',
+            'Cloudron sign-in is temporarily unavailable. Contact the APES IT Administrator.',
             __('auth.oidc.unavailable'),
         );
         $this->assertSame('full name', __('validation.attributes.name'));

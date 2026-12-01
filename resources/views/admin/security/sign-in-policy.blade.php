@@ -57,4 +57,15 @@
             </dl>
         @endcan
     </section>
+
+    <section class="panel" aria-labelledby="directory-source-heading">
+        <h2 id="directory-source-heading">{{ __('admin.security.sign_in_policy.directory_source.heading') }}</h2>
+        <p class="muted">{{ __('admin.security.sign_in_policy.directory_source.intro') }}</p>
+        <dl class="definition-list">
+            <div>
+                <dt>{{ __('admin.security.sign_in_policy.directory_source.field') }}</dt>
+                <dd><code>{{ $directorySource }}</code></dd>
+            </div>
+        </dl>
+    </section>
 @endsection

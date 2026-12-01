@@ -1214,6 +1214,7 @@ class DeploymentAuthenticationContractTest extends TestCase
         $this->assertStringContainsString('openid', $deploymentSources);
         $this->assertStringContainsString('profile', $deploymentSources);
         $this->assertStringContainsString('email', $deploymentSources);
+        $this->assertStringContainsString('groups', $deploymentSources);
 
         $normalizedWorkflow = preg_replace('/\\\\\R\s*/', ' ', $workflow) ?? $workflow;
         $this->assertDoesNotMatchRegularExpression(

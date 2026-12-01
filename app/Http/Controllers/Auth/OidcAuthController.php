@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
+use App\Core\Auth\Contracts\DirectoryGroupSource;
 use App\Core\Auth\OidcFlow;
 use App\Exceptions\DirectoryIdentityNotFound;
 use App\Exceptions\DirectoryUnavailable;
@@ -14,7 +15,6 @@ use App\Http\Middleware\EnsureRecentStepUp;
 use App\Services\AuditLogger;
 use App\Services\DirectoryRoleSynchronizer;
 use App\Services\DirectoryUserSynchronizer;
-use App\Services\LdapUserResolver;
 use App\Services\MaintenanceResponseFactory;
 use App\Services\SessionAuthorizationContext;
 use App\Services\StaffProfileDirectorySynchronizer;
@@ -117,7 +117,7 @@ class OidcAuthController extends Controller
     public function callback(
         Request $request,
         OidcIdentityProvider $identityProvider,
-        LdapUserResolver $ldapUserResolver,
+        DirectoryGroupSource $directoryGroups,
         DirectoryRoleSynchronizer $roles,
         StaffProfileDirectorySynchronizer $staffProfiles,
         SessionAuthorizationContext $authorizationContext,
@@ -157,10 +157,25 @@ class OidcAuthController extends Controller
             abort(403, __('auth.oidc.local_account'));
         }
 
+        if ($knownUser !== null
+            && Str::lower((string) $knownUser->email) !== $email) {
+            // Reused Cloudron username with a different email — do not open the old account.
+            $auditLogger->record('auth.oidc_subject_email_mismatch', context: [
+                'reason' => 'subject_email_mismatch',
+            ]);
+            abort(403, __('auth.oidc.subject_email_mismatch'));
+        }
+
         if ($knownUser === null) {
+            // First-login email link only for pre-created Cloudron directory users
+            // with no subject yet — never convert local public accounts.
             $knownUser = User::query()
                 ->whereRaw('LOWER(email) = ?', [$email])
                 ->where('identity_type', User::IDENTITY_CLOUDRON_OIDC)
+                ->where(static function ($query): void {
+                    $query->whereNull('oidc_sub')
+                        ->orWhere('oidc_sub', '');
+                })
                 ->first();
         }
 
@@ -180,7 +195,7 @@ class OidcAuthController extends Controller
         }
 
         try {
-            $directoryProfile = $ldapUserResolver->profileForEmail($email);
+            $directoryProfile = $directoryGroups->profileForEmail($email, $identity);
         } catch (DirectoryIdentityNotFound) {
             $this->disableKnownDirectoryIdentity(
                 $knownUser,
@@ -321,6 +336,7 @@ class OidcAuthController extends Controller
     public function logout(
         Request $request,
         AuditLogger $auditLogger,
+        OidcIdentityProvider $identityProvider,
         OidcReauthenticationCookie $reauthenticationCookie,
     ): RedirectResponse {
         /** @var User|null $user */
@@ -330,6 +346,11 @@ class OidcAuthController extends Controller
         if ($user !== null) {
             $auditLogger->record('auth.logout', $user, $user);
         }
+
+        $refreshToken = $request->session()->get(OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY);
+        $identityProvider->revokeRefreshToken(
+            is_string($refreshToken) ? $refreshToken : null,
+        );
 
         Auth::logout();
         $request->session()->invalidate();

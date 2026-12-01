@@ -5,12 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Accounts\DirectoryGroup;
 use App\Core\Accounts\DirectoryGroupRoleMapping;
 use App\Core\Accounts\Role;
-use App\Exceptions\DirectoryUnavailable;
+use App\Core\Auth\DirectorySource;
 use App\Http\Controllers\Controller;
 use App\Jobs\RunDirectorySync;
 use App\Services\AuditLogger;
 use App\Services\DirectoryGroupMappingService;
-use App\Services\LdapUserResolver;
+use App\Services\DirectoryGroupMembershipReader;
 use App\Services\ManualDirectorySyncQueueResolver;
 use App\Support\DirectoryGroupPrefix;
 use DomainException;
@@ -26,7 +26,7 @@ class AdminGroupController extends Controller
 {
     public function show(
         string $directoryGroup,
-        LdapUserResolver $directory,
+        DirectoryGroupMembershipReader $membership,
     ): View {
         Gate::authorize('admin.groups.view');
 
@@ -36,20 +36,14 @@ class AdminGroupController extends Controller
             abort(404);
         }
 
-        $members = [];
-        $directoryUnavailable = false;
-
-        try {
-            $members = $directory->membersOfGroup($group->name);
-        } catch (DirectoryUnavailable) {
-            $members = [];
-            $directoryUnavailable = true;
-        }
+        $result = $membership->forGroup($group);
+        $group->refresh();
 
         return view('admin.groups.show', [
             'group' => $group,
-            'members' => $members,
-            'directoryUnavailable' => $directoryUnavailable,
+            'members' => $result['members'],
+            'directoryUnavailable' => $result['directoryUnavailable'],
+            'usesAppRoleHolders' => $membership->usesAppRoleHolders(),
         ]);
     }
 
@@ -83,18 +77,24 @@ class AdminGroupController extends Controller
             $query->where('status', $filters['status']);
         }
 
+        $groups = $query
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        app(DirectoryGroupMembershipReader::class)
+            ->refreshCatalogueCounts($groups->getCollection());
+
         return view('admin.groups.index', [
-            'groups' => $query
-                ->orderBy('name')
-                ->orderBy('id')
-                ->paginate(25)
-                ->withQueryString(),
+            'groups' => $groups,
             'jobRoles' => Role::query()
                 ->where('guard_name', 'web')
                 ->where('is_protected', false)
                 ->orderBy('name')
                 ->get(),
             'filters' => $filters,
+            'directorySourceIsOidc' => DirectorySource::configured() === DirectorySource::Oidc,
         ]);
     }
 
@@ -103,6 +103,12 @@ class AdminGroupController extends Controller
         AuditLogger $auditLogger,
         ManualDirectorySyncQueueResolver $queueResolver,
     ): RedirectResponse {
+        if (DirectorySource::configured() === DirectorySource::Oidc) {
+            return back()->withErrors([
+                'authorization' => __('admin.access.oidc_membership_managed_in_cloudron'),
+            ]);
+        }
+
         try {
             $connection = $queueResolver->resolve();
         } catch (DomainException $exception) {

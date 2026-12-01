@@ -45,7 +45,7 @@ class AuthorizationLifecycleCommandTest extends TestCase
             'myapes.oidc.client_id' => 'oidc-client-id-canary',
             'myapes.oidc.client_secret' => 'oidc-client-secret-canary',
             'myapes.oidc.redirect_uri' => 'https://myaccount.myapes.me.uk/staff/auth/callback',
-            'myapes.oidc.scopes' => ['openid', 'profile', 'email'],
+            'myapes.oidc.scopes' => ['openid', 'profile', 'email', 'groups'],
             'myapes.directory.required_groups' => [
                 'myapesaccount.staff',
                 'myapesaccount.admin',
@@ -213,6 +213,31 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertSame(1, $exitCode);
         $this->assertStringContainsString(
             'Authorization preflight: failed (administrator_unavailable)',
+            $output,
+        );
+        $this->assertCanariesAreAbsent($output);
+    }
+
+    public function test_preflight_oidc_source_counts_administrators_from_app_roles_without_ldap(): void
+    {
+        config(['myapes.directory.source' => 'oidc']);
+
+        User::factory()
+            ->accessLevel(User::ROLE_ADMIN)
+            ->cloudronIdentity('oidc-subject-canary-preflight-oidc-mode')
+            ->create([
+                'email' => 'oidc-mode-preflight-person-canary@example.test',
+            ]);
+        $this->directory()->failuresByEmail['oidc-mode-preflight-person-canary@example.test'] = new DirectoryUnavailable(
+            'ldap must not be contacted in oidc mode',
+        );
+
+        $exitCode = $this->callCommand('myapes:authorization-preflight');
+        $output = Artisan::output();
+
+        $this->assertSame(0, $exitCode, $output);
+        $this->assertStringContainsString(
+            'Eligible OIDC administrators: ok (1 users)',
             $output,
         );
         $this->assertCanariesAreAbsent($output);
@@ -1491,7 +1516,8 @@ class AuthorizationLifecycleCommandTest extends TestCase
             'code_challenge_methods_supported' => ['S256'],
             'token_endpoint_auth_methods_supported' => ['client_secret_basic'],
             'id_token_signing_alg_values_supported' => ['RS256'],
-            'scopes_supported' => ['openid', 'profile', 'email'],
+            'scopes_supported' => ['openid', 'profile', 'email', 'groups'],
+            'claims_supported' => ['sub', 'email', 'name', 'groups'],
         ];
     }
 

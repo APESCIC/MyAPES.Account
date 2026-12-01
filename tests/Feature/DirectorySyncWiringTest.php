@@ -561,6 +561,22 @@ class DirectorySyncWiringTest extends TestCase
         $this->assertTrue($event->withoutOverlapping);
     }
 
+    public function test_scheduled_sync_filters_out_when_directory_source_is_oidc(): void
+    {
+        $events = collect(app(Schedule::class)->events());
+        $event = $events->first(
+            static fn (object $candidate): bool => ($candidate->description ?? null)
+                === RunDirectorySync::class,
+        );
+        $this->assertNotNull($event);
+
+        config(['myapes.directory.source' => 'oidc']);
+        $this->assertFalse($event->filtersPass(app()));
+
+        config(['myapes.directory.source' => 'shadow']);
+        $this->assertTrue($event->filtersPass(app()));
+    }
+
     public function test_manual_and_scheduled_requests_coalesce_while_one_job_is_pending(): void
     {
         config([

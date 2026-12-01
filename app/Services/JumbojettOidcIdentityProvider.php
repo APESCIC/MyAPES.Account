@@ -6,6 +6,7 @@ use App\Contracts\OidcIdentityProvider;
 use App\Core\Auth\OidcFlow;
 use App\Core\Auth\OidcIdentity;
 use App\Exceptions\OidcProviderException;
+use App\Exceptions\OidcTokenInvalidException;
 use Illuminate\Http\RedirectResponse;
 use Throwable;
 
@@ -58,16 +59,95 @@ class JumbojettOidcIdentityProvider implements OidcIdentityProvider
                 throw new OidcProviderException('OIDC subject claims do not match.');
             }
 
-            return new OidcIdentity(
+            $identity = new OidcIdentity(
                 subject: $subject,
                 email: $this->stringClaim($userInfo->email ?? null),
                 name: $this->stringClaim($userInfo->name ?? null),
+                groups: $this->groupClaims($userInfo->groups ?? null),
+                preferredUsername: $this->stringClaim($userInfo->preferred_username ?? null),
             );
+
+            $this->storeRefreshToken($client->getRefreshToken());
+
+            return $identity;
         } catch (OidcProviderException $exception) {
             throw $exception;
         } catch (Throwable $exception) {
             throw $this->providerFailure($exception);
         }
+    }
+
+    public function refreshDirectoryIdentity(string $refreshToken): OidcIdentity
+    {
+        try {
+            $client = $this->client(OidcFlow::StaffLogin);
+
+            if (! $client->refreshToken($refreshToken)) {
+                throw new OidcTokenInvalidException('OIDC refresh token was rejected.');
+            }
+
+            $this->storeRefreshToken($client->getRefreshToken() ?: $refreshToken);
+
+            $userInfo = $client->requestUserInfo();
+
+            if (! is_object($userInfo)) {
+                throw new OidcProviderException('OIDC UserInfo response is invalid.');
+            }
+
+            return new OidcIdentity(
+                subject: $this->stringClaim($userInfo->sub ?? null),
+                email: $this->stringClaim($userInfo->email ?? null),
+                name: $this->stringClaim($userInfo->name ?? null),
+                groups: $this->groupClaims($userInfo->groups ?? null),
+                preferredUsername: $this->stringClaim($userInfo->preferred_username ?? null),
+            );
+        } catch (OidcTokenInvalidException $exception) {
+            throw $exception;
+        } catch (OidcProviderException $exception) {
+            throw $exception;
+        } catch (Throwable $exception) {
+            $message = strtolower($exception->getMessage());
+
+            if (str_contains($message, 'invalid_grant')
+                || str_contains($message, 'invalid_token')
+                || str_contains($message, 'refresh token')) {
+                throw new OidcTokenInvalidException(
+                    'OIDC refresh token was rejected.',
+                    previous: $exception,
+                );
+            }
+
+            throw $this->providerFailure($exception);
+        }
+    }
+
+    public function revokeRefreshToken(?string $refreshToken): void
+    {
+        if ($refreshToken === null || trim($refreshToken) === '') {
+            session()->forget(self::REFRESH_TOKEN_SESSION_KEY);
+
+            return;
+        }
+
+        try {
+            $client = $this->client(OidcFlow::StaffLogin);
+            $client->revokeToken($refreshToken, 'refresh_token');
+        } catch (Throwable) {
+            // Best-effort revocation; the app session is cleared either way.
+        }
+
+        session()->forget(self::REFRESH_TOKEN_SESSION_KEY);
+    }
+
+    private function storeRefreshToken(mixed $refreshToken): void
+    {
+        if (! is_string($refreshToken) || trim($refreshToken) === '') {
+            session()->forget(self::REFRESH_TOKEN_SESSION_KEY);
+
+            return;
+        }
+
+        session()->put(self::REFRESH_TOKEN_SESSION_KEY, $refreshToken);
     }
 
     private function client(
@@ -112,6 +192,34 @@ class JumbojettOidcIdentityProvider implements OidcIdentityProvider
     private function stringClaim(mixed $value): ?string
     {
         return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function groupClaims(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $groups = [];
+
+        foreach ($value as $group) {
+            if (! is_string($group)) {
+                continue;
+            }
+
+            $normalized = strtolower(trim($group));
+
+            if ($normalized === '') {
+                continue;
+            }
+
+            $groups[$normalized] = $normalized;
+        }
+
+        return array_values($groups);
     }
 
     private function providerFailure(Throwable $exception): OidcProviderException

@@ -175,6 +175,62 @@ class AdminGroupMembershipTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_oidc_source_lists_app_role_holders_without_calling_ldap(): void
+    {
+        config(['myapes.directory.source' => 'oidc']);
+        Queue::fake();
+        $this->directory->failure = new DirectoryUnavailable(
+            'LDAP must not be contacted in oidc mode',
+        );
+
+        $superAdmin = $this->userWithAccess(User::ROLE_ADMIN);
+        $staffMember = User::factory()
+            ->accessLevel(User::ROLE_STAFF)
+            ->cloudronIdentity('oidc-staff-member')
+            ->create([
+                'name' => 'Oidc Staff Member',
+                'email' => 'oidc.staff@example.test',
+            ]);
+        $group = DirectoryGroup::query()
+            ->where('name', 'myapesaccount.staff')
+            ->firstOrFail();
+        $group->forceFill(['member_count' => 99])->save();
+
+        $this->actingAs($superAdmin)
+            ->get(route('admin.groups.show', $group))
+            ->assertOk()
+            ->assertSee('Oidc Staff Member')
+            ->assertSee('oidc.staff@example.test')
+            ->assertSee(__('admin.access.membership_from_app_roles_after_cloudron_sign_in'))
+            ->assertDontSee('Sync from Cloudron')
+            ->assertDontSee('LDAP must not be contacted');
+
+        $group->refresh();
+        $this->assertSame(1, $group->member_count);
+        $this->assertSame($staffMember->email, 'oidc.staff@example.test');
+        Queue::assertNothingPushed();
+    }
+
+    public function test_oidc_source_replaces_sync_button_with_cloudron_note(): void
+    {
+        config(['myapes.directory.source' => 'oidc']);
+        Queue::fake();
+        $superAdmin = $this->userWithAccess(User::ROLE_ADMIN);
+
+        $this->actingAs($superAdmin)
+            ->get('/admin/access?tab=groups')
+            ->assertOk()
+            ->assertSee(__('admin.access.oidc_membership_managed_in_cloudron'))
+            ->assertDontSee(__('admin.access.sync_from_cloudron'));
+
+        $this->actingAs($superAdmin)
+            ->post(route('admin.access.sync'))
+            ->assertRedirect()
+            ->assertSessionHasErrors('authorization');
+
+        Queue::assertNothingPushed();
+    }
+
     private function userWithAccess(string $accessLevel): User
     {
         return User::factory()

@@ -156,6 +156,8 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             'must_change_password' => 'boolean',
             'temporary_password_expires_at' => 'datetime',
             'invited_unclaimed_flagged_at' => 'datetime',
+            'last_directory_seen_at' => 'datetime',
+            'staff_directory_inactive_at' => 'datetime',
             'two_factor_secret' => 'encrypted',
             'two_factor_recovery_codes' => 'encrypted:array',
             'two_factor_confirmed_at' => 'datetime',

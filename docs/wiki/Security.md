@@ -15,6 +15,8 @@ Administrators and operators: which secrets are entered in Admin versus which st
 
 On live Cloudron, set the communications@ mailbox password in **Admin → Security → Keys and secrets** (enter, Test, save). `/app/data/shared/.env` is for true server-only keys (`APP_KEY`, `INBOUND_MAIL_TOKEN_KEY`, OIDC/LDAP, database, …) and is only an emergency fallback for the mailbox password.
 
+The staff OIDC client secret (`OIDC_CLIENT_SECRET`) is **not** enterable in Admin. It lives only in Cloudron (User Directory → OpenID) and the app’s Cloudron environment — no Herd copy (decided by Bambie, 23 Nov 2026). Directory group source is `MYAPES_DIRECTORY_SOURCE` (`ldap` / `shadow` / `oidc`).
+
 ## Admin → Security (v0.80.0)
 
 Administrators with Security permissions can open:
@@ -24,6 +26,10 @@ Administrators with Security permissions can open:
 - **Access** — groups, roles and the permission catalogue (moved here from People).
 - **Keys and secrets** — operator-entered secrets (step-up still required).
 - **Sign-in policy** — temporary-password lifetime, telephone PIN length bounds and staff two-factor requirement.
+
+## Staff Cloudron OIDC emergency access
+
+If Staff Login is down or the production OpenID client is lost, follow [[Staff OIDC emergency access|Staff-OIDC-emergency-access]] (Cloudron status, `cloudron exec` with `myapes:auth-check` / maintenance, release rollback, do-not-delete client note, and four-step recreate without secret values). APES IT Administrator owns Cloudron access. Private ops: [APESCIC/.github-private#56](https://github.com/APESCIC/.github-private/issues/56).
 
 ## DPIA notes
 

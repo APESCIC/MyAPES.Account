@@ -35,6 +35,7 @@ class SessionAuthorizationContext
         User $user,
         ?int $validatedAt = null,
     ): void {
+        $this->touchDirectoryPresence($user);
         $this->record(
             $request,
             $user,
@@ -50,11 +51,33 @@ class SessionAuthorizationContext
 
     public function refreshDirectoryValidation(Request $request, User $user): void
     {
+        $this->touchDirectoryPresence($user);
         $request->session()->put([
             self::AUTHORIZATION_EPOCH_KEY => $this->authorizationEpoch($user),
             self::DIRECTORY_VALIDATED_AT_KEY => now()->timestamp,
             self::DIRECTORY_GENERATION_KEY => $this->directoryGeneration(),
         ]);
+    }
+
+    /**
+     * Record a successful directory sign-in or session check for staff lists (#1027).
+     */
+    public function touchDirectoryPresence(User $user): void
+    {
+        if (! Schema::hasColumn('users', 'last_directory_seen_at')) {
+            return;
+        }
+
+        $attributes = [
+            'last_directory_seen_at' => now(),
+        ];
+
+        if (Schema::hasColumn('users', 'staff_directory_inactive_at')
+            && $user->staff_directory_inactive_at !== null) {
+            $attributes['staff_directory_inactive_at'] = null;
+        }
+
+        $user->forceFill($attributes)->save();
     }
 
     public function authenticationMethod(Request $request): ?string

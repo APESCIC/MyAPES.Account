@@ -3,6 +3,7 @@
 use App\Core\Accounts\AuditLog;
 use App\Core\Accounts\CallLog;
 use App\Core\Accounts\DirectorySyncRun;
+use App\Core\Auth\DirectorySource;
 use App\Core\Mail\OutboundMailLog;
 use App\Core\Push\PushDelivery;
 use App\Jobs\RunDirectorySync;
@@ -86,6 +87,12 @@ Schedule::command('accounts:flag-unclaimed-invited')->daily();
 Schedule::command('tickets:inbound-poll')->everyMinute()->withoutOverlapping(10);
 Schedule::command('inbound-mail:prune')->daily();
 Schedule::command('inbound-mail:empty-folders')->daily();
+Schedule::command('myapes:mark-inactive-directory-staff')->daily();
 Schedule::job(new RunDirectorySync(DirectorySyncRun::SOURCE_SCHEDULED))
     ->hourly()
-    ->withoutOverlapping();
+    ->withoutOverlapping()
+    ->when(static fn (): bool => in_array(
+        DirectorySource::configured(),
+        [DirectorySource::Ldap, DirectorySource::Shadow],
+        true,
+    ));

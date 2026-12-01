@@ -9,12 +9,14 @@ use App\Core\Accounts\DirectoryGroupRoleMapping;
 use App\Core\Accounts\Permission;
 use App\Core\Accounts\Role;
 use App\Core\Extensions\Plugins\PluginEnablement;
+use App\Core\Auth\DirectorySource;
 use App\Http\Controllers\Controller;
 use App\Jobs\RunDirectorySync;
 use App\Services\AuditLogger;
 use App\Services\AuthorizationProfile;
 use App\Services\AuthorizationRoleManagementService;
 use App\Services\DirectoryGroupMappingService;
+use App\Services\DirectoryGroupMembershipReader;
 use App\Services\ManualDirectorySyncQueueResolver;
 use App\Support\JobRoleCapabilityPacks;
 use App\Support\PermissionDescriptions;
@@ -83,6 +85,12 @@ class AdminAccessController extends Controller
         ManualDirectorySyncQueueResolver $queueResolver,
     ): RedirectResponse {
         Gate::authorize('admin.group-mappings.manage');
+
+        if (DirectorySource::configured() === DirectorySource::Oidc) {
+            return back()->withErrors([
+                'authorization' => __('admin.access.oidc_membership_managed_in_cloudron'),
+            ]);
+        }
 
         try {
             $connection = $queueResolver->resolve();
@@ -314,13 +322,18 @@ class AdminAccessController extends Controller
             ->managedMyApesGroups()
             ->max('last_synced_at');
 
+        $groups = $query
+            ->orderBy('name')
+            ->orderBy('id')
+            ->paginate(25)
+            ->withQueryString();
+
+        app(DirectoryGroupMembershipReader::class)
+            ->refreshCatalogueCounts($groups->getCollection());
+
         return view('admin.access.groups', [
             'activeTab' => 'groups',
-            'groups' => $query
-                ->orderBy('name')
-                ->orderBy('id')
-                ->paginate(25)
-                ->withQueryString(),
+            'groups' => $groups,
             'jobRoles' => Role::query()
                 ->where('guard_name', 'web')
                 ->where('is_protected', false)
@@ -328,6 +341,7 @@ class AdminAccessController extends Controller
                 ->get(),
             'filters' => $filters,
             'catalogueSyncedAt' => $catalogueSyncedAt,
+            'directorySourceIsOidc' => DirectorySource::configured() === DirectorySource::Oidc,
         ]);
     }
 

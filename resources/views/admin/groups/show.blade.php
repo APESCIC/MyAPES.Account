@@ -16,7 +16,13 @@
                 <dd>{{ $group->member_count ?? 'Unknown' }}</dd>
             </div>
             <div>
-                <dt>{{ __('admin.access.live_directory_members') }}</dt>
+                <dt>
+                    @if(! empty($usesAppRoleHolders))
+                        {{ __('admin.access.app_role_members') }}
+                    @else
+                        {{ __('admin.access.live_directory_members') }}
+                    @endif
+                </dt>
                 <dd>
                     @if($directoryUnavailable)
                         {{ __('admin.access.unavailable') }}
@@ -26,11 +32,23 @@
                 </dd>
             </div>
         </dl>
-        <p class="muted">{{ __('admin.access.membership_is_read_live_from_the_directory_this_page_does_no') }}</p>
+        <p class="muted">
+            @if(! empty($usesAppRoleHolders))
+                {{ __('admin.access.membership_from_app_roles_after_cloudron_sign_in') }}
+            @else
+                {{ __('admin.access.membership_is_read_live_from_the_directory_this_page_does_no') }}
+            @endif
+        </p>
     </section>
 
     <section class="panel" aria-labelledby="group-member-list-title">
-        <h2 id="group-member-list-title">{{ __('admin.access.directory_members') }}</h2>
+        <h2 id="group-member-list-title">
+            @if(! empty($usesAppRoleHolders))
+                {{ __('admin.access.app_role_members') }}
+            @else
+                {{ __('admin.access.directory_members') }}
+            @endif
+        </h2>
         @if($directoryUnavailable)
             <p role="alert">{{ __('admin.access.directory_membership_could_not_be_loaded_member_details_are_') }}</p>
         @else

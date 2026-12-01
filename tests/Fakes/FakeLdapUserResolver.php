@@ -28,13 +28,33 @@ final class FakeLdapUserResolver extends LdapUserResolver
      */
     public array $membersByGroup = [];
 
-    public function profileForEmail(string $email): DirectoryUserProfile
+    /**
+     * @return array<int, string>
+     */
+    public function resolveByEmail(string $email): array
     {
         $normalizedEmail = Str::lower(trim($email));
         $this->resolvedEmails[] = $normalizedEmail;
 
         if ($this->failure !== null) {
             throw $this->failure;
+        }
+
+        return DirectoryGroupPrefix::filterGroups($this->groups);
+    }
+
+    public function profileForEmail(string $email): DirectoryUserProfile
+    {
+        $normalizedEmail = Str::lower(trim($email));
+
+        if ($this->failure !== null) {
+            throw $this->failure;
+        }
+
+        // resolveByEmail already records the lookup when called first; keep profile
+        // lookups consistent for callback tests that assert resolvedEmails.
+        if ($this->resolvedEmails === [] || end($this->resolvedEmails) !== $normalizedEmail) {
+            $this->resolvedEmails[] = $normalizedEmail;
         }
 
         $groups = DirectoryGroupPrefix::filterGroups($this->groups);

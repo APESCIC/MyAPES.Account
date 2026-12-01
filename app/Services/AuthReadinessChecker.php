@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Core\Auth\DirectorySource;
 use App\Exceptions\AuthReadinessException;
 use App\Exceptions\DirectoryUnavailable;
 use App\Support\DirectoryGroupPrefix;
@@ -21,6 +22,12 @@ class AuthReadinessChecker
 
     public function check(): int
     {
+        $source = DirectorySource::configured();
+
+        if ($source === null) {
+            throw new AuthReadinessException('directory_source', 'unknown_value');
+        }
+
         $issuer = $this->requiredString('issuer');
         $this->requiredString('client_id');
         $this->requiredString('client_secret');
@@ -34,11 +41,11 @@ class AuthReadinessChecker
 
         $scopes = config('myapes.oidc.scopes', []);
 
-        if (! is_array($scopes) || array_diff(['openid', 'profile', 'email'], $scopes) !== []) {
+        if (! is_array($scopes) || array_diff(['openid', 'profile', 'email', 'groups'], $scopes) !== []) {
             throw new AuthReadinessException('oidc_configuration', 'required_scope_missing');
         }
 
-        $this->discovery->validate($issuer);
+        $metadata = $this->discovery->validate($issuer);
 
         $groups = $this->configuredGroups();
         $required = array_keys(DirectoryImmutableMappings::all());
@@ -46,6 +53,12 @@ class AuthReadinessChecker
 
         if ($groups !== $required) {
             throw new AuthReadinessException('ldap_groups', 'expected_required_groups');
+        }
+
+        if ($source === DirectorySource::Oidc) {
+            $this->discovery->requireGroupsSupport($metadata);
+
+            return count($groups);
         }
 
         try {

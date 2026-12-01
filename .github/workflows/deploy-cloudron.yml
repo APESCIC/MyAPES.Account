@@ -777,7 +777,7 @@ jobs:
               sys.exit("OIDC redirect verification used an unexpected response type.")
           if one("redirect_uri") != os.environ["CLOUDRON_OIDC_REDIRECT_URI"]:
               sys.exit("OIDC redirect verification used an unexpected callback.")
-          if not {"openid", "profile", "email"}.issubset(set(one("scope").split())):
+          if not {"openid", "profile", "email", "groups"}.issubset(set(one("scope").split())):
               sys.exit("OIDC redirect verification is missing a required scope.")
 
           one("client_id")
@@ -1106,7 +1106,7 @@ jobs:
               sys.exit("Restored OIDC verification used an unexpected response type.")
           if one("redirect_uri") != os.environ["CLOUDRON_OIDC_REDIRECT_URI"]:
               sys.exit("Restored OIDC verification used an unexpected callback.")
-          if not {"openid", "profile", "email"}.issubset(set(one("scope").split())):
+          if not {"openid", "profile", "email", "groups"}.issubset(set(one("scope").split())):
               sys.exit("Restored OIDC verification is missing a required scope.")
 
           one("client_id")
@@ -1172,7 +1172,7 @@ jobs:
             echo "- Failure scope: \`${FAILURE_SCOPE}\`"
             echo "- Rollback required: \`${ROLLBACK_REQUIRED}\`"
             echo ""
-            echo "Check the Extract and activate uploaded release step for sanitized authorization preflight sub-reasons such as \`directory_readiness/ldap_groups:required_group_missing\`."
+            echo "Check the Extract and activate uploaded release step for sanitized authorization preflight sub-reasons. LDAP mode examples: \`directory_readiness/ldap_groups:required_group_missing\`. OIDC mode examples: \`oidc_discovery/groups_scope_missing\`, \`oidc_discovery/groups_claim_missing\`, or \`directory_readiness/oidc_discovery:groups_claim_missing\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
           case "$FAILURE_SCOPE" in

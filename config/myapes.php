@@ -21,7 +21,7 @@ return [
             'OIDC_REDIRECT_URI',
             rtrim((string) env('CLOUDRON_APP_ORIGIN', ''), '/').'/staff/auth/callback'
         ),
-        'scopes' => $parseCsv(env('OIDC_SCOPES', 'openid,profile,email')),
+        'scopes' => $parseCsv(env('OIDC_SCOPES', 'openid,profile,email,groups')),
     ],
 
     'ldap' => [
@@ -45,6 +45,12 @@ return [
     ],
 
     'directory' => [
+        // ldap | shadow | oidc. Local Herd defaults to oidc (fakes / Developer sign-in);
+        // Cloudron defaults to shadow until the production switch (#1035).
+        'source' => env(
+            'MYAPES_DIRECTORY_SOURCE',
+            env('APP_ENV') === 'local' ? 'oidc' : 'shadow',
+        ),
         'group_prefix' => strtolower((string) env('DIRECTORY_GROUP_PREFIX', 'myapesaccount.')),
         'required_groups' => [
             'myapesaccount.staff',
@@ -52,8 +58,14 @@ return [
             'myapesaccount.volunteer',
             'myapesaccount.student',
         ],
-        'revalidate_seconds' => (int) env('LDAP_SESSION_REVALIDATE_SECONDS', 300),
-        'revalidate_in_local' => (bool) env('LDAP_SESSION_REVALIDATE_IN_LOCAL', false),
+        'revalidate_seconds' => (int) env(
+            'DIRECTORY_REVALIDATE_SECONDS',
+            env('LDAP_SESSION_REVALIDATE_SECONDS', 300),
+        ),
+        'revalidate_in_local' => (bool) env(
+            'DIRECTORY_REVALIDATE_IN_LOCAL',
+            env('LDAP_SESSION_REVALIDATE_IN_LOCAL', false),
+        ),
         'sync_lock_seconds' => (int) env('DIRECTORY_SYNC_LOCK_SECONDS', 300),
     ],
 

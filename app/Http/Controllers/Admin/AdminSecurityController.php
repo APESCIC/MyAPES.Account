@@ -91,6 +91,7 @@ class AdminSecurityController extends Controller
             'phonePinMinLength' => $security->phonePinMinLength(),
             'phonePinMaxLength' => $security->phonePinMaxLength(),
             'staffTwoFactorRequired' => $security->staffTwoFactorRequired(),
+            'directorySource' => (string) config('myapes.directory.source', ''),
         ])->header('Cache-Control', 'no-store, private');
     }
 
