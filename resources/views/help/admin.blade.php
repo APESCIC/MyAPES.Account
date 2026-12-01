@@ -68,6 +68,8 @@
             <h2>{{ __('help.admin.forms.heading') }}</h2>
             <p>{{ __('help.admin.forms.grant') }}</p>
             <p>{{ __('help.admin.forms.holder') }}</p>
+            <h3 id="embedding">{{ __('help.admin.forms.embedding_heading') }}</h3>
+            <p>{{ __('help.admin.forms.embedding') }}</p>
         </section>
     </article>
 @endsection

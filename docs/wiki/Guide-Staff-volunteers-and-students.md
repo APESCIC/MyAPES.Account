@@ -42,3 +42,15 @@ Open **Account** from your avatar for four tabs: **Account**, **Profile**, **Sec
 Open **Account → Privacy → Notifications** to turn push on for this browser, choose which types may use push or email, set **quiet hours**, and follow the iPhone **Add to Home Screen** guide when Safari needs it. Staff and volunteers can filter **new ticket** pushes by division.
 
 See [[Push notifications|Push-notifications]] for unblock steps and what appears on the lock screen.
+
+## Managing forms
+
+If you hold **Manage forms**, open **Forms** from the staff menu or from Admin. Open a form and choose **Embedding** when that form can appear on another APES website.
+
+Turn on **Make embeddable** and list each website under **Allowed websites** (one https address per line, no wildcards). **Save embedding**. **Pause embedding** hides the form everywhere and keeps the websites and the code.
+
+Give the embed code to the person who edits the website. They paste it on the page. Before it goes live, open **Live preview** and check the form together. Nothing typed in that preview is saved or sent. If their page stays blank, add their website address and save again.
+
+You can change the copy’s name, wording, privacy text and the spam checks that are not kept for administrators. Deleting a copy, **Rotate key** and the reCAPTCHA score stay with an administrator.
+
+If you do not see Forms, ask an administrator to grant **Manage forms** on your job role. Detail: [[Embedding forms|Embedding-forms]]. The same steps are in the app under **Staff guide → Managing forms**.

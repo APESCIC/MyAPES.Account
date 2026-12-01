@@ -22,14 +22,16 @@ From v0.82.0, `/open-a-ticket` is a **guest form** that can also create a Public
 - **Draft tickets** (status `draft`) appear when someone used an existing account’s email. They expire after 7 days if not confirmed. Confirmations are emailed to the account holder.
 - **Profile match suggestions** from guest submissions use the same staff/admin review queues as registration matching (see the Profile matching wiki page).
 
-## Embed a guest open-a-ticket form (v0.69.0)
+## Embed a guest open-a-ticket form
 
-Other APES websites can embed a **guest** ticket form (no MyAPES sign-in). This is separate from `/open-a-ticket`:
+Other APES websites can show a **guest** ticket form (no MyAPES sign-in). This is separate from `/open-a-ticket`. Set it up under **Admin → Forms**, on the **Embedding** tab. See [[Embedding forms|Embedding-forms]].
 
-1. In **Admin → Embed forms**, create a form, pick enabled services, and list allowed parent origins (HTTPS hosts). Include Herd hosts such as `https://myapes-account.test` when testing locally.
-2. Copy the embed snippet (loader script + `data-public-key`). Paste it on an allowed parent page.
-3. Guests submit name, email, service, area, subject and details with GDPR consent. They confirm their email before staff are notified. If the email matches an existing public account, that user owns the ticket after verify.
+1. Turn on **Make embeddable** and list each **Allowed website** (one https address per line). On the local Herd site you can also use `http://myapes-account.test`.
+2. Copy the **Script snippet** or the **Iframe fallback** and paste it on an allowed page. Check **Live preview** first. Nothing typed in the preview is saved.
+3. Guests submit their details with consent. They confirm their email before staff are notified. The ticket records the website it came from.
 4. Logged-in ticket screens are never embedded. Staff cannot use the guest embed as themselves.
+
+Codes issued in v0.69.0 still load on `/embed/tickets/…`. New snippets use `/embed/forms/loader.js`.
 
 ## Replying by email
 

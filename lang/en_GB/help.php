@@ -104,7 +104,10 @@ return [
         ],
         'forms' => [
             'heading' => 'Managing forms',
-            'body' => 'If you hold Manage forms, open Forms from the staff menu or Admin. You can update embed ticket copies, pause or resume them, and edit privacy and spam settings that are not restricted to administrators.',
+            'body' => 'If you hold Manage forms, open Forms from the staff menu or from Admin. This is where you look after the forms people fill in, including a form shown on another APES website.',
+            'embed' => 'Open the form and choose Embedding. Turn on Make embeddable, then list each website that may show the form under Allowed websites. One https address per line, with no wildcards or paths. Save embedding. You can pause embedding later: the form hides on every website, and the websites and the code stay as they are.',
+            'steps' => 'Give the embed code to the person who edits the website. They paste it on the page. Before it goes live, open Live preview on the Embedding tab and check the form together. Nothing typed in that preview is saved or sent. If their page stays blank, add their website address and save again.',
+            'limits' => 'You can change the copy’s name, wording, privacy text and the spam checks that are not kept for administrators. Deleting a copy, rotating the embed key and the reCAPTCHA score stay with an administrator. Rotating the key means every website must paste the new code.',
             'ask' => 'If you need to change a form but do not see Forms, ask an administrator to grant Manage forms on your job role.',
         ],
     ],
@@ -142,7 +145,7 @@ return [
         ],
         'system' => [
             'heading' => 'System',
-            'body' => 'Settings holds General, Integrations, Push notifications, API clients, Webhooks and API docs. Embed forms and Maintenance stay under System. API clients and webhooks are also linked from Security for convenience.',
+            'body' => 'Settings holds General, Integrations, Push notifications, API clients, Webhooks and API docs. Maintenance stays under System. Forms, including embedding a form on another website, are their own section. API clients and webhooks are also linked from Security for convenience.',
             'maintenance' => 'Maintenance mode blocks public accounts and ordinary staff and pauses queued jobs. Health checks, staff sign-in and the Maintenance page stay available, so you can end it again once you have checked the app.',
         ],
         'lists' => [
@@ -157,6 +160,8 @@ return [
             'heading' => 'Forms',
             'grant' => 'Grant Manage forms on a job role under Admin → Security → Access, then assign that role to staff who should maintain forms without full administrator access.',
             'holder' => 'Holders open Admin → Forms (or Forms in the staff menu). They can copy embed ticket forms, change status, wording, privacy text and allowed websites. Deleting copies, rotating keys and spam score thresholds stay with administrators.',
+            'embedding_heading' => 'Embedding a form',
+            'embedding' => 'On an embeddable form, open the Embedding tab. Make embeddable lets the allowed websites show the form. Allowed websites is one https address per line, with no wildcards or paths, up to 20. Save embedding stores that list. Pause embedding hides the form on every website and keeps the list and the code. Embed code has a script snippet and an iframe fallback, each with a copy button. Theme inside the embed is Glassy, in light, dark, or match the visitor’s device. The preview updates before you save. Live preview offers Desktop, Mobile and Open sample page. Nothing typed in the preview is saved or sent. Only an administrator sees Rotate key. Rotating the key stops the old code from working, so every website must paste the new code.',
         ],
     ],
 ];

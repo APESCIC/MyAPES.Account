@@ -24,6 +24,18 @@ Related: [mail.md](https://github.com/APESCIC/MyAPES.Account/blob/main/docs/mail
 
 Grant **Manage forms** on a job role under **Admin → Security → Access**, then assign the role to staff who need it. See [[Forms]] for what holders can change.
 
+## Embedding a form
+
+Open the form and choose the **Embedding** tab. Full steps, including what a website editor does: [[Embedding forms|Embedding-forms]].
+
+- **Make embeddable** lets the allowed websites show the form. Turning it off hides the form and keeps the websites and wording.
+- **Allowed websites** is one https address per line, with no wildcards or paths, up to 20. Save with **Save embedding**.
+- **Pause embedding** hides the form on every website and keeps the list and the code.
+- **Embed code** has a script snippet and an iframe fallback, each with a copy button.
+- **Theme inside the embed** is Glassy, in light, dark, or match the visitor’s device. The preview updates before you save.
+- **Live preview** offers **Desktop**, **Mobile** and **Open sample page**. Nothing typed there is saved or sent.
+- **Rotate key** is for administrators only. The old code stops working, so every website must paste the new code.
+
 ## Settings and related pages
 
 Admin → Settings (v0.62.0): [[Integrations]] (TinyMCE and Google reCAPTCHA keys), [[API clients|API-clients]] (tokens for APES apps) and [[Webhooks]] (signed change events for APES apps).

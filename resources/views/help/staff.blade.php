@@ -99,6 +99,9 @@
             <section id="forms">
                 <h2>{{ __('help.staff.forms.heading') }}</h2>
                 <p>{{ __('help.staff.forms.body') }}</p>
+                <p>{{ __('help.staff.forms.embed') }}</p>
+                <p>{{ __('help.staff.forms.steps') }}</p>
+                <p>{{ __('help.staff.forms.limits') }}</p>
                 <p>{{ __('help.staff.forms.ask') }}</p>
             </section>
         @endif
