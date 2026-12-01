@@ -40,6 +40,7 @@
 
 **More**
 - [[Security]]
+- [[Staff OIDC emergency access|Staff-OIDC-emergency-access]]
 - [[Release notes and roadmap|Release-notes-and-roadmap]]
 - [[FAQ]]
 - [[Glossary]]

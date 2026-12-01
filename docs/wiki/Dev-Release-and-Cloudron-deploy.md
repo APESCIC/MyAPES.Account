@@ -29,7 +29,7 @@ Merge with a merge commit (no squash), only after Bambie has approved the milest
 4. Check `/healthz` and the change log at https://myaccount.myapes.me.uk/change-log.
 5. The milestone closes by itself. After a successful deploy, [milestone-close.yml](https://github.com/APESCIC/MyAPES.Account/blob/main/.github/workflows/milestone-close.yml) closes any milestone whose issues are all closed (closing a finished epic first). A milestone where nothing shipped closes without a deploy. To check by hand, run `composer milestone:close-ready -- --dry-run`.
 
-Deploy secrets live in the `cloudron-deploy` GitHub environment. Never print or commit them. Rollback is forward-only; see the README's maintenance section.
+Deploy secrets live in the `cloudron-deploy` GitHub environment. Never print or commit them. Rollback is forward-only; see the README's maintenance section. For Staff Login / OIDC client outages (status checks, `myapes:auth-check`, do-not-delete client, recreate steps), see [[Staff OIDC emergency access|Staff-OIDC-emergency-access]].
 
 ## Change log on Cloudron
 - Canonical release copy lives in git under `changelog/releases/vX.Y.Z.json`. Production sets `MYAPES_CHANGELOG_USE_DATABASE=true` so `/change-log` reads the projected `releases` table.

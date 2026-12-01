@@ -25,6 +25,10 @@ Administrators with Security permissions can open:
 - **Keys and secrets** — operator-entered secrets (step-up still required).
 - **Sign-in policy** — temporary-password lifetime, telephone PIN length bounds and staff two-factor requirement.
 
+## Staff Cloudron OIDC emergency access
+
+If Staff Login is down or the production OpenID client is lost, follow [[Staff OIDC emergency access|Staff-OIDC-emergency-access]] (Cloudron status, `cloudron exec` with `myapes:auth-check` / maintenance, release rollback, do-not-delete client note, and four-step recreate without secret values). APES IT Administrator owns Cloudron access. Private ops: [APESCIC/.github-private#56](https://github.com/APESCIC/.github-private/issues/56).
+
 ## DPIA notes
 
 - Profile matching and account linking (v0.81.0): [`docs/dpia/profile-matching-and-account-linking.md`](https://github.com/APESCIC/MyAPES.Account/blob/main/docs/dpia/profile-matching-and-account-linking.md) — DOB/postcode/address matching, staff review, link/unlink, mitigations for enumeration. Guide: [[Profile matching and account linking|Profile-matching-and-account-linking]].
