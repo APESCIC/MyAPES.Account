@@ -86,11 +86,13 @@ final class BotProtection
             return;
         }
 
-        if (trim((string) $request->input(self::HONEYPOT_FIELD, '')) !== '') {
+        if ($request->attributes->get('bot_protection.skip_honeypot') !== true
+            && trim((string) $request->input(self::HONEYPOT_FIELD, '')) !== '') {
             $this->reject($form, 'honeypot', __('public.bot_protection.rejected'));
         }
 
-        if (! $this->filledSlowlyEnough($request)) {
+        if ($request->attributes->get('bot_protection.skip_min_fill') !== true
+            && ! $this->filledSlowlyEnough($request)) {
             $this->reject($form, 'too_fast', __('public.bot_protection.too_fast'));
         }
 

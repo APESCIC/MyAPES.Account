@@ -129,6 +129,18 @@ return [
         'unverified_window_seconds' => 600,
     ],
 
+    'embed' => [
+        // One-time submit token and submission limits for forms on other websites (#1010, #1011).
+        'submit_token_ttl' => 1200,
+        'ip_attempts' => 30,
+        'ip_decay_seconds' => 60,
+        'form_attempts' => 60,
+        'form_decay_seconds' => 60,
+        'daily_cap' => 500,
+        'burst_refusals' => 8,
+        'burst_window_seconds' => 600,
+    ],
+
     'bookings' => [
         // Public Microsoft Bookings pages (#488), keyed by the /bookings/{page} slug.
         // The CSP frame-src above must allow these hosts.

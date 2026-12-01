@@ -16,7 +16,10 @@ return [
     'subject' => 'Subject',
     'details' => 'Details',
     'consent' => 'I agree to APES processing this information to handle my ticket, as described in the privacy notice.',
+    'consent_body' => 'I agree that APES CIC may use these details to handle my request, as described in the',
     'privacy_link' => 'Privacy notice',
+    'recaptcha_note' => 'This form uses Google reCAPTCHA to reduce spam.',
+    'errors_heading' => 'Check the form',
     'submit' => 'Send ticket',
     'preview_banner' => 'Preview: nothing is sent',
     'preview_received_heading' => 'Preview only',
@@ -25,7 +28,9 @@ return [
     'select_area' => 'Select an area',
     'validation' => [
         'token' => 'This embed session is missing, expired or from an unapproved website.',
+        'submit_token' => 'This form has expired or was already sent. Reload it and try again.',
         'throttled' => 'Too many attempts. Please wait a minute and try again.',
+        'daily_cap' => 'This form has reached its limit for today. Please try again tomorrow.',
         'consent' => 'Please confirm you agree before sending.',
         'service_area' => 'Choose a valid area for that service.',
         'staff_email' => 'Staff email addresses cannot open a guest ticket. Use the staff ticket screens instead.',
@@ -73,5 +78,12 @@ return [
         'none' => 'No embed forms yet.',
         'status_active' => 'Active',
         'status_inactive' => 'Inactive',
+    ],
+    'alert' => [
+        'subject' => 'Embedded form: many submissions were refused',
+        'greeting' => 'Hello :name,',
+        'line' => 'Embedded form :id had :count refused submissions in a short time. This can mean a bot is trying that form.',
+        'action' => 'Review the form',
+        'safe' => 'This message does not include form keys or the text of any submission.',
     ],
 ];
