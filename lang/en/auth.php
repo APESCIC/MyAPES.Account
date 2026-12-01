@@ -14,15 +14,15 @@ return [
     'profile_only' => 'This is a profile-only record and cannot sign in. Ask staff to send a set-password link if you need an account.',
 
     'oidc' => [
-        'unavailable' => 'Cloudron sign-in is temporarily unavailable.',
+        'unavailable' => 'Cloudron sign-in is temporarily unavailable. Contact the APES IT Administrator.',
         'missing_email' => 'Authenticated identity did not include an email address.',
         'missing_subject' => 'Authenticated identity did not include a subject identifier.',
-        'suspended' => 'This account is suspended.',
-        'no_directory_group' => 'Your Cloudron account does not have a MyAPES Account directory group.',
-        'directory_unavailable' => 'Staff access verification is temporarily unavailable.',
+        'suspended' => 'This account is suspended. Contact the APES IT Administrator.',
+        'no_directory_group' => 'Your Cloudron account does not have a MyAPES Account directory group. Contact the APES IT Administrator.',
+        'directory_unavailable' => 'Staff access verification is temporarily unavailable. Contact the APES IT Administrator.',
         'email_conflict' => 'An account with this email already exists. Use a different Cloudron or work email for staff access.',
         'local_account' => 'This email belongs to a public account. Staff sign in with Cloudron using a separate account; keep your public account for personal use.',
-        'subject_email_mismatch' => 'This Cloudron username is already linked to a different email address. Ask an administrator to confirm the account before signing in.',
+        'subject_email_mismatch' => 'This Cloudron username is already linked to a different email address. Contact the APES IT Administrator.',
         'step_up_mismatch' => 'Staff re-authentication must complete with the same Cloudron account that started the confirmation.',
     ],
 
@@ -132,8 +132,8 @@ return [
 
     'staff_login' => [
         'title' => 'Staff Login | MyAPES Account',
-        'heading' => 'Staff Login',
-        'intro' => 'APES staff and administrators sign in via APES Cloudron.',
+        'heading' => 'Sign in with your APES staff account',
+        'intro' => 'Staff sign-in uses Cloudron for your APES organisation account.',
         'local_qa_note' => 'Local QA mode: use seeded staff/admin credentials to sign in directly.',
         'local_demo_note' => 'Local demo accounts: use the demo email and password from the Herd demo data guide.',
         'local_submit' => 'Local Staff Login',

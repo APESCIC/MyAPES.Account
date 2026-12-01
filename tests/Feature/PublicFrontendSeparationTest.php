@@ -51,8 +51,17 @@ class PublicFrontendSeparationTest extends TestCase
     {
         $this->get(route('staff.login'))
             ->assertOk()
+            ->assertSeeText(__('auth.staff_login.heading'))
+            ->assertSeeText(__('auth.staff_login.intro'))
             ->assertSee('Continue with APES Cloudron Login')
             ->assertSee('Local Staff Login');
+    }
+
+    public function test_public_login_does_not_mention_cloudron(): void
+    {
+        $this->get(route('public.login'))
+            ->assertOk()
+            ->assertDontSee('Cloudron');
     }
 
     public function test_production_staff_login_is_cloudron_only_and_rejects_local_password(): void
