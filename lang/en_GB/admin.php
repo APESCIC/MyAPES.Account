@@ -852,6 +852,11 @@ return [
             'no_changes' => 'No changes to save.',
             'yes' => 'Yes',
             'no' => 'No',
+            'directory_source' => [
+                'heading' => 'Staff directory source',
+                'intro' => 'Where staff group membership comes from. Change this only in the Cloudron app environment (MYAPES_DIRECTORY_SOURCE), not from this page.',
+                'field' => 'Current source',
+            ],
         ],
     ],
     'settings' => [

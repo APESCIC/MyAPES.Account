@@ -28,7 +28,8 @@ class AuthReadinessCommandTest extends TestCase
             'myapes.oidc.client_id' => 'oidc-client-id-canary',
             'myapes.oidc.client_secret' => 'oidc-client-secret-canary',
             'myapes.oidc.redirect_uri' => self::CALLBACK,
-            'myapes.oidc.scopes' => ['openid', 'profile', 'email'],
+            'myapes.oidc.scopes' => ['openid', 'profile', 'email', 'groups'],
+            'myapes.directory.source' => 'shadow',
             'myapes.ldap.bind_dn' => 'cn=ldap-bind-dn-canary,dc=cloudron',
             'myapes.ldap.bind_password' => 'ldap-bind-password-canary',
             'myapes.directory.required_groups' => [
@@ -511,7 +512,7 @@ class AuthReadinessCommandTest extends TestCase
             'code_challenge_methods_supported' => ['S256'],
             'token_endpoint_auth_methods_supported' => ['client_secret_basic'],
             'id_token_signing_alg_values_supported' => ['RS256'],
-            'scopes_supported' => ['openid', 'profile', 'email'],
+            'scopes_supported' => ['openid', 'profile', 'email', 'groups'],
         ];
     }
 
