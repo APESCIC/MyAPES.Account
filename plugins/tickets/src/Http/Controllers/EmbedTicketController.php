@@ -6,7 +6,10 @@ use App\Core\Accounts\AccountClassifier;
 use App\Core\BotProtection\BotProtection;
 use App\Core\Embed\EmbedPreviewToken;
 use App\Core\Embed\EmbedSessionToken;
+use App\Core\Embed\EmbedSubmissionGuard;
+use App\Core\Embed\EmbedSubmitToken;
 use App\Core\Embed\Middleware\ApplyEmbedFrameAncestors;
+use App\Core\Embed\OriginNormaliser;
 use App\Core\Embed\Support\EmbedParentOrigin;
 use App\Http\Controllers\Controller;
 use App\Rules\NotStaffEmail;
@@ -20,7 +23,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Plugins\Tickets\Embed\GuestTicketCreator;
@@ -154,6 +158,7 @@ class EmbedTicketController extends Controller
         BotProtection $botProtection,
         GuestTicketCreator $creator,
         AuditLogger $auditLogger,
+        EmbedSubmissionGuard $guard,
     ): RedirectResponse|Response {
         $form = $this->resolveForm($publicKey);
         if (! $form->acceptsSubmissions()) {
@@ -168,58 +173,78 @@ class EmbedTicketController extends Controller
 
         $this->rejectStaffUsingEmbedAsSelf($request);
 
-        $origin = EmbedParentOrigin::fromRequest($request);
-        $token = $request->input('embed_token');
-        if (! EmbedSessionToken::validFor($form, is_string($token) ? $token : null, $origin)) {
-            throw ValidationException::withMessages([
-                'embed_token' => __('tickets::embed.validation.token'),
-            ]);
+        $origin = EmbedParentOrigin::fromRequest($request) ?? '';
+        $adminUrl = route('admin.forms.show', [
+            'form' => 'tickets.embed.'.$form->id,
+            'tab' => 'embedding',
+        ]);
+
+        try {
+            $token = $request->input('embed_token');
+            if (! EmbedSessionToken::validFor($form, is_string($token) ? $token : null, $origin)) {
+                throw ValidationException::withMessages([
+                    'embed_token' => __('tickets::embed.validation.token'),
+                ]);
+            }
+
+            $submitToken = $request->input(EmbedSubmitToken::FIELD);
+            if (! EmbedSubmitToken::consume($form, is_string($submitToken) ? $submitToken : null, $origin)) {
+                throw ValidationException::withMessages([
+                    EmbedSubmitToken::FIELD => __('tickets::embed.validation.submit_token'),
+                ]);
+            }
+
+            $guard->consumeAttempt($request, $form, $adminUrl);
+
+            $services = $this->enabledServicesFor($form);
+            $serviceKeys = array_column($services, 'key');
+
+            $validated = $request->validate(array_merge(
+                ClientIdentityRules::nameAndDobRules(),
+                ClientIdentityRules::addressAndMobileRules(),
+                [
+                    'email' => ['required', 'string', 'email', 'max:255', new NotStaffEmail],
+                    'service' => ['required', 'string', Rule::in($serviceKeys)],
+                    'service_area' => ['required', 'string', 'max:64'],
+                    'subject' => ['required', 'string', 'max:255'],
+                    'priority' => ['required', 'string', Rule::in(TicketController::PUBLIC_CREATE_PRIORITIES)],
+                    'description' => ['required', 'string', 'max:10000'],
+                    'sub_category' => ['nullable', 'string', 'max:64'],
+                    'affected_website_key' => ['nullable', 'string', 'max:64'],
+                    'registration_consent' => ['accepted'],
+                    'embed_token' => ['required', 'string'],
+                    EmbedSubmitToken::FIELD => ['required', 'string'],
+                ],
+            ), array_merge(ClientIdentityRules::messages(), [
+                'registration_consent.accepted' => __('tickets::embed.validation.consent'),
+            ]));
+
+            $service = $validated['service'];
+            $definition = $this->ticketServices->for($service);
+            if (! in_array($validated['service_area'], $definition->serviceAreas, true)) {
+                throw ValidationException::withMessages([
+                    'service_area' => __('tickets::embed.validation.service_area'),
+                ]);
+            }
+
+            if ($form->spam_score_threshold !== null) {
+                $request->attributes->set('bot_protection.threshold_override', (float) $form->spam_score_threshold);
+            }
+            if ($form->honeypot_enabled === false) {
+                $request->attributes->set('bot_protection.skip_honeypot', true);
+            }
+            if ($form->min_fill_enabled === false) {
+                $request->attributes->set('bot_protection.skip_min_fill', true);
+            }
+
+            $botProtection->check($request, BotProtection::TICKET_EMBED);
+        } catch (ValidationException $exception) {
+            if (array_key_exists(BotProtection::ERROR_KEY, $exception->errors())) {
+                $guard->noteRefusal($form, 'bot', $adminUrl);
+            }
+
+            return $this->invalidSubmission($request, $form, $origin, $exception);
         }
-
-        $key = 'ticket-embed-submit|'.$form->id.'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 10)) {
-            throw ValidationException::withMessages([
-                'email' => __('tickets::embed.validation.throttled'),
-            ]);
-        }
-        RateLimiter::hit($key, 60);
-
-        $services = $this->enabledServicesFor($form);
-        $serviceKeys = array_column($services, 'key');
-
-        $validated = $request->validate(array_merge(
-            ClientIdentityRules::nameAndDobRules(),
-            ClientIdentityRules::addressAndMobileRules(),
-            [
-                'email' => ['required', 'string', 'email', 'max:255', new NotStaffEmail],
-                'service' => ['required', 'string', Rule::in($serviceKeys)],
-                'service_area' => ['required', 'string', 'max:64'],
-                'subject' => ['required', 'string', 'max:255'],
-                'priority' => ['required', 'string', Rule::in(TicketController::PUBLIC_CREATE_PRIORITIES)],
-                'description' => ['required', 'string', 'max:10000'],
-                'sub_category' => ['nullable', 'string', 'max:64'],
-                'affected_website_key' => ['nullable', 'string', 'max:64'],
-                'registration_consent' => ['accepted'],
-                'embed_token' => ['required', 'string'],
-            ],
-        ), array_merge(ClientIdentityRules::messages(), [
-            'registration_consent.accepted' => __('tickets::public.validation.consent_required'),
-        ]));
-
-        $service = $validated['service'];
-        $definition = $this->ticketServices->for($service);
-        if (! in_array($validated['service_area'], $definition->serviceAreas, true)) {
-            throw ValidationException::withMessages([
-                'service_area' => __('tickets::embed.validation.service_area'),
-            ]);
-        }
-
-        // Per-form spam threshold overrides the Integrations default for this action (#687).
-        if ($form->spam_score_threshold !== null) {
-            $request->attributes->set('bot_protection.threshold_override', (float) $form->spam_score_threshold);
-        }
-
-        $botProtection->check($request, BotProtection::TICKET_EMBED);
 
         $ticket = $creator->createUnverified($form, [
             'name' => PersonName::display($validated['first_name'], $validated['last_name']),
@@ -231,13 +256,15 @@ class EmbedTicketController extends Controller
             'priority' => $validated['priority'],
             'sub_category' => $validated['sub_category'] ?? null,
             'affected_website_key' => $validated['affected_website_key'] ?? null,
+            'source_origin' => $origin,
+            'source_website' => OriginNormaliser::websiteLabel($origin),
         ], $auditLogger);
 
         return response()
             ->view('tickets::embed.success', [
                 'form' => $form,
                 'ticket' => $ticket,
-                'parentOrigin' => $origin ?? '',
+                'parentOrigin' => $origin,
             ]);
     }
 
@@ -287,8 +314,42 @@ class EmbedTicketController extends Controller
                 ? $this->categories->websites('apes-cic')
                 : [],
             'privacyNoticeUrl' => PrivacyNotice::url(),
-            'privacyOpensExternally' => PrivacyNotice::opensExternally(),
+            'privacyOpensExternally' => true,
+            'submitToken' => $preview || $origin === ''
+                ? ''
+                : EmbedSubmitToken::mint($form, $origin),
         ];
+    }
+
+    private function invalidSubmission(
+        Request $request,
+        TicketEmbedForm $form,
+        string $origin,
+        ValidationException $exception,
+    ): Response {
+        $request->session()->put('_old_input', $request->except([
+            '_token',
+            'embed_token',
+            EmbedSubmitToken::FIELD,
+            'preview_token',
+            BotProtection::TOKEN_FIELD,
+            BotProtection::HONEYPOT_FIELD,
+        ]));
+
+        $errors = new ViewErrorBag;
+        $errors->put('default', new MessageBag($exception->errors()));
+        view()->share('errors', $errors);
+
+        $storeRoute = $request->routeIs('embed.forms.store') ? 'embed.forms.store' : 'tickets.embed.store';
+
+        return response()->view('tickets::embed.form', $this->formViewData(
+            $request,
+            $form,
+            (string) $request->input('embed_token', ''),
+            preview: false,
+            storeUrl: route($storeRoute, $form->public_key),
+            origin: $origin,
+        ), 422);
     }
 
     /**

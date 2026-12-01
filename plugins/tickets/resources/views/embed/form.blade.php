@@ -14,33 +14,37 @@
     @endif
     <h1>{{ __('tickets::embed.title') }}</h1>
     @if ($errors->any())
-        <div class="alert alert-danger" role="alert">
+        <div class="alert alert-danger" id="embed-error-summary" role="alert" tabindex="-1" aria-labelledby="embed-error-heading">
+            <h2 id="embed-error-heading">{{ __('tickets::embed.errors_heading') }}</h2>
             <ul>
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                @foreach ($errors->getMessages() as $field => $messages)
+                    @foreach ($messages as $message)
+                        <li><a href="#{{ $field }}">{{ $message }}</a></li>
+                    @endforeach
                 @endforeach
             </ul>
         </div>
     @endif
 
-    <form method="post" action="{{ $storeUrl }}" data-myapes-embed-form data-ticket-create-form data-open-ticket-combined novalidate>
-        @csrf
+    <form id="embed-form" method="post" action="{{ $storeUrl }}" data-myapes-embed-form data-ticket-create-form data-open-ticket-combined data-embed-credentials="omit" novalidate>
         @if ($preview)
+            @csrf
             <input type="hidden" name="preview_token" value="{{ $token }}">
             <input type="hidden" name="theme_skin" value="{{ $themeSkin }}">
             <input type="hidden" name="theme_mode" value="{{ $themeMode }}">
             <input type="hidden" name="confirmation_text" value="{{ $shownConfirmation }}">
             <input type="hidden" name="consent_text" value="{{ $shownConsent }}">
         @else
-            <input type="hidden" name="embed_token" value="{{ $token }}">
-            <input type="hidden" name="parent_origin" value="{{ $parentOrigin }}">
+            <input type="hidden" id="embed_token" name="embed_token" value="{{ $token }}">
+            <input type="hidden" id="embed_submit_token" name="embed_submit_token" value="{{ $submitToken ?? '' }}">
+            <input type="hidden" id="parent_origin" name="parent_origin" value="{{ $parentOrigin }}">
         @endif
 
         <fieldset>
             <legend>{{ __('tickets::public.profile_heading') }}</legend>
             <p>
                 <label for="first_name">{{ __('tickets::public.fields.first_name') }}</label>
-                <input id="first_name" name="first_name" value="{{ old('first_name') }}" autocomplete="given-name" required maxlength="255">
+                <input id="first_name" name="first_name" value="{{ old('first_name') }}" autocomplete="given-name" required maxlength="255" @error('first_name') aria-invalid="true" @enderror>
             </p>
             <p>
                 <label for="last_name">{{ __('tickets::public.fields.last_name') }}</label>
@@ -53,7 +57,7 @@
             </p>
             <p>
                 <label for="email">{{ __('tickets::public.fields.email') }}</label>
-                <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255">
+                <input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required maxlength="255" @error('email') aria-invalid="true" @enderror>
             </p>
             <p>
                 <label for="mobile_number">{{ __('tickets::public.fields.mobile_number') }}</label>
@@ -128,11 +132,11 @@
         </p>
         <p>
             <label for="subject">{{ __('tickets::ui.index.blade.subject') }}</label>
-            <input id="subject" name="subject" value="{{ old('subject') }}" required maxlength="255">
+            <input id="subject" name="subject" value="{{ old('subject') }}" required maxlength="255" @error('subject') aria-invalid="true" @enderror>
         </p>
         <p>
             <label for="description">{{ __('tickets::ui.index.blade.description') }}</label>
-            <textarea id="description" name="description" rows="6" required maxlength="10000">{{ old('description') }}</textarea>
+            <textarea id="description" name="description" rows="6" required maxlength="10000" @error('description') aria-invalid="true" @enderror>{{ old('description') }}</textarea>
         </p>
         <fieldset>
             <legend>{{ __('tickets::public.consent_legend') }}</legend>
@@ -145,32 +149,39 @@
                         value="1"
                         @checked(old('registration_consent'))
                         required
+                        @error('registration_consent') aria-invalid="true" @enderror
                     >
                     <span>
                         @if (filled($shownConsent))
                             {{ $shownConsent }}
-                        @else
-                            {{ __('tickets::public.consent_prefix') }}
-                            <a href="{{ route('terms') }}">{{ __('tickets::public.terms_of_use') }}</a>
-                            {{ __('tickets::public.consent_and') }}
-                            <a
-                                href="{{ $privacyNoticeUrl }}"
-                                @if ($privacyOpensExternally) target="_blank" rel="noopener noreferrer" @endif
-                            >{{ __('tickets::public.privacy_notice') }}</a>.
                         @endif
+                        {{ __('tickets::embed.consent_body') }}
+                        <a href="{{ $privacyNoticeUrl }}" target="_blank" rel="noopener noreferrer">{{ __('tickets::embed.privacy_link') }}</a>.
+                        @unless ($preview)
+                            {{ __('tickets::embed.recaptcha_note') }}
+                        @endunless
                     </span>
                 </label>
             </p>
         </fieldset>
 
         @unless ($preview)
-            <x-bot-protection :form="\App\Core\BotProtection\BotProtection::TICKET_EMBED" />
+            <div id="bot_protection">
+                <x-bot-protection :form="\App\Core\BotProtection\BotProtection::TICKET_EMBED" />
+            </div>
         @endunless
 
         <p>
             <button type="submit">{{ __('tickets::embed.submit') }}</button>
         </p>
     </form>
+
+    @if ($errors->any())
+        @push('embed_events')
+            var summary = document.getElementById('embed-error-summary');
+            if (summary) summary.focus();
+        @endpush
+    @endif
 
     @push('scripts')
         @include('tickets::public.combined-form-script', [

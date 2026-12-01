@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Core\Accounts\User;
 use App\Core\BotProtection\BotProtection;
+use App\Core\Embed\EmbedSubmitToken;
 use App\Services\AuthorizationProfile;
 use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -259,6 +260,7 @@ class TicketEmbedFormTest extends TestCase
     {
         return array_merge([
             'embed_token' => $token,
+            'embed_submit_token' => EmbedSubmitToken::mint($this->form, 'https://www.apes.org.uk'),
             'parent_origin' => 'https://www.apes.org.uk',
             'first_name' => 'Guest',
             'last_name' => 'User',
