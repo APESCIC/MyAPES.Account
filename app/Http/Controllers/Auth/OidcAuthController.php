@@ -321,6 +321,7 @@ class OidcAuthController extends Controller
     public function logout(
         Request $request,
         AuditLogger $auditLogger,
+        OidcIdentityProvider $identityProvider,
         OidcReauthenticationCookie $reauthenticationCookie,
     ): RedirectResponse {
         /** @var User|null $user */
@@ -330,6 +331,11 @@ class OidcAuthController extends Controller
         if ($user !== null) {
             $auditLogger->record('auth.logout', $user, $user);
         }
+
+        $refreshToken = $request->session()->get(OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY);
+        $identityProvider->revokeRefreshToken(
+            is_string($refreshToken) ? $refreshToken : null,
+        );
 
         Auth::logout();
         $request->session()->invalidate();

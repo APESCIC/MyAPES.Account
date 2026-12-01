@@ -2,13 +2,18 @@
 
 namespace App\Http\Middleware;
 
+use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
+use App\Core\Auth\Contracts\DirectoryGroupSource;
+use App\Core\Auth\DirectorySource;
 use App\Exceptions\DirectoryIdentityNotFound;
 use App\Exceptions\DirectoryUnavailable;
+use App\Exceptions\OidcProviderException;
+use App\Exceptions\OidcTokenInvalidException;
+use App\Http\Cookies\OidcReauthenticationCookie;
 use App\Services\AuditLogger;
 use App\Services\DirectoryRoleSynchronizer;
 use App\Services\DirectoryUserSynchronizer;
-use App\Services\LdapGroupResolver;
 use App\Services\SessionAuthorizationContext;
 use Closure;
 use Illuminate\Http\Request;
@@ -21,10 +26,12 @@ class RevalidateDirectoryAccess
     public const SESSION_KEY = SessionAuthorizationContext::DIRECTORY_VALIDATED_AT_KEY;
 
     public function __construct(
-        private readonly LdapGroupResolver $directory,
+        private readonly DirectoryGroupSource $directoryGroups,
+        private readonly OidcIdentityProvider $identityProvider,
         private readonly DirectoryRoleSynchronizer $roles,
         private readonly SessionAuthorizationContext $authorizationContext,
         private readonly AuditLogger $auditLogger,
+        private readonly OidcReauthenticationCookie $reauthenticationCookie,
     ) {}
 
     /**
@@ -46,8 +53,33 @@ class RevalidateDirectoryAccess
             return $next($request);
         }
 
+        $source = DirectorySource::configured() ?? DirectorySource::Shadow;
+        $identity = null;
+
+        if ($source !== DirectorySource::Ldap) {
+            $refreshToken = $request->session()->get(OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY);
+
+            if (! is_string($refreshToken) || trim($refreshToken) === '') {
+                if ($source === DirectorySource::Oidc) {
+                    return $this->revoke($request, $user, 'refresh_token_missing');
+                }
+            } else {
+                try {
+                    $identity = $this->identityProvider->refreshDirectoryIdentity($refreshToken);
+                } catch (OidcTokenInvalidException) {
+                    return $this->revoke($request, $user, 'invalid_grant');
+                } catch (OidcProviderException) {
+                    $this->auditLogger->record('auth.directory_unavailable', $user, $user, [
+                        'reason' => 'oidc_provider_unavailable',
+                    ]);
+
+                    abort(503, __('auth.oidc.directory_unavailable'));
+                }
+            }
+        }
+
         try {
-            $groups = $this->directory->resolveByEmail($user->email);
+            $groups = $this->directoryGroups->resolveByEmail($user->email, $identity);
         } catch (DirectoryIdentityNotFound) {
             return $this->revoke($request, $user, 'identity_not_found');
         } catch (DirectoryUnavailable) {
@@ -145,16 +177,23 @@ class RevalidateDirectoryAccess
             'reason' => $reason,
         ]);
 
+        $refreshToken = $request->session()->get(OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY);
+        $this->identityProvider->revokeRefreshToken(
+            is_string($refreshToken) ? $refreshToken : null,
+        );
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
         if ($request->expectsJson()) {
-            return response()->json(['message' => 'Unauthenticated.'], 401);
+            return response()->json(['message' => 'Unauthenticated.'], 401)
+                ->withCookie($this->reauthenticationCookie->mark());
         }
 
         return redirect()
             ->route('staff.login')
-            ->withErrors(['staff' => 'Your Cloudron account no longer has MyAPES staff access.']);
+            ->withErrors(['staff' => 'Your Cloudron account no longer has MyAPES staff access.'])
+            ->withCookie($this->reauthenticationCookie->mark());
     }
 }
