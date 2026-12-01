@@ -1172,7 +1172,7 @@ jobs:
             echo "- Failure scope: \`${FAILURE_SCOPE}\`"
             echo "- Rollback required: \`${ROLLBACK_REQUIRED}\`"
             echo ""
-            echo "Check the Extract and activate uploaded release step for sanitized authorization preflight sub-reasons such as \`directory_readiness/ldap_groups:required_group_missing\`."
+            echo "Check the Extract and activate uploaded release step for sanitized authorization preflight sub-reasons. LDAP mode examples: \`directory_readiness/ldap_groups:required_group_missing\`. OIDC mode examples: \`oidc_discovery/groups_scope_missing\`, \`oidc_discovery/groups_claim_missing\`, or \`directory_readiness/oidc_discovery:groups_claim_missing\`."
           } >> "$GITHUB_STEP_SUMMARY"
 
           case "$FAILURE_SCOPE" in

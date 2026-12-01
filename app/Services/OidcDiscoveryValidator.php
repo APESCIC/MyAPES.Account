@@ -71,6 +71,17 @@ class OidcDiscoveryValidator
     }
 
     /**
+     * Extra discovery checks when directory source is OIDC (groups come from claims).
+     *
+     * @param  array<string, mixed>  $metadata
+     */
+    public function requireGroupsSupport(array $metadata): void
+    {
+        $this->requireMetadataValue($metadata, 'scopes_supported', 'groups', 'groups_scope_missing');
+        $this->requireMetadataValue($metadata, 'claims_supported', 'groups', 'groups_claim_missing');
+    }
+
+    /**
      * @param  array<string, mixed>  $metadata
      */
     private function requireMetadataValue(

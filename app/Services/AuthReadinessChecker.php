@@ -45,7 +45,7 @@ class AuthReadinessChecker
             throw new AuthReadinessException('oidc_configuration', 'required_scope_missing');
         }
 
-        $this->discovery->validate($issuer);
+        $metadata = $this->discovery->validate($issuer);
 
         $groups = $this->configuredGroups();
         $required = array_keys(DirectoryImmutableMappings::all());
@@ -56,6 +56,8 @@ class AuthReadinessChecker
         }
 
         if ($source === DirectorySource::Oidc) {
+            $this->discovery->requireGroupsSupport($metadata);
+
             return count($groups);
         }
 

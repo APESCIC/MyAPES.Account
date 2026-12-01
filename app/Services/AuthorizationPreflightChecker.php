@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Core\Accounts\User;
+use App\Core\Auth\DirectorySource;
 use App\Exceptions\AuthorizationLifecycleException;
 use App\Exceptions\AuthReadinessException;
 use App\Exceptions\DirectoryIdentityNotFound;
@@ -99,6 +101,10 @@ class AuthorizationPreflightChecker
 
     private function eligibleOidcAdministrators(): int
     {
+        if (DirectorySource::configured() === DirectorySource::Oidc) {
+            return $this->eligibleOidcAdministratorsFromAppRoles();
+        }
+
         $candidates = DB::table('users')
             ->select(['id', 'email'])
             ->whereNotNull('oidc_sub')
@@ -133,6 +139,30 @@ class AuthorizationPreflightChecker
                 $eligible += 1;
             }
         }
+
+        if ($eligible < 1) {
+            throw new AuthorizationLifecycleException(
+                'administrator_unavailable',
+            );
+        }
+
+        return $eligible;
+    }
+
+    private function eligibleOidcAdministratorsFromAppRoles(): int
+    {
+        // OIDC mode must not call LDAP. Count linked administrators from the
+        // app authorization state (legacy access level / protected role).
+        $query = User::query()
+            ->whereNotNull('oidc_sub')
+            ->whereRaw("TRIM(oidc_sub) <> ''")
+            ->withAccessLevels(User::adminAccessLevels());
+
+        if (Schema::hasColumn('users', 'suspended_at')) {
+            $query->whereNull('suspended_at');
+        }
+
+        $eligible = $query->count();
 
         if ($eligible < 1) {
             throw new AuthorizationLifecycleException(
