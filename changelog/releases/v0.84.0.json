@@ -1,0 +1,59 @@
+{
+    "version": "0.84.0",
+    "date": "2026-12-01",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Embeddable forms and preview",
+    "summary": "Any ticket form that supports it can be made embeddable from Admin → Forms, with embed code, a live preview, and stronger cross-site security. Existing v0.69.0 embed snippets keep working.",
+    "changes": [
+        "Move the shared embed engine into Core with new /embed/forms paths while keeping /embed/tickets aliases and old public keys working.",
+        "Add an Embedding tab on embeddable forms: Make embeddable, allowed websites (exact https only), pause, theme (Glassy with light, dark or match device), and live desktop/mobile preview that saves nothing.",
+        "Give website editors a script snippet (auto-resize) and an iframe fallback with copy buttons; admins can rotate the public key.",
+        "Harden embeds with per-form frame-ancestors, token CORS, one-time submit tokens without third-party cookies, BotProtection, throttles and a daily cap.",
+        "Require UK GDPR consent naming APES CIC, store consent and source website, and show where a submission came from on staff tickets and the Submissions filter.",
+        "Audit embedding changes with before and after values and actor capacity; never log keys or secrets. Add wiki, Admin and staff Help for embedding forms."
+    ],
+    "affected_areas": [
+        "Admin → Forms → Embedding",
+        "Public embed forms and loaders",
+        "Open a ticket guest embeds",
+        "Privacy notice and Help",
+        "Audit log",
+        "Wiki"
+    ],
+    "categories": [
+        "added",
+        "changed",
+        "security"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new embeddable-forms feature and Core embed engine; existing v0.69.0 public keys and ticket embed URLs remain compatible.",
+    "validation": [
+        "PHPUnit full suite (3777 tests) including Forms embed suites, TicketEmbedFormTest and architecture rules.",
+        "npm run test:frontend (83 tests) including loader and copy-snippet coverage.",
+        "Herd preview at https://myapes-account.test.",
+        "composer milestone:bump -- v0.84.0 --check and myapes:changelog-validate against origin/main."
+    ],
+    "known_limitations": [
+        "Only ticket form copies are embeddable at first; other hub forms show Not embeddable yet.",
+        "Theme UI offers Glassy only until Jungle ships as a product theme.",
+        "Staff-only create forms stay out of embedding."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.83.0). Embedding columns and Core embed routes can remain; old ticket snippets keep working on either version while aliases exist.",
+    "provenance": "Milestone v0.84.0 Embeddable forms and preview, Epic #1003, pull request #1079.",
+    "references": [
+        {
+            "label": "Issue #1003",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1003"
+        },
+        {
+            "label": "Pull request #1079",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1079"
+        }
+    ],
+    "slug": "release-v0-84-0",
+    "previous_version": "0.83.0"
+}
