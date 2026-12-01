@@ -727,8 +727,8 @@ final class WorkspaceNavigation
         }
 
         // Panel-switch quick actions retired with the Staff|Admin chrome (#1045).
+        // View site removed in #1084; member-menu staff/admin switch remains #1056.
 
-        $actions[] = new QuickAction('view-site', __('workspace.header.view_site'), route('home'), 'external-link', '', $this->words('workspace.keywords.view_site'));
         $actions[] = new QuickAction('account', __('workspace.quick.your_account'), route('account.show'), 'circle-user-round', '', $this->words('workspace.keywords.profile'));
         $actions[] = new QuickAction('tour.restart', __('tour.restart'), route('dashboard', [GuidedTour::RESTART_QUERY => 1]), 'compass', '', $this->words('tour.keywords'));
 

@@ -246,7 +246,7 @@ class WorkspaceNavigationTest extends TestCase
                 }
             }
 
-            $this->assertContains('view-site', $keys);
+            $this->assertNotContains('view-site', $keys);
             $this->assertContains('account', $keys);
             $this->assertNotContains('switch.admin', $keys, $persona);
             $this->assertNotContains('switch.staff', $keys, 'The current panel is never offered as a switch.');
