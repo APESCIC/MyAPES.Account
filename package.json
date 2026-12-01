@@ -6,7 +6,7 @@
         "build": "vite build",
         "dev": "vite",
         "test:change-log": "node --test resources/js/change-log.test.js",
-        "test:workspace": "node --test resources/js/workspace/command-palette.test.js resources/js/workspace/dialog-focus.test.js resources/js/workspace/toasts.test.js resources/js/workspace/form-actions.test.js resources/js/workspace/rich-text-editor.test.js resources/js/workspace/guided-tour.test.js resources/js/workspace/file-upload.test.js resources/js/tickets/owner-picker.test.js resources/js/bot-protection.test.js resources/js/staff/message-filter.test.js resources/js/push/same-origin.test.js resources/js/push/client.test.js resources/js/push/soft-prompt.test.js resources/push/service-worker-handlers.test.mjs",
+        "test:workspace": "node --test resources/js/workspace/command-palette.test.js resources/js/workspace/dialog-focus.test.js resources/js/workspace/toasts.test.js resources/js/workspace/form-actions.test.js resources/js/workspace/rich-text-editor.test.js resources/js/workspace/guided-tour.test.js resources/js/workspace/file-upload.test.js resources/js/tickets/owner-picker.test.js resources/js/bot-protection.test.js resources/js/staff/message-filter.test.js resources/js/push/same-origin.test.js resources/js/push/client.test.js resources/js/push/soft-prompt.test.js resources/js/embed/loader.test.js resources/js/embed/copy-snippet.test.js resources/push/service-worker-handlers.test.mjs",
         "test:push-smoke": "node scripts/test/push-smoke.mjs",
         "test:frontend": "npm run test:local-dev && npm run test:change-log && npm run test:workspace",
         "test:local-dev": "node --test scripts/local/dev-runner.test.mjs",

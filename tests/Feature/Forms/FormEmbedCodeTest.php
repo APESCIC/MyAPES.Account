@@ -72,8 +72,8 @@ class FormEmbedCodeTest extends TestCase
         $this->assertStringContainsString('<button type="button" data-copy-snippet="embed-iframe-snippet">', $html);
         $this->assertStringContainsString('id="embed-copy-live"', $html);
         $this->assertStringContainsString('aria-live="polite"', $html);
-        $this->assertStringContainsString(json_encode(__('admin.forms.embedding.copied')), $html);
-        $this->assertStringContainsString('live.textContent = copied', $html);
+        $this->assertStringContainsString('data-copied="'.e(__('admin.forms.embedding.copied')).'"', $html);
+        $this->assertStringNotContainsString('navigator.clipboard', $html);
     }
 
     public function test_only_admins_can_rotate_and_the_old_key_is_refused(): void

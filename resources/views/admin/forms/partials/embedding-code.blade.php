@@ -7,7 +7,7 @@
     <h3 id="embed-code-heading">{{ __('admin.forms.embedding.code_heading') }}</h3>
     <p class="muted">{{ __('admin.forms.embedding.code_help') }}</p>
 
-    <p id="embed-copy-live" class="visually-hidden" aria-live="polite"></p>
+    <p id="embed-copy-live" class="visually-hidden" aria-live="polite" data-copied="{{ __('admin.forms.embedding.copied') }}"></p>
 
     <label for="embed-script-snippet">{{ __('admin.forms.embedding.script_label') }}</label>
     <textarea id="embed-script-snippet" readonly rows="4">{{ $scriptSnippet }}</textarea>
@@ -25,32 +25,3 @@
         </form>
     @endif
 </section>
-
-<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
-    (function () {
-        var copied = @json(__('admin.forms.embedding.copied'));
-        var live = document.getElementById('embed-copy-live');
-        document.querySelectorAll('[data-copy-snippet]').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var source = document.getElementById(button.getAttribute('data-copy-snippet'));
-                if (!source || !live) {
-                    return;
-                }
-                var announce = function () {
-                    live.textContent = copied;
-                };
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(source.value).then(announce).catch(function () {
-                        source.focus();
-                        source.select();
-                        announce();
-                    });
-                    return;
-                }
-                source.focus();
-                source.select();
-                announce();
-            });
-        });
-    })();
-</script>

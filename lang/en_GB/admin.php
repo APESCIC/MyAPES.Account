@@ -597,11 +597,6 @@ return [
             'paused' => 'Paused',
             'draft' => 'Draft',
         ],
-        'embedding' => [
-            'yes' => 'Embeddable',
-            'no' => 'Not embeddable',
-            'external' => 'External',
-        ],
         'tabs' => [
             'label' => 'Form sections',
             'overview' => 'Overview',
@@ -719,6 +714,9 @@ return [
             ],
         ],
         'embedding' => [
+            'yes' => 'Embeddable',
+            'no' => 'Not embeddable',
+            'external' => 'External',
             'not_yet' => 'Not embeddable yet',
             'intro' => 'Choose where this form can appear, and pause it without losing those websites.',
             'make_embeddable' => 'Make embeddable',
