@@ -35,7 +35,9 @@
     --shadow-sg-primary: 0 6px 18px rgba(16, 116, 129, 0.27); /* Newsroom rgba(0,110,112,.27) */
     --shadow-sg-active: 0 4px 14px rgba(12, 93, 104, 0.12); /* Newsroom rgba(0,83,90,.12) */
     --shadow-sg-dialog: 0 24px 60px rgba(18, 38, 44, 0.25); /* Newsroom rgba(0,53,58,.25) */
-    --container-panel: 70rem;
+    /* Full-width content with a small side margin (#1087); no 70rem cap. */
+    --container-panel: none;
+    --sg-content-gutter: 1rem; /* 16px under 1280px */
     --text-panel-title: 1.75rem;
     --text-panel-title--line-height: 2.125rem;
 }
@@ -56,13 +58,15 @@
     --sg-drawer-surface: rgba(255, 255, 255, 0.98);
     --sg-dialog-surface: rgba(255, 255, 255, 0.92);
     --sg-dock-surface: rgba(255, 255, 255, 0.5);
-    --sg-field-surface: rgba(255, 255, 255, 0.82);
+    /* Solid field surface for WCAG AA contrast (#1086). */
+    --sg-field-surface: #ffffff;
+    --sg-field-placeholder: #40676a;
     --sg-hover: rgba(255, 255, 255, 0.5);
     --sg-switch-surface: rgba(255, 255, 255, 0.4);
     --sg-active-surface: var(--color-sg-white);
     --sg-edge: rgba(255, 255, 255, 0.85);
     --sg-line: rgba(16, 116, 129, 0.16);
-    --sg-line-strong: rgba(16, 116, 129, 0.3);
+    --sg-line-strong: #5a8589;
     --sg-overlay: rgba(18, 38, 44, 0.35);
     --sg-primary: var(--color-sg-teal);
     --sg-primary-hover: var(--color-sg-teal-dark);
@@ -121,13 +125,14 @@
     --sg-drawer-surface: rgba(14, 30, 35, 0.98);
     --sg-dialog-surface: rgba(14, 30, 35, 0.94);
     --sg-dock-surface: rgba(255, 255, 255, 0.06);
-    --sg-field-surface: rgba(10, 24, 28, 0.7);
+    --sg-field-surface: #0e1e23;
+    --sg-field-placeholder: #a9cbd0;
     --sg-hover: rgba(255, 255, 255, 0.08);
     --sg-switch-surface: rgba(255, 255, 255, 0.06);
     --sg-active-surface: rgba(255, 255, 255, 0.12);
     --sg-edge: rgba(255, 255, 255, 0.12);
     --sg-line: rgba(127, 211, 221, 0.18);
-    --sg-line-strong: rgba(127, 211, 221, 0.32);
+    --sg-line-strong: #7aa8ae;
     --sg-overlay: rgba(3, 10, 12, 0.6);
     --sg-primary: var(--color-sg-accent);
     --sg-primary-hover: var(--color-sg-teal-dark);
@@ -199,20 +204,34 @@
 
 .sg-content {
     width: 100%;
-    max-width: var(--container-panel);
-    margin-inline: auto;
-    padding: 1rem 1rem 4rem;
+    max-width: none;
+    margin-inline: 0;
+    /* 16px side margin under 1280px (#1087). */
+    padding: 1rem var(--sg-content-gutter, 1rem) 4rem;
+    box-sizing: border-box;
 }
 
-@media (min-width: 40rem) {
-    .sg-content {
-        padding-inline: 1.5rem;
+@media (min-width: 80rem) {
+    .workspace-shell {
+        --sg-content-gutter: 1.5rem; /* 24px from 1280px */
     }
-}
 
-@media (min-width: 64rem) {
     .sg-content {
-        padding: 1.5rem 2rem 4rem;
+        padding: 1.5rem var(--sg-content-gutter) 4rem;
+    }
+
+    /* Long forms flow into columns on wide screens (#1087). */
+    .sg-content .stacked-form,
+    .sg-content form.grid-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        column-gap: 1.25rem;
+        align-items: start;
+    }
+
+    .sg-content .stacked-form > .actions,
+    .sg-content form.grid-form > .actions {
+        grid-column: 1 / -1;
     }
 }
 
@@ -976,8 +995,9 @@
     top: calc(100% + 0.35rem);
     right: 0;
     z-index: 80;
-    width: min(18rem, 92vw);
-    max-height: min(70vh, 32rem);
+    width: min(18rem, calc(100% - 1rem));
+    /* No inner scrollbar for Calm + Sign out in normal use (#1085); scroll only if taller than the viewport. */
+    max-height: min(90vh, 40rem);
     overflow-x: hidden;
     overflow-y: auto;
     border: 1px solid var(--sg-edge);
@@ -1140,6 +1160,7 @@
     border: 1px solid var(--sg-line);
     border-radius: 0.65rem;
     background: var(--sg-surface);
+    color: var(--color-sg-ink);
     cursor: pointer;
     text-align: left;
 }
