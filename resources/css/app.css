@@ -2383,6 +2383,12 @@ ol.stack {
     margin-block: 0 0.75rem;
 }
 
+.push-device__status {
+    margin-block: 0.5rem 0.25rem;
+    min-height: 1.35em;
+    color: var(--sg-ink, inherit);
+}
+
 .push-device__actions {
     display: flex;
     flex-wrap: wrap;

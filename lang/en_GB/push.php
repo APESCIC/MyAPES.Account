@@ -34,7 +34,9 @@ return [
         'status_subscribed' => 'Notifications are on for this device.',
         'status_turned_off' => 'Notifications are off for this device.',
         'status_dismissed' => 'You can turn on notifications later from your profile.',
+        'status_waiting' => 'Waiting for your browser…',
         'status_error' => 'Something went wrong while updating notifications. Try again.',
+        'status_unavailable' => 'Push is not available yet on this server.',
     ],
 
     'home_screen' => [

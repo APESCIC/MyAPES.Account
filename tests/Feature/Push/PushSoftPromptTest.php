@@ -40,7 +40,10 @@ class PushSoftPromptTest extends TestCase
             ->assertOk()
             ->assertSee('data-push-soft-prompt', false)
             ->assertSee(__('push.soft.not_now'), false)
-            ->assertSee(__('push.device.turn_on'), false);
+            ->assertSee(__('push.device.turn_on'), false)
+            ->assertSee('data-push-status', false)
+            ->assertSee('push-device__status', false)
+            ->assertDontSee('visually-hidden" role="status"', false);
     }
 
     public function test_profile_includes_the_device_control_without_dismiss(): void

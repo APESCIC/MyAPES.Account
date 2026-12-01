@@ -100,8 +100,23 @@ class PushNotificationsSettingsTest extends TestCase
             ->assertSee(VapidCredentials::STATUS_NOT_CONFIGURED, false);
 
         $html = $this->actingAs($this->admin)->get(route('account.privacy'))->assertOk()->getContent();
-        $this->assertStringContainsString(__('push.device.unavailable'), $html);
+        $this->assertStringContainsString(__('push.device.status_unavailable'), $html);
         $this->assertMatchesRegularExpression('/data-push-actions[^>]*hidden/', $html);
+    }
+
+    public function test_push_settings_show_readiness_checklist(): void
+    {
+        $page = $this->actingAs($this->admin)
+            ->get(route('admin.settings.show', 'push-notifications'))
+            ->assertOk();
+
+        $page->assertSee(__('admin.settings.push_notifications.readiness.heading'), false)
+            ->assertSee('data-push-readiness', false)
+            ->assertSee('data-readiness="vapid"', false)
+            ->assertSee('data-readiness="service_worker"', false)
+            ->assertSee('data-readiness="queue"', false)
+            ->assertSee(__('admin.settings.push_notifications.readiness.vapid_missing'), false)
+            ->assertSee(__('admin.settings.push_notifications.readiness.service_worker_ok'), false);
     }
 
     public function test_pause_stops_pushes_and_is_audited(): void

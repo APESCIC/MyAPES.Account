@@ -17,11 +17,15 @@ export function initPushServiceWorker(doc = document, win = window) {
     navigator.serviceWorker
         .register(swUrl, { scope: '/', updateViaCache: 'none' })
         .then((registration) => {
-            registration.update().catch(() => {
-                // A failed update check does not block the current registration.
+            registration.update().catch((error) => {
+                if (typeof console !== 'undefined' && typeof console.error === 'function') {
+                    console.error('[push] service worker update check failed', error);
+                }
             });
         })
-        .catch(() => {
-            // Push stays optional when registration fails (unsupported browser, CSP, and so on).
+        .catch((error) => {
+            if (typeof console !== 'undefined' && typeof console.error === 'function') {
+                console.error('[push] service worker registration failed', error);
+            }
         });
 }

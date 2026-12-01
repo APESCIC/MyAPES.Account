@@ -24,6 +24,12 @@ const readConfig = (root) => {
     }
 };
 
+const logPushError = (context, error) => {
+    if (typeof console !== 'undefined' && typeof console.error === 'function') {
+        console.error(`[push] ${context}`, error);
+    }
+};
+
 const announceStatus = (root, message) => {
     const live = root.querySelector('[data-push-status]');
 
@@ -93,6 +99,11 @@ const refreshDeviceUi = async (root, win, nav, storage) => {
         return;
     }
 
+    if (config.available === false) {
+        setVisibleState(root, 'unavailable', config.messages);
+        return;
+    }
+
     const environment = detectPushEnvironment(win, nav);
     const permission = readNotificationPermission(win);
     let hasSubscription = false;
@@ -102,7 +113,8 @@ const refreshDeviceUi = async (root, win, nav, storage) => {
             const registration = await nav.serviceWorker.ready;
             const subscription = await readBrowserSubscription(registration);
             hasSubscription = subscription !== null;
-        } catch {
+        } catch (error) {
+            logPushError('failed to read browser subscription', error);
             hasSubscription = false;
         }
     }
@@ -146,6 +158,7 @@ export const bindPushDeviceRoot = (root, options = {}) => {
         }
 
         button.disabled = true;
+        setVisibleState(root, 'waiting', config.messages);
 
         try {
             const subscribeOptions = {
@@ -166,7 +179,8 @@ export const bindPushDeviceRoot = (root, options = {}) => {
             if (result.permission !== 'granted') {
                 announceStatus(root, config.messages?.blocked ?? config.messages?.default ?? '');
             }
-        } catch {
+        } catch (error) {
+            logPushError('subscribe after Turn on failed', error);
             announceStatus(root, config.messages?.error ?? config.messages?.default ?? '');
         } finally {
             await refresh();
@@ -193,7 +207,8 @@ export const bindPushDeviceRoot = (root, options = {}) => {
                 getRegistration: options.getRegistration,
             });
             announceStatus(root, config.messages?.turned_off ?? '');
-        } catch {
+        } catch (error) {
+            logPushError('unsubscribe after Turn off failed', error);
             announceStatus(root, config.messages?.error ?? '');
         } finally {
             await refresh();

@@ -3,6 +3,23 @@
     <p>{{ __('admin.settings.push_notifications.intro') }}</p>
 </section>
 
+<section class="panel" aria-labelledby="push-readiness-heading" data-push-readiness>
+    <h2 id="push-readiness-heading">{{ __('admin.settings.push_notifications.readiness.heading') }}</h2>
+    <p>{{ __('admin.settings.push_notifications.readiness.intro') }}</p>
+    <ul class="detail-list">
+        @foreach($readiness as $item)
+            <li data-readiness="{{ $item['key'] }}" data-readiness-state="{{ $item['ok'] ? 'ok' : 'missing' }}">
+                <span aria-hidden="true">{{ $item['ok'] ? '✓' : '✗' }}</span>
+                <span class="visually-hidden">{{ $item['ok'] ? __('admin.settings.push_notifications.readiness.ok') : __('admin.settings.push_notifications.readiness.missing') }}:</span>
+                {{ $item['message'] }}
+                @unless($item['ok'])
+                    <span class="muted" data-fixed-by="{{ $item['fixed_by'] }}">{{ __("admin.settings.push_notifications.readiness.fixed_by.{$item['fixed_by']}") }}</span>
+                @endunless
+            </li>
+        @endforeach
+    </ul>
+</section>
+
 <section class="panel" aria-labelledby="push-vapid-heading" data-push-vapid-status>
     <h2 id="push-vapid-heading">{{ __('admin.settings.push_notifications.vapid.heading') }}</h2>
     <p>{{ __('admin.settings.push_notifications.vapid.intro') }}</p>

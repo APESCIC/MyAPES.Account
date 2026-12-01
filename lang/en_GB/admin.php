@@ -883,6 +883,22 @@ return [
             'intro' => 'Set up web push keys, pause delivery, review anonymous stats and send a test to your own devices. Secret values are never shown again.',
             'subscriptions_warning' => 'Changing or clearing the VAPID keys removes every device subscription. Everyone must turn push on again on each device.',
             'subscriptions_confirm' => 'I understand that existing device subscriptions will be removed',
+            'readiness' => [
+                'heading' => 'Readiness',
+                'intro' => 'Whether the sign-in keys, service worker and queue are ready for web push.',
+                'ok' => 'Ready',
+                'missing' => 'Not ready',
+                'vapid_ok' => 'VAPID sign-in keys are configured.',
+                'vapid_missing' => 'VAPID sign-in keys are not set. Save or generate a key pair below.',
+                'service_worker_ok' => 'The service worker route (/sw.js) is registered.',
+                'service_worker_missing' => 'The service worker route is missing.',
+                'queue_ok' => 'Queue connection “:connection” is configured (Cloudron must run queue:work --queue=default,push).',
+                'queue_missing' => 'No queue connection is configured.',
+                'fixed_by' => [
+                    'admin' => 'Fix on this page.',
+                    'server' => 'Fix on the server.',
+                ],
+            ],
             'vapid' => [
                 'heading' => 'VAPID keys',
                 'intro' => 'Browsers need a public and private key pair to subscribe. Only a fingerprint of the public key is shown here.',
