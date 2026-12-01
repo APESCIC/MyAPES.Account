@@ -56,6 +56,10 @@
       .then(function (data) {
         var url = data.form_url + '?token=' + encodeURIComponent(data.token) +
           '&parent_origin=' + encodeURIComponent(window.location.origin);
+        var theme = el.getAttribute('data-theme');
+        if (theme) {
+          url += '&theme=' + encodeURIComponent(theme);
+        }
         iframe.src = url;
       })
       .catch(function () {
