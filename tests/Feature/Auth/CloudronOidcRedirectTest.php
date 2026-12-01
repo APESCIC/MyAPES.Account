@@ -24,7 +24,7 @@ class CloudronOidcRedirectTest extends TestCase
             'myapes.oidc.client_id' => 'test-client-id',
             'myapes.oidc.client_secret' => 'test-client-secret',
             'myapes.oidc.redirect_uri' => 'https://myaccount.myapes.me.uk/staff/auth/callback',
-            'myapes.oidc.scopes' => ['openid', 'profile', 'email'],
+            'myapes.oidc.scopes' => ['openid', 'profile', 'email', 'groups'],
         ]);
 
         Http::preventStrayRequests();
@@ -54,6 +54,7 @@ class CloudronOidcRedirectTest extends TestCase
         $this->assertContains('openid', explode(' ', (string) ($query['scope'] ?? '')));
         $this->assertContains('profile', explode(' ', (string) ($query['scope'] ?? '')));
         $this->assertContains('email', explode(' ', (string) ($query['scope'] ?? '')));
+        $this->assertContains('groups', explode(' ', (string) ($query['scope'] ?? '')));
         $this->assertNotEmpty($query['state'] ?? null);
         $this->assertNotEmpty($query['nonce'] ?? null);
 
@@ -108,7 +109,7 @@ class CloudronOidcRedirectTest extends TestCase
             'code_challenge_methods_supported' => ['S256'],
             'token_endpoint_auth_methods_supported' => ['client_secret_basic'],
             'id_token_signing_alg_values_supported' => ['RS256'],
-            'scopes_supported' => ['openid', 'profile', 'email'],
+            'scopes_supported' => ['openid', 'profile', 'email', 'groups'],
         ];
     }
 }

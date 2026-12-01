@@ -62,6 +62,8 @@ class JumbojettOidcIdentityProvider implements OidcIdentityProvider
                 subject: $subject,
                 email: $this->stringClaim($userInfo->email ?? null),
                 name: $this->stringClaim($userInfo->name ?? null),
+                groups: $this->groupClaims($userInfo->groups ?? null),
+                preferredUsername: $this->stringClaim($userInfo->preferred_username ?? null),
             );
         } catch (OidcProviderException $exception) {
             throw $exception;
@@ -112,6 +114,34 @@ class JumbojettOidcIdentityProvider implements OidcIdentityProvider
     private function stringClaim(mixed $value): ?string
     {
         return is_string($value) && trim($value) !== '' ? trim($value) : null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function groupClaims(mixed $value): array
+    {
+        if (! is_array($value)) {
+            return [];
+        }
+
+        $groups = [];
+
+        foreach ($value as $group) {
+            if (! is_string($group)) {
+                continue;
+            }
+
+            $normalized = strtolower(trim($group));
+
+            if ($normalized === '') {
+                continue;
+            }
+
+            $groups[$normalized] = $normalized;
+        }
+
+        return array_values($groups);
     }
 
     private function providerFailure(Throwable $exception): OidcProviderException

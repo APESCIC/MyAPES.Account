@@ -777,7 +777,7 @@ jobs:
               sys.exit("OIDC redirect verification used an unexpected response type.")
           if one("redirect_uri") != os.environ["CLOUDRON_OIDC_REDIRECT_URI"]:
               sys.exit("OIDC redirect verification used an unexpected callback.")
-          if not {"openid", "profile", "email"}.issubset(set(one("scope").split())):
+          if not {"openid", "profile", "email", "groups"}.issubset(set(one("scope").split())):
               sys.exit("OIDC redirect verification is missing a required scope.")
 
           one("client_id")
@@ -1106,7 +1106,7 @@ jobs:
               sys.exit("Restored OIDC verification used an unexpected response type.")
           if one("redirect_uri") != os.environ["CLOUDRON_OIDC_REDIRECT_URI"]:
               sys.exit("Restored OIDC verification used an unexpected callback.")
-          if not {"openid", "profile", "email"}.issubset(set(one("scope").split())):
+          if not {"openid", "profile", "email", "groups"}.issubset(set(one("scope").split())):
               sys.exit("Restored OIDC verification is missing a required scope.")
 
           one("client_id")

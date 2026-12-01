@@ -21,7 +21,7 @@ return [
             'OIDC_REDIRECT_URI',
             rtrim((string) env('CLOUDRON_APP_ORIGIN', ''), '/').'/staff/auth/callback'
         ),
-        'scopes' => $parseCsv(env('OIDC_SCOPES', 'openid,profile,email')),
+        'scopes' => $parseCsv(env('OIDC_SCOPES', 'openid,profile,email,groups')),
     ],
 
     'ldap' => [
