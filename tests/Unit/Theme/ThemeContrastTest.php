@@ -29,6 +29,11 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'warn on warn mist', 'foreground' => '#8a4b0b', 'background' => '#fdefd3', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'ok on ok mist', 'foreground' => '#11613b', 'background' => '#dcf5e7', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'info on info mist', 'foreground' => '#005b5d', 'background' => '#d5f4f5', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'ink on field surface', 'foreground' => '#12262c', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'placeholder on field surface', 'foreground' => '#40676a', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'field border on field surface', 'foreground' => '#5a8589', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
+                    ['label' => 'table heading muted on field', 'foreground' => '#40676a', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'help hint muted on base', 'foreground' => '#40676a', 'background' => '#d2f4fa', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
             'glassy-dark' => [
@@ -43,6 +48,10 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'warn on warn mist', 'foreground' => '#f6c98a', 'background' => '#0b1a1f', 'background_rgba' => 'rgba(138, 75, 11, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'ok on ok mist', 'foreground' => '#9ee0b8', 'background' => '#0b1a1f', 'background_rgba' => 'rgba(17, 97, 59, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'info on info mist', 'foreground' => '#9fe3e6', 'background' => '#0b1a1f', 'background_rgba' => 'rgba(16, 116, 129, 0.4)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'ink on field surface', 'foreground' => '#e3f6f9', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'placeholder on field surface', 'foreground' => '#a9cbd0', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'field border on field surface', 'foreground' => '#7aa8ae', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
+                    ['label' => 'calm label on menu panel', 'foreground' => '#e3f6f9', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
             'jungle-light' => [
@@ -58,6 +67,9 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'warn on warn mist', 'foreground' => '#7a4a0a', 'background' => '#f8ebd0', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'ok on ok mist', 'foreground' => '#165230', 'background' => '#d4edd9', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'info on info mist', 'foreground' => '#1a5c38', 'background' => '#d0e8da', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'ink on field surface', 'foreground' => '#142218', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'placeholder on field surface', 'foreground' => '#4a6350', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'field border on field surface', 'foreground' => '#4a7a58', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
                 ],
             ],
             'jungle-dark' => [
@@ -72,6 +84,10 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'warn on warn mist', 'foreground' => '#f6c98a', 'background' => '#0c1610', 'background_rgba' => 'rgba(122, 74, 10, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'ok on ok mist', 'foreground' => '#a6e0b8', 'background' => '#0c1610', 'background_rgba' => 'rgba(22, 82, 48, 0.5)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'info on info mist', 'foreground' => '#9ed4b4', 'background' => '#0c1610', 'background_rgba' => 'rgba(31, 107, 60, 0.42)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'ink on field surface', 'foreground' => '#eaf5e6', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'placeholder on field surface', 'foreground' => '#a8c4b0', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'field border on field surface', 'foreground' => '#6fa882', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
+                    ['label' => 'calm label on menu panel', 'foreground' => '#eaf5e6', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
         ];

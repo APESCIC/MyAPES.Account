@@ -36,8 +36,10 @@
 }
 
 [data-skin='jungle'] .workspace-shell {
+    --sg-field-surface: #ffffff;
+    --sg-field-placeholder: #4a6350;
     --sg-line: rgba(31, 107, 60, 0.18);
-    --sg-line-strong: rgba(31, 107, 60, 0.32);
+    --sg-line-strong: #4a7a58;
     --sg-overlay: rgba(20, 34, 24, 0.38);
     --sg-primary: var(--color-sg-teal);
     --sg-primary-hover: var(--color-sg-teal-dark);
@@ -78,13 +80,14 @@
     --sg-drawer-surface: rgba(8, 16, 12, 0.98);
     --sg-dialog-surface: rgba(8, 16, 12, 0.94);
     --sg-dock-surface: rgba(255, 255, 255, 0.06);
-    --sg-field-surface: rgba(8, 18, 12, 0.72);
+    --sg-field-surface: #0c1610;
+    --sg-field-placeholder: #a8c4b0;
     --sg-hover: rgba(255, 255, 255, 0.08);
     --sg-switch-surface: rgba(255, 255, 255, 0.06);
     --sg-active-surface: rgba(255, 255, 255, 0.12);
     --sg-edge: rgba(255, 255, 255, 0.12);
     --sg-line: rgba(125, 203, 150, 0.2);
-    --sg-line-strong: rgba(125, 203, 150, 0.34);
+    --sg-line-strong: #6fa882;
     --sg-overlay: rgba(2, 6, 4, 0.62);
     --sg-primary: var(--color-sg-accent);
     --sg-primary-hover: var(--color-sg-teal-dark);
