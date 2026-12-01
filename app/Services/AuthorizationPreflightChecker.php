@@ -152,11 +152,14 @@ class AuthorizationPreflightChecker
     private function eligibleOidcAdministratorsFromAppRoles(): int
     {
         // OIDC mode must not call LDAP. Count linked administrators from the
-        // app authorization state (legacy access level / protected role).
+        // Spatie protected role, not scalar access-level helpers.
         $query = User::query()
             ->whereNotNull('oidc_sub')
             ->whereRaw("TRIM(oidc_sub) <> ''")
-            ->withAccessLevels(User::adminAccessLevels());
+            ->whereHas(
+                'roles',
+                static fn ($roles) => $roles->where('name', AuthorizationProfile::ROLE_ADMINISTRATOR),
+            );
 
         if (Schema::hasColumn('users', 'suspended_at')) {
             $query->whereNull('suspended_at');
