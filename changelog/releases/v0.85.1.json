@@ -1,0 +1,60 @@
+{
+    "version": "0.85.1",
+    "date": "2026-12-01",
+    "channel": "stable",
+    "type": "patch",
+    "title": "UI fixes: push, notification box, scrollbars, contrast and full width",
+    "summary": "Patch for the live workspace UI: push notifications explain every state, the notification box is readable, View site is removed, pages no longer show nested or horizontal scrollbars, fields meet contrast on all four themes, and content spans the full width with a small side margin.",
+    "changes": [
+        "Push Turn on asks for permission and shows one short visible status for allowed, blocked, waiting, Home Screen and unsupported states, with an Admin readiness checklist for keys, the service worker and the queue.",
+        "The notification box opens under the bell on a solid opaque surface with the correct border token.",
+        "Remove the View site button from the page header and the command palette.",
+        "Remove nested and horizontal scrollbars from panels, tables and the member menu; tables wrap on narrow screens.",
+        "Content spans the full width with a 16px side margin under 1280px and 24px from 1280px; Help and legal pages follow the same rule.",
+        "Field surfaces, placeholders, headings and help text meet WCAG 2.2 AA on Glassy and Jungle in light and dark; ThemeContrastTest covers the new pairs.",
+        "PHPUnit layout guards fail when overflow or content-cap regressions return.",
+        "Review polish: Apple touch icon at the root asset, Account titles no longer doubled, Clients breadcrumb reads Staff then Clients, and each plugin settings page names its plugin."
+    ],
+    "affected_areas": [
+        "Push soft prompt and Account → Privacy → Notifications",
+        "Admin → Settings → Push notifications",
+        "Notification bell flyout",
+        "Workspace page header and command palette",
+        "Workspace shell layout and forms",
+        "Theme tokens (Glassy and Jungle)",
+        "Account settings tabs",
+        "Admin plugin settings pages"
+    ],
+    "categories": [
+        "fixed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "PATCH: bug fixes and small tweaks to the live v0.85.0 release, with no new features.",
+    "validation": [
+        "PHPUnit: PushSoftPromptTest, PushNotificationsSettingsTest, WorkspaceNavigationTest, ThemeContrastTest, LayoutOverflowGuardTest.",
+        "Frontend JS tests for push client helpers.",
+        "Herd preview at https://myapes-account.test.",
+        "composer milestone:bump -- v0.85.1 --check and myapes:changelog-validate against origin/main."
+    ],
+    "known_limitations": [
+        "Agents do not run Playwright for Herd preview; layout overflow is guarded in PHPUnit. Playwright theme e2e remains for CI when APP_URL is set.",
+        "Member-menu staff and admin switch remains open issue #1056 in v0.87.0."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.85.0).",
+    "provenance": "Milestone v0.85.1 UI fixes: push, notification box, scrollbars, contrast and full width, Epic #1081, pull request #1120.",
+    "references": [
+        {
+            "label": "Issue #1081",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1081"
+        },
+        {
+            "label": "Pull request #1120",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1120"
+        }
+    ],
+    "slug": "release-v0-85-1",
+    "previous_version": "0.85.0"
+}
