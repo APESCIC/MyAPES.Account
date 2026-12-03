@@ -35,7 +35,9 @@ class OidcLinkReport
             ->count();
 
         // Case-insensitive email groups that appear more than once (integrity).
+        // Select only the grouped expression so MySQL ONLY_FULL_GROUP_BY accepts the query.
         $emailConflicts = DB::table('users')
+            ->selectRaw('LOWER(email) as email_key')
             ->whereNotNull('email')
             ->whereRaw("TRIM(email) <> ''")
             ->groupByRaw('LOWER(email)')
@@ -50,6 +52,7 @@ class OidcLinkReport
             ->count();
 
         $duplicateSubjects = DB::table('users')
+            ->select('oidc_sub')
             ->whereNotNull('oidc_sub')
             ->whereRaw("TRIM(oidc_sub) <> ''")
             ->groupBy('oidc_sub')
