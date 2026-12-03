@@ -82,6 +82,43 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
+    public function test_preflight_accepts_phase_b_before_ldap_groups_column_rename(): void
+    {
+        // activate-release runs authorization-preflight before migrate, so a
+        // live DB may still have users.ldap_groups when v0.86.0+ activates.
+        User::factory()
+            ->accessLevel(User::ROLE_ADMIN)
+            ->cloudronIdentity('oidc-subject-canary-preflight-ldap-groups')
+            ->create([
+                'email' => 'preflight-ldap-groups-canary@example.test',
+                'directory_groups' => ['myapesaccount.admin'],
+            ]);
+
+        Schema::table('users', function (Blueprint $table): void {
+            $table->renameColumn('directory_groups', 'ldap_groups');
+        });
+
+        try {
+            $this->assertTrue(Schema::hasColumn('users', 'ldap_groups'));
+            $this->assertFalse(Schema::hasColumn('users', 'directory_groups'));
+
+            $exitCode = $this->callCommand('myapes:authorization-preflight');
+            $output = Artisan::output();
+
+            $this->assertSame(0, $exitCode);
+            $this->assertStringContainsString('Authorization schema: ok (phase_b)', $output);
+            $this->assertStringContainsString('Authorization preflight: ok (1 users)', $output);
+            $this->assertCanariesAreAbsent($output);
+        } finally {
+            if (Schema::hasColumn('users', 'ldap_groups')
+                && ! Schema::hasColumn('users', 'directory_groups')) {
+                Schema::table('users', function (Blueprint $table): void {
+                    $table->renameColumn('ldap_groups', 'directory_groups');
+                });
+            }
+        }
+    }
+
     public function test_preflight_accepts_legacy_phase_b_guard_when_upgrade_migration_is_pending(): void
     {
         $guard = app(AuthorizationCompatibilityDatabaseGuard::class);

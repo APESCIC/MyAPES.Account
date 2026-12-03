@@ -22,7 +22,8 @@ class AuthorizationPhaseBSchemaInspector
             'email',
             'email_verified_at',
             'legacy_access_level',
-            'directory_groups',
+            // users.ldap_groups → directory_groups rename runs during activate
+            // after authorization-preflight (#1036). Accept either until migrated.
             'password',
             'remember_token',
             'authorization_epoch',
@@ -294,6 +295,12 @@ class AuthorizationPhaseBSchemaInspector
             }
         }
 
+        // Preflight runs before migrate on activate; tolerate the pre-rename
+        // column so v0.86.0+ can activate against a live ldap_groups DB.
+        if (! $this->hasUsersDirectoryGroupsColumn()) {
+            $this->fail();
+        }
+
         foreach (self::INDEXES as $table => $indexes) {
             foreach ($indexes as [$columns, $type]) {
                 if (! Schema::hasIndex($table, $columns, $type)) {
@@ -323,6 +330,18 @@ class AuthorizationPhaseBSchemaInspector
                 }
             }
         }
+    }
+
+    /**
+     * Accept directory_groups (post v0.86.0 rename) or ldap_groups (pre-migrate).
+     */
+    private function hasUsersDirectoryGroupsColumn(): bool
+    {
+        $hasDirectoryGroups = Schema::hasColumn('users', 'directory_groups');
+        $hasLdapGroups = Schema::hasColumn('users', 'ldap_groups');
+
+        return ($hasDirectoryGroups && ! $hasLdapGroups)
+            || ($hasLdapGroups && ! $hasDirectoryGroups);
     }
 
     private function hasVerifiedPhaseBState(): bool
