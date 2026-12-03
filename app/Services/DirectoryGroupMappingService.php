@@ -251,8 +251,8 @@ class DirectoryGroupMappingService
     ): array {
         $users = $lockedUsers
             ->filter(static function (User $user) use ($groupName): bool {
-                $groups = is_array($user->ldap_groups)
-                    ? $user->ldap_groups
+                $groups = is_array($user->directory_groups)
+                    ? $user->directory_groups
                     : [];
                 $normalized = array_map(
                     static fn (mixed $group): string => is_string($group)
@@ -268,7 +268,7 @@ class DirectoryGroupMappingService
         foreach ($users as $user) {
             $result = $this->roleSynchronizer->synchronize(
                 $user,
-                $user->ldap_groups,
+                $user->directory_groups,
             );
 
             if ($result->authorizationChanged) {

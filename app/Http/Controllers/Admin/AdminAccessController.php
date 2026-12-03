@@ -9,15 +9,11 @@ use App\Core\Accounts\DirectoryGroupRoleMapping;
 use App\Core\Accounts\Permission;
 use App\Core\Accounts\Role;
 use App\Core\Extensions\Plugins\PluginEnablement;
-use App\Core\Auth\DirectorySource;
 use App\Http\Controllers\Controller;
-use App\Jobs\RunDirectorySync;
-use App\Services\AuditLogger;
 use App\Services\AuthorizationProfile;
 use App\Services\AuthorizationRoleManagementService;
 use App\Services\DirectoryGroupMappingService;
 use App\Services\DirectoryGroupMembershipReader;
-use App\Services\ManualDirectorySyncQueueResolver;
 use App\Support\JobRoleCapabilityPacks;
 use App\Support\PermissionDescriptions;
 use DomainException;
@@ -79,43 +75,13 @@ class AdminAccessController extends Controller
                 : __('admin.flash.access_matrix_updated'));
     }
 
-    public function sync(
-        Request $request,
-        AuditLogger $auditLogger,
-        ManualDirectorySyncQueueResolver $queueResolver,
-    ): RedirectResponse {
+    public function sync(): RedirectResponse
+    {
         Gate::authorize('admin.group-mappings.manage');
 
-        if (DirectorySource::configured() === DirectorySource::Oidc) {
-            return back()->withErrors([
-                'authorization' => __('admin.access.oidc_membership_managed_in_cloudron'),
-            ]);
-        }
-
-        try {
-            $connection = $queueResolver->resolve();
-        } catch (DomainException $exception) {
-            return back()->withErrors([
-                'authorization' => $exception->getMessage(),
-            ]);
-        }
-
-        RunDirectorySync::dispatch()
-            ->onConnection($connection);
-        $actor = $request->user();
-        $auditLogger->record(
-            'authorization.directory_sync_requested',
-            $actor,
-            null,
-            [
-                'actor_id' => $actor->id,
-                'source_key' => 'manual',
-            ],
-        );
-
-        return redirect()
-            ->route('admin.access.index', ['tab' => 'groups'])
-            ->with('status', __('admin.flash.directory_synchronization_requested'));
+        return back()->withErrors([
+            'authorization' => __('admin.access.oidc_membership_managed_in_cloudron'),
+        ]);
     }
 
     public function storeMapping(
@@ -341,7 +307,6 @@ class AdminAccessController extends Controller
                 ->get(),
             'filters' => $filters,
             'catalogueSyncedAt' => $catalogueSyncedAt,
-            'directorySourceIsOidc' => DirectorySource::configured() === DirectorySource::Oidc,
         ]);
     }
 

@@ -8,17 +8,12 @@ use App\Core\Accounts\RoleSource;
 use App\Core\Accounts\User;
 use App\Core\Auth\Contracts\DirectoryGroupSource;
 use App\Core\Auth\OidcIdentity;
-use App\Exceptions\DirectoryIdentityNotFound;
 use App\Exceptions\DirectoryUnavailable;
+use App\Core\Auth\DirectoryUserProfile;
 use App\Http\Middleware\RevalidateDirectoryAccess;
-use App\Services\LdapGroupResolver;
-use App\Services\LdapGroupSource;
-use App\Services\LdapUserResolver;
 use App\Services\OidcClaimsGroupSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
-use Tests\Fakes\FakeLdapGroupResolver;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
@@ -28,39 +23,38 @@ class StaffOidcAuthenticationTest extends TestCase
 
     private FakeOidcIdentityProvider $identityProvider;
 
-    private FakeLdapGroupResolver $directory;
-
-    private FakeLdapUserResolver $directoryUsers;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         config([
-            'myapes.directory.source' => 'ldap',
-            'myapes.roles.staff_groups' => [
-                'position.staff',
-                'position.students',
-                'position.volunteers',
-            ],
-            'myapes.roles.admin_groups' => ['intranet.administrator'],
-            'myapes.roles.superadmin_groups' => ['intranet.superadmin'],
+            'myapes.directory.source' => 'oidc',
         ]);
 
         $this->identityProvider = new FakeOidcIdentityProvider;
-        $this->directory = new FakeLdapGroupResolver;
-        $this->directoryUsers = new FakeLdapUserResolver;
 
         $this->app->instance(OidcIdentityProvider::class, $this->identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $this->directory);
-        $this->app->instance(LdapUserResolver::class, $this->directoryUsers);
-        $this->app->instance(DirectoryGroupSource::class, new LdapGroupSource($this->directoryUsers));
+        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
     }
 
+    /**
+     * @param  array<int, string>  $groups
+     */
     private function withDirectoryGroups(array $groups): void
     {
-        $this->directory->groups = $groups;
-        $this->directoryUsers->groups = $groups;
+        $identity = $this->identityProvider->identity;
+
+        if ($identity === null) {
+            throw new \RuntimeException('Set an OIDC identity before directory groups.');
+        }
+
+        $this->identityProvider->identity = new OidcIdentity(
+            $identity->subject,
+            $identity->email,
+            $identity->name,
+            $groups,
+            $identity->preferredUsername,
+        );
     }
 
     public function test_successful_callback_creates_an_eligible_user_and_starts_the_revalidation_window(): void
@@ -79,7 +73,6 @@ class StaffOidcAuthenticationTest extends TestCase
         $response->assertRedirect(route('dashboard'));
         $response->assertSessionHas(RevalidateDirectoryAccess::SESSION_KEY);
         $this->assertAuthenticated();
-        $this->assertSame(['staff@example.com'], $this->directoryUsers->resolvedEmails);
 
         $user = User::query()->sole();
         $this->assertSame('cloudron-subject-1', $user->oidc_sub);
@@ -87,7 +80,7 @@ class StaffOidcAuthenticationTest extends TestCase
         $this->assertSame('APES Staff Member', $user->name);
         $this->assertSame(User::IDENTITY_CLOUDRON_OIDC, $user->identity_type);
         $this->assertSame(User::ROLE_STAFF, $user->accessLevel());
-        $this->assertSame(['myapesaccount.staff'], $user->ldap_groups);
+        $this->assertSame(['myapesaccount.staff'], $user->directory_groups);
         $this->assertTrue($user->email_verified_at->isSameSecond(now()));
         $this->assertNotNull($user->staffProfile);
 
@@ -113,7 +106,7 @@ class StaffOidcAuthenticationTest extends TestCase
 
         $user = User::query()->where('email', 'volunteer@example.com')->sole();
         $this->assertSame(User::ROLE_VOLUNTEER, $user->accessLevel());
-        $this->assertSame(['myapesaccount.volunteer'], $user->ldap_groups);
+        $this->assertSame(['myapesaccount.volunteer'], $user->directory_groups);
         $this->assertTrue(
             $user->roles()->where('name', 'volunteer')->exists(),
         );
@@ -271,7 +264,6 @@ class StaffOidcAuthenticationTest extends TestCase
         $this->get(route('staff.auth.callback'))->assertForbidden();
 
         $this->assertGuest();
-        $this->assertSame([], $this->directoryUsers->resolvedEmails);
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'auth.suspended_login_denied',
             'user_id' => $user->id,
@@ -285,8 +277,6 @@ class StaffOidcAuthenticationTest extends TestCase
             'missing@example.com',
             'Missing User',
         );
-        $this->directoryUsers->failure = new DirectoryIdentityNotFound('not found');
-        $this->directory->failure = new DirectoryIdentityNotFound('not found');
 
         $this->get(route('staff.auth.callback'))->assertForbidden();
         $this->assertDatabaseCount('users', 0);
@@ -294,16 +284,42 @@ class StaffOidcAuthenticationTest extends TestCase
             'event' => 'auth.oidc_access_denied',
         ]);
 
-        $this->directoryUsers->failure = new DirectoryUnavailable('bind secret must not be exposed');
-        $this->directory->failure = new DirectoryUnavailable('bind secret must not be exposed');
+        $this->app->instance(DirectoryGroupSource::class, new class implements DirectoryGroupSource
+        {
+            public function resolveByEmail(string $email, ?OidcIdentity $identity = null): array
+            {
+                throw new DirectoryUnavailable('directory secret must not be exposed');
+            }
+
+            public function profileForEmail(string $email, ?OidcIdentity $identity = null): DirectoryUserProfile
+            {
+                throw new DirectoryUnavailable('directory secret must not be exposed');
+            }
+
+            public function membersOfGroup(string $groupName): array
+            {
+                return [];
+            }
+
+            public function enumerateGroups(): array
+            {
+                throw new DirectoryUnavailable('directory secret must not be exposed');
+            }
+        });
+        $this->identityProvider->identity = new OidcIdentity(
+            'cloudron-subject-3',
+            'missing@example.com',
+            'Missing User',
+            ['myapesaccount.staff'],
+        );
 
         $response = $this->get(route('staff.auth.callback'));
 
         $response->assertStatus(503);
-        $response->assertDontSee('bind secret');
+        $response->assertDontSee('directory secret');
         $this->assertDatabaseCount('users', 0);
         $this->assertDatabaseHas('audit_logs', [
-            'event' => 'auth.ldap_resolution_failed',
+            'event' => 'auth.directory_resolution_failed',
         ]);
     }
 
@@ -314,21 +330,19 @@ class StaffOidcAuthenticationTest extends TestCase
             ->cloudronIdentity('revoked-subject')
             ->create([
                 'email' => 'revoked@example.com',
-                'ldap_groups' => ['myapesaccount.admin'],
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
         $this->identityProvider->identity = new OidcIdentity(
             'revoked-subject',
             'revoked@example.com',
             'Revoked User',
         );
-        $this->directoryUsers->failure = new DirectoryIdentityNotFound('not found');
-        $this->directory->failure = new DirectoryIdentityNotFound('not found');
 
         $this->get(route('staff.auth.callback'))->assertForbidden();
 
         $user->refresh();
         $this->assertSame(User::ROLE_SERVICE_USER, $user->accessLevel());
-        $this->assertSame([], $user->ldap_groups);
+        $this->assertSame([], $user->directory_groups);
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'auth.directory_access_revoked',
             'user_id' => $user->id,
@@ -464,7 +478,6 @@ class StaffOidcAuthenticationTest extends TestCase
         );
 
         $this->get(route('staff.auth.callback'))->assertForbidden();
-        $this->assertSame([], $this->directoryUsers->resolvedEmails);
 
         $this->identityProvider->identity = new OidcIdentity(
             null,
@@ -473,15 +486,13 @@ class StaffOidcAuthenticationTest extends TestCase
         );
 
         $this->get(route('staff.auth.callback'))->assertForbidden();
-        $this->assertSame([], $this->directoryUsers->resolvedEmails);
         $this->assertDatabaseCount('users', 0);
     }
 
-    public function test_oidc_source_grants_staff_role_without_ldap(): void
+    public function test_oidc_source_grants_staff_role_from_claims(): void
     {
         config(['myapes.directory.source' => 'oidc']);
         $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
-        $this->directoryUsers->failure = new DirectoryUnavailable('LDAP must not be contacted.');
 
         $this->identityProvider->identity = new OidcIdentity(
             subject: 'oidc-staff',
@@ -496,8 +507,7 @@ class StaffOidcAuthenticationTest extends TestCase
         $this->assertAuthenticated();
         $user = User::query()->where('email', 'oidc-staff@example.com')->sole();
         $this->assertSame(User::ROLE_STAFF, $user->accessLevel());
-        $this->assertSame(['myapesaccount.staff'], $user->ldap_groups);
-        $this->assertSame([], $this->directoryUsers->resolvedEmails);
+        $this->assertSame(['myapesaccount.staff'], $user->directory_groups);
     }
 
     public function test_oidc_source_denies_user_with_no_approved_group(): void
@@ -519,3 +529,5 @@ class StaffOidcAuthenticationTest extends TestCase
         ]);
     }
 }
+
+

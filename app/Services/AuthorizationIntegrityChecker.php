@@ -345,7 +345,7 @@ class AuthorizationIntegrityChecker
             )
             ->all();
         $usersById = User::query()
-            ->get(['id', 'ldap_groups'])
+            ->get(['id', 'directory_groups'])
             ->keyBy('id');
         $directoryProtectedUsers = $sources
             ->filter(
@@ -363,7 +363,7 @@ class AuthorizationIntegrityChecker
         foreach ($sources as $source) {
             $isDirectory = $source->source === RoleSource::SOURCE_DIRECTORY;
             $user = $usersById->get($source->user_id);
-            $ldapGroups = $user?->ldap_groups ?? [];
+            $directoryGroups = $user?->directory_groups ?? [];
 
             if (! in_array($source->source, RoleSource::sources(), true)
                 || $source->guard_name !== 'web'
@@ -376,10 +376,10 @@ class AuthorizationIntegrityChecker
                             $mappingPairs,
                             true,
                         )
-                        || ! is_array($ldapGroups)
+                        || ! is_array($directoryGroups)
                         || ! in_array(
                             $source->directory_group_name,
-                            $ldapGroups,
+                            $directoryGroups,
                             true,
                         )
                         || ((int) $source->is_protected !== 1

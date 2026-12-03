@@ -2,10 +2,9 @@
 
 namespace App\Core\Auth;
 
+// Shadow and external directory (previously ldap/shadow) modes removed in v0.86.0 (#1036).
 enum DirectorySource: string
 {
-    case Ldap = 'ldap';
-    case Shadow = 'shadow';
     case Oidc = 'oidc';
 
     public static function configured(): ?self
@@ -19,7 +18,7 @@ enum DirectorySource: string
     {
         return self::configured()
             ?? throw new \InvalidArgumentException(
-                'MYAPES_DIRECTORY_SOURCE must be ldap, shadow or oidc.',
+                'MYAPES_DIRECTORY_SOURCE must be oidc.',
             );
     }
 }

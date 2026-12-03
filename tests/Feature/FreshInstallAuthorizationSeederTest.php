@@ -88,7 +88,7 @@ class FreshInstallAuthorizationSeederTest extends TestCase
         );
         $this->assertSame(User::IDENTITY_CLOUDRON_OIDC, $directory->identity_type);
         $this->assertSame('qa-directory-subject', $directory->oidc_sub);
-        $this->assertSame([], $directory->ldap_groups);
+        $this->assertSame([], $directory->directory_groups);
         $this->assertSame(7, $context->authorization_epoch);
         $this->assertDatabaseCount('model_has_permissions', 0);
     }
@@ -160,13 +160,13 @@ class FreshInstallAuthorizationSeederTest extends TestCase
             $users->pluck('identity_type')->unique()->values()->all(),
         );
         $this->assertSame([null], $users->pluck('oidc_sub')->unique()->values()->all());
-        $this->assertSame([], $users->firstWhere('email', LocalQaSeeder::SERVICE_USER_EMAIL)?->ldap_groups);
+        $this->assertSame([], $users->firstWhere('email', LocalQaSeeder::SERVICE_USER_EMAIL)?->directory_groups);
         $this->assertSame([
             'myapesaccount.student',
-        ], $users->firstWhere('email', LocalQaSeeder::STUDENT_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::STUDENT_EMAIL)?->directory_groups);
         $this->assertSame([
             'myapesaccount.volunteer',
-        ], $users->firstWhere('email', LocalQaSeeder::VOLUNTEER_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::VOLUNTEER_EMAIL)?->directory_groups);
         $this->assertSame([
             'board-of-directors',
             'department.animal.care',
@@ -177,32 +177,32 @@ class FreshInstallAuthorizationSeederTest extends TestCase
             'intranet.managers',
             'myapesaccount.staff',
             'position.staff',
-        ], $users->firstWhere('email', LocalQaSeeder::STAFF_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::STAFF_EMAIL)?->directory_groups);
         $this->assertSame([
             'myapesaccount.hr',
             'myapesaccount.staff',
             'position.staff',
-        ], $users->firstWhere('email', LocalQaSeeder::HR_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::HR_EMAIL)?->directory_groups);
         $this->assertSame([
             'myapesaccount.staff',
             'myapesaccount.vet',
             'position.staff',
-        ], $users->firstWhere('email', LocalQaSeeder::VET_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::VET_EMAIL)?->directory_groups);
         $this->assertSame([
             'myapesaccount.staff',
             'myapesaccount.vetnurse',
             'position.staff',
-        ], $users->firstWhere('email', LocalQaSeeder::VET_NURSE_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::VET_NURSE_EMAIL)?->directory_groups);
         $this->assertSame([
             'myapesaccount.staff',
             'position.staff',
-        ], $users->firstWhere('email', LocalQaSeeder::RECEPTIONIST_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::RECEPTIONIST_EMAIL)?->directory_groups);
         $this->assertSame([
             'department.directors',
             'intranet.managers',
             'myapesaccount.admin',
             'position.staff',
-        ], $users->firstWhere('email', LocalQaSeeder::ADMIN_EMAIL)?->ldap_groups);
+        ], $users->firstWhere('email', LocalQaSeeder::ADMIN_EMAIL)?->directory_groups);
 
         foreach ($users as $user) {
             $protectedRoles = $user->roles()
@@ -244,7 +244,7 @@ class FreshInstallAuthorizationSeederTest extends TestCase
         ]);
 
         $encodedGroups = strtolower((string) json_encode(
-            $users->pluck('ldap_groups')->all(),
+            $users->pluck('directory_groups')->all(),
         ));
         foreach ([
             'position.students',
@@ -923,3 +923,5 @@ class FreshInstallAuthorizationSeederTest extends TestCase
         );
     }
 }
+
+

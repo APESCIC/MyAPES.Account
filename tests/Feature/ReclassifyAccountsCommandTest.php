@@ -88,9 +88,10 @@ class ReclassifyAccountsCommandTest extends TestCase
         User::factory()->create(['name' => 'Plain Public']);
 
         return [
-            User::factory()->directoryIdentity('reclassify-resync')->create(['ldap_groups' => ['myapesaccount.staff']]),
+            User::factory()->directoryIdentity('reclassify-resync')->create(['directory_groups' => ['myapesaccount.staff']]),
             User::factory()->directoryIdentity('reclassify-unmapped')->create(),
-            User::factory()->create(['ldap_groups' => ['myapesaccount.staff']]),
+            User::factory()->create(['directory_groups' => ['myapesaccount.staff']]),
         ];
     }
 }
+

@@ -27,7 +27,6 @@ class DeploymentAuthenticationContractTest extends TestCase
             'route:cache',
             'view:cache',
             'permission:cache-reset --no-interaction',
-            'myapes:directory-sync --source=manual --no-interaction --no-ansi',
             'myapes:authorization-sync --no-interaction --no-ansi',
             'permission:cache-reset --no-interaction',
             'myapes:modules:check --no-interaction --no-ansi',
@@ -78,7 +77,7 @@ class DeploymentAuthenticationContractTest extends TestCase
         $this->assertSame(1, substr_count($script, 'run_artisan myapes:modules:sync'));
         $this->assertSame(1, substr_count($script, 'run_artisan myapes:modules:check'));
         $this->assertSame(1, substr_count($script, 'run_artisan myapes:accounts:check'));
-        $this->assertSame(1, substr_count($script, 'run_artisan myapes:directory-sync'));
+        $this->assertSame(0, substr_count($script, 'myapes:directory-sync'));
         $this->assertSame(1, substr_count($script, 'run_artisan myapes:authorization-sync'));
         $this->assertSame(1, substr_count($script, 'run_artisan myapes:authorization-check'));
         $this->assertStringNotContainsString('myapes:auth-check', $script);
@@ -1975,9 +1974,24 @@ class DeploymentAuthenticationContractTest extends TestCase
         $runScript = $this->read('scripts/deploy/cloudron-run.sh');
         $apache = $this->read('scripts/deploy/cloudron-app.conf');
 
-        $this->assertStringNotContainsString('OIDC_STAFF_GROUPS', $environment);
-        $this->assertStringNotContainsString('OIDC_ADMIN_GROUPS', $environment);
-        $this->assertStringNotContainsString('OIDC_SUPERADMIN_GROUPS', $environment);
+        foreach ([
+            'scripts/deploy/production.env.example',
+            '.env.example',
+            '.env.local.example',
+        ] as $environmentFile) {
+            $contents = $this->read($environmentFile);
+            $this->assertStringNotContainsString('OIDC_STAFF_GROUPS', $contents);
+            $this->assertStringNotContainsString('OIDC_ADMIN_GROUPS', $contents);
+            $this->assertStringNotContainsString('OIDC_SUPERADMIN_GROUPS', $contents);
+            $this->assertDoesNotMatchRegularExpression(
+                '/^#?\s*LDAP_[A-Z0-9_]+=/m',
+                $contents,
+                "{$environmentFile} still defines an LDAP environment key.",
+            );
+        }
+
+        $this->assertStringContainsString('MYAPES_DIRECTORY_SOURCE=oidc', $environment);
+        $this->assertStringNotContainsString('MYAPES_DIRECTORY_SOURCE=shadow', $environment);
         $this->assertStringContainsString('APP_ENV=production', $environment);
         $this->assertStringContainsString(
             'sudo -E -u www-data env APP_ENV=production',

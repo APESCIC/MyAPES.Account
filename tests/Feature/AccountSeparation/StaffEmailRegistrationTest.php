@@ -7,13 +7,11 @@ use App\Core\Accounts\User;
 use App\Core\Auth\OidcIdentity;
 use App\Rules\NotStaffEmail;
 use App\Services\AuthorizationProfile;
-use App\Services\LdapGroupResolver;
-use App\Services\LdapUserResolver;
+use App\Core\Auth\Contracts\DirectoryGroupSource;
+use App\Services\OidcClaimsGroupSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Fakes\FakeLdapGroupResolver;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
@@ -115,13 +113,8 @@ class StaffEmailRegistrationTest extends TestCase
     public function test_oidc_never_turns_a_local_public_account_into_a_staff_account(): void
     {
         $identityProvider = new FakeOidcIdentityProvider;
-        $groups = new FakeLdapGroupResolver;
-        $directoryUsers = new FakeLdapUserResolver;
-        $groups->groups = ['myapesaccount.staff'];
-        $directoryUsers->groups = ['myapesaccount.staff'];
         $this->app->instance(OidcIdentityProvider::class, $identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $groups);
-        $this->app->instance(LdapUserResolver::class, $directoryUsers);
+        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
 
         $public = User::factory()->create([
             'email' => 'public.person@example.com',
@@ -148,15 +141,15 @@ class StaffEmailRegistrationTest extends TestCase
     public function test_oidc_creates_staff_accounts_as_cloudron_identities_only(): void
     {
         $identityProvider = new FakeOidcIdentityProvider;
-        $groups = new FakeLdapGroupResolver;
-        $directoryUsers = new FakeLdapUserResolver;
-        $groups->groups = ['myapesaccount.staff'];
-        $directoryUsers->groups = ['myapesaccount.staff'];
         $this->app->instance(OidcIdentityProvider::class, $identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $groups);
-        $this->app->instance(LdapUserResolver::class, $directoryUsers);
+        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
         User::factory()->create(['email' => 'shared@example.com']);
-        $identityProvider->identity = new OidcIdentity('new-staff', 'shared@example.com', 'Shared Email');
+        $identityProvider->identity = new OidcIdentity(
+            'new-staff',
+            'shared@example.com',
+            'Shared Email',
+            ['myapesaccount.staff'],
+        );
 
         $this->get(route('staff.auth.callback'))->assertForbidden();
 

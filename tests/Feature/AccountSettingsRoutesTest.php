@@ -140,7 +140,7 @@ class AccountSettingsRoutesTest extends TestCase
             ->protectedRole('staff')
             ->create([
                 'name' => 'Staff Reader',
-                'ldap_groups' => ['myapesaccount.staff'],
+                'directory_groups' => ['myapesaccount.staff'],
             ]);
 
         $this->actingAs($user)

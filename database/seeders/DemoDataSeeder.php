@@ -340,7 +340,7 @@ class DemoDataSeeder extends Seeder
             'username' => $username ?? 'demo.'.strstr($email, '@', true),
             'oidc_sub' => null,
             'identity_type' => User::IDENTITY_LOCAL,
-            'ldap_groups' => $groups,
+            'directory_groups' => $groups,
             'locale' => 'en_GB',
             'email_verified_at' => $joinedAt,
             'onboarding_completed_at' => $joinedAt,

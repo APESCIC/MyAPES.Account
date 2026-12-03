@@ -9,12 +9,8 @@ use App\Core\Mail\Inbound\Diagnostics\MailboxTransport;
 use App\Http\Cookies\OidcReauthenticationCookie;
 use App\Http\Middleware\EnsureRecentStepUp;
 use App\Services\AuthorizationProfile;
-use App\Services\LdapGroupResolver;
-use App\Services\LdapUserResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Fakes\FakeImapServer;
-use Tests\Fakes\FakeLdapGroupResolver;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
@@ -27,27 +23,16 @@ class OidcStepUpAuthTest extends TestCase
 
     private FakeOidcIdentityProvider $identityProvider;
 
-    private FakeLdapGroupResolver $directory;
-
-    private FakeLdapUserResolver $directoryUsers;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         config([
-            'myapes.roles.staff_groups' => ['position.staff'],
-            'myapes.roles.admin_groups' => ['intranet.administrator'],
-            'myapes.roles.superadmin_groups' => ['intranet.superadmin'],
+            'myapes.directory.source' => 'oidc',
         ]);
 
         $this->identityProvider = new FakeOidcIdentityProvider;
-        $this->directory = new FakeLdapGroupResolver;
-        $this->directoryUsers = new FakeLdapUserResolver;
-
         $this->app->instance(OidcIdentityProvider::class, $this->identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $this->directory);
-        $this->app->instance(LdapUserResolver::class, $this->directoryUsers);
     }
 
     public function test_directory_user_without_confirmation_is_sent_to_oidc_step_up(): void
@@ -96,12 +81,11 @@ class OidcStepUpAuthTest extends TestCase
     public function test_successful_step_up_callback_stamps_confirmation_and_continues(): void
     {
         $admin = $this->directoryAdministrator('oidc-stepup-callback');
-        $this->directory->groups = ['myapesaccount.admin'];
-        $this->directoryUsers->groups = ['myapesaccount.admin'];
         $this->identityProvider->identity = new OidcIdentity(
-            'oidc-stepup-callback',
-            $admin->email,
-            $admin->name,
+            subject: 'oidc-stepup-callback',
+            email: $admin->email,
+            name: $admin->name,
+            groups: ['myapesaccount.admin'],
         );
 
         $intended = route('admin.security.keys-and-secrets');
@@ -137,15 +121,14 @@ class OidcStepUpAuthTest extends TestCase
             ->directoryIdentity('oidc-stepup-other')
             ->create([
                 'email' => 'other.directory@example.com',
-                'ldap_groups' => ['myapesaccount.admin'],
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
 
-        $this->directory->groups = ['myapesaccount.admin'];
-        $this->directoryUsers->groups = ['myapesaccount.admin'];
         $this->identityProvider->identity = new OidcIdentity(
-            'oidc-stepup-other',
-            $other->email,
-            $other->name,
+            subject: 'oidc-stepup-other',
+            email: $other->email,
+            name: $other->name,
+            groups: ['myapesaccount.admin'],
         );
 
         $this->actingAs($admin)
@@ -217,7 +200,8 @@ class OidcStepUpAuthTest extends TestCase
             ->directoryIdentity($subject)
             ->create([
                 'email' => $subject.'@example.com',
-                'ldap_groups' => ['myapesaccount.admin'],
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
     }
 }
+

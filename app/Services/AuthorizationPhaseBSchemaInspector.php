@@ -22,7 +22,7 @@ class AuthorizationPhaseBSchemaInspector
             'email',
             'email_verified_at',
             'legacy_access_level',
-            'ldap_groups',
+            'directory_groups',
             'password',
             'remember_token',
             'authorization_epoch',

@@ -2,12 +2,10 @@
 
 namespace Tests\Feature;
 
-use App\Core\Accounts\AuditLog;
 use App\Core\Accounts\DirectoryGroup;
 use App\Core\Accounts\DirectoryGroupRoleMapping;
 use App\Core\Accounts\Role;
 use App\Core\Accounts\User;
-use App\Jobs\RunDirectorySync;
 use App\Support\DefaultJobRoles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
@@ -72,70 +70,37 @@ class AdminDirectoryManagementTest extends TestCase
         ]);
     }
 
-    public function test_manual_sync_dispatches_existing_job_and_audits_only_safe_context(): void
+    public function test_manual_sync_is_refused_and_does_not_queue_a_job(): void
     {
         Queue::fake();
         config(['queue.default' => 'database']);
         $superAdmin = $this->userWithAccess(User::ROLE_ADMIN);
 
         $this->actingAs($superAdmin)
+            ->from('/admin/access?tab=groups')
             ->post('/admin/access/sync')
-            ->assertRedirect('/admin/access?tab=groups');
+            ->assertRedirect('/admin/access?tab=groups')
+            ->assertSessionHasErrors('authorization');
 
-        Queue::assertPushed(RunDirectorySync::class, 1);
-        $audit = AuditLog::query()
-            ->where('event', 'authorization.directory_sync_requested')
-            ->sole();
-        $this->assertSame($superAdmin->id, $audit->user_id);
-        $this->assertSame($superAdmin->id, $audit->context['actor_id']);
-        $this->assertSame('manual', $audit->context['source_key']);
-        $this->assertSame(
-            ['actor_id', 'source_key'],
-            array_keys($audit->context),
-        );
+        Queue::assertNothingPushed();
+        $this->assertDatabaseMissing('audit_logs', [
+            'event' => 'authorization.directory_sync_requested',
+        ]);
     }
 
-    public function test_production_redis_dispatch_matches_the_default_worker_connection(): void
+    public function test_sync_page_shows_history_without_a_trigger(): void
     {
         Queue::fake();
-        config([
-            'queue.default' => 'redis',
-            'queue.connections.redis.driver' => 'redis',
-        ]);
         $superAdmin = $this->userWithAccess(User::ROLE_ADMIN);
 
         $this->actingAs($superAdmin)
-            ->post('/admin/access/sync')
-            ->assertRedirect('/admin/access?tab=groups');
+            ->get('/admin/access?tab=groups')
+            ->assertOk()
+            ->assertSee(__('admin.access.oidc_membership_managed_in_cloudron'))
+            ->assertDontSee(__('admin.access.sync_from_cloudron'))
+            ->assertDontSee(__('admin.access.queue_manual_directory_synchronization'));
 
-        Queue::assertPushed(
-            RunDirectorySync::class,
-            static fn (RunDirectorySync $job): bool => $job->connection
-                === 'redis',
-        );
-    }
-
-    public function test_manual_sync_uses_a_failover_graph_when_every_child_is_asynchronous(): void
-    {
-        Queue::fake();
-        config([
-            'queue.default' => 'failover',
-            'queue.connections.failover' => [
-                'driver' => 'failover',
-                'connections' => ['redis', 'database'],
-            ],
-        ]);
-        $superAdmin = $this->userWithAccess(User::ROLE_ADMIN);
-
-        $this->actingAs($superAdmin)
-            ->post('/admin/access/sync')
-            ->assertRedirect('/admin/access?tab=groups');
-
-        Queue::assertPushed(
-            RunDirectorySync::class,
-            static fn (RunDirectorySync $job): bool => $job->connection
-                === 'failover',
-        );
+        Queue::assertNothingPushed();
     }
 
     public function test_manual_sync_rejects_a_nested_synchronous_failover_without_dispatch(): void

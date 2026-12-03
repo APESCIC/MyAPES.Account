@@ -96,7 +96,7 @@ class AdminProfileManagementTest extends TestCase
             ->create([
                 'name' => 'Directory Staff',
                 'email' => 'staff.managed@example.com',
-                'ldap_groups' => ['myapesaccount.staff'],
+                'directory_groups' => ['myapesaccount.staff'],
             ]);
 
         $this->actingAs($administrator)
@@ -163,3 +163,4 @@ class AdminProfileManagementTest extends TestCase
             ->refresh();
     }
 }
+

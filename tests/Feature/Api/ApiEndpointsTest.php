@@ -39,7 +39,7 @@ class ApiEndpointsTest extends TestCase
 
         $this->cicPerson = $this->person('apes-cic', 'cic.person@example.test');
         $this->shelterPerson = $this->person('shelter-rescue', 'shelter.person@example.test');
-        $this->staff = User::factory()->protectedRole(AuthorizationProfile::ROLE_STAFF)->directoryIdentity('staff-subject')->create(['name' => 'Ada Author', 'ldap_groups' => ['myapesaccount.newsroom', 'other.group']]);
+        $this->staff = User::factory()->protectedRole(AuthorizationProfile::ROLE_STAFF)->directoryIdentity('staff-subject')->create(['name' => 'Ada Author', 'directory_groups' => ['myapesaccount.newsroom', 'other.group']]);
         StaffProfile::query()->create(['user_id' => $this->staff->id, 'job_title' => 'Writer', 'team' => 'shelter-rescue']);
     }
 
@@ -227,3 +227,4 @@ class ApiEndpointsTest extends TestCase
         ]);
     }
 }
+

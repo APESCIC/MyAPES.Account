@@ -119,7 +119,7 @@ class DirectoryRoleSynchronizerTest extends TestCase
 
         $this->assertTrue($result->eligible);
         $this->assertSame('administrator', $result->protectedRole);
-        $this->assertSame(['myapesaccount.admin'], $user->fresh()->ldap_groups);
+        $this->assertSame(['myapesaccount.admin'], $user->fresh()->directory_groups);
         $this->assertDatabaseHas('role_sources', [
             'user_id' => $user->id,
             'source' => RoleSource::SOURCE_DIRECTORY,
@@ -314,3 +314,4 @@ class DirectoryRoleSynchronizerTest extends TestCase
         return [$role, $group];
     }
 }
+

@@ -68,7 +68,7 @@ class OidcClaimsGroupSource implements DirectoryGroupSource
 
         if ($groups === []) {
             throw new DirectoryIdentityNotFound(
-                'No LDAP identity matched the authenticated user.',
+                'No OIDC identity matched the authenticated user.',
             );
         }
 

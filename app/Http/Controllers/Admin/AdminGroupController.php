@@ -5,13 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Core\Accounts\DirectoryGroup;
 use App\Core\Accounts\DirectoryGroupRoleMapping;
 use App\Core\Accounts\Role;
-use App\Core\Auth\DirectorySource;
 use App\Http\Controllers\Controller;
-use App\Jobs\RunDirectorySync;
-use App\Services\AuditLogger;
 use App\Services\DirectoryGroupMappingService;
 use App\Services\DirectoryGroupMembershipReader;
-use App\Services\ManualDirectorySyncQueueResolver;
 use App\Support\DirectoryGroupPrefix;
 use DomainException;
 use Illuminate\Contracts\View\View;
@@ -94,45 +90,7 @@ class AdminGroupController extends Controller
                 ->orderBy('name')
                 ->get(),
             'filters' => $filters,
-            'directorySourceIsOidc' => DirectorySource::configured() === DirectorySource::Oidc,
         ]);
-    }
-
-    public function sync(
-        Request $request,
-        AuditLogger $auditLogger,
-        ManualDirectorySyncQueueResolver $queueResolver,
-    ): RedirectResponse {
-        if (DirectorySource::configured() === DirectorySource::Oidc) {
-            return back()->withErrors([
-                'authorization' => __('admin.access.oidc_membership_managed_in_cloudron'),
-            ]);
-        }
-
-        try {
-            $connection = $queueResolver->resolve();
-        } catch (DomainException $exception) {
-            return back()->withErrors([
-                'authorization' => $exception->getMessage(),
-            ]);
-        }
-
-        RunDirectorySync::dispatch()
-            ->onConnection($connection);
-        $actor = $request->user();
-        $auditLogger->record(
-            'authorization.directory_sync_requested',
-            $actor,
-            null,
-            [
-                'actor_id' => $actor->id,
-                'source_key' => 'manual',
-            ],
-        );
-
-        return redirect()
-            ->route('admin.groups.index')
-            ->with('status', __('admin.flash.directory_synchronization_requested'));
     }
 
     public function storeMapping(

@@ -5,7 +5,6 @@ namespace App\Http\Middleware;
 use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
 use App\Core\Auth\Contracts\DirectoryGroupSource;
-use App\Core\Auth\DirectorySource;
 use App\Exceptions\DirectoryIdentityNotFound;
 use App\Exceptions\DirectoryUnavailable;
 use App\Exceptions\OidcProviderException;
@@ -53,29 +52,25 @@ class RevalidateDirectoryAccess
             return $next($request);
         }
 
-        $source = DirectorySource::configured() ?? DirectorySource::Shadow;
+        // Shadow and external directory paths removed in v0.86.0 (#1036). Only OIDC is supported.
         $identity = null;
 
-        if ($source !== DirectorySource::Ldap) {
-            $refreshToken = $request->session()->get(OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY);
+        $refreshToken = $request->session()->get(OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY);
 
-            if (! is_string($refreshToken) || trim($refreshToken) === '') {
-                if ($source === DirectorySource::Oidc) {
-                    return $this->revoke($request, $user, 'refresh_token_missing');
-                }
-            } else {
-                try {
-                    $identity = $this->identityProvider->refreshDirectoryIdentity($refreshToken);
-                } catch (OidcTokenInvalidException) {
-                    return $this->revoke($request, $user, 'invalid_grant');
-                } catch (OidcProviderException) {
-                    $this->auditLogger->record('auth.directory_unavailable', $user, $user, [
-                        'reason' => 'oidc_provider_unavailable',
-                    ]);
+        if (! is_string($refreshToken) || trim($refreshToken) === '') {
+            return $this->revoke($request, $user, 'refresh_token_missing');
+        }
 
-                    abort(503, __('auth.oidc.directory_unavailable'));
-                }
-            }
+        try {
+            $identity = $this->identityProvider->refreshDirectoryIdentity($refreshToken);
+        } catch (OidcTokenInvalidException) {
+            return $this->revoke($request, $user, 'invalid_grant');
+        } catch (OidcProviderException) {
+            $this->auditLogger->record('auth.directory_unavailable', $user, $user, [
+                'reason' => 'oidc_provider_unavailable',
+            ]);
+
+            abort(503, __('auth.oidc.directory_unavailable'));
         }
 
         try {

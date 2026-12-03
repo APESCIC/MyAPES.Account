@@ -5,15 +5,13 @@ namespace Tests\Feature;
 use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
 use App\Core\Auth\OidcIdentity;
-use App\Services\LdapGroupResolver;
-use App\Services\LdapUserResolver;
+use App\Core\Auth\Contracts\DirectoryGroupSource;
+use App\Services\OidcClaimsGroupSource;
 use App\Support\AccessCompatibilityDatabaseGuard;
 use Database\Seeders\LocalQaSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
-use Tests\Fakes\FakeLdapGroupResolver;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
@@ -55,25 +53,17 @@ class RolelessApplicationCompatibilityTest extends TestCase
 
     public function test_oidc_creation_and_directory_access_work_without_role_column(): void
     {
-        config([
-            'myapes.roles.staff_groups' => ['position.staff'],
-            'myapes.roles.admin_groups' => ['intranet.administrator'],
-            'myapes.roles.superadmin_groups' => ['intranet.superadmin'],
-        ]);
+        config(['myapes.directory.source' => 'oidc']);
 
         $identityProvider = new FakeOidcIdentityProvider;
         $identityProvider->identity = new OidcIdentity(
             'roleless-subject',
             'roleless.staff@example.com',
             'Roleless Staff',
+            ['myapesaccount.staff'],
         );
-        $directory = new FakeLdapGroupResolver;
-        $directoryUsers = new FakeLdapUserResolver;
-        $directory->groups = ['myapesaccount.staff'];
-        $directoryUsers->groups = ['myapesaccount.staff'];
         $this->app->instance(OidcIdentityProvider::class, $identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $directory);
-        $this->app->instance(LdapUserResolver::class, $directoryUsers);
+        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
 
         $this->dropRoleColumn();
 

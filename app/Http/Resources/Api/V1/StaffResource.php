@@ -30,7 +30,7 @@ class StaffResource extends JsonResource
             'job_title' => $this->staffProfile?->job_title,
             'team' => $this->staffProfile?->team,
             'groups' => array_values(array_filter(
-                array_map('strval', (array) $this->ldap_groups),
+                array_map('strval', (array) $this->directory_groups),
                 static fn (string $group): bool => str_starts_with($group, $prefix),
             )),
         ];

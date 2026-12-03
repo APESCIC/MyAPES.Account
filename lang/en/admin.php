@@ -37,7 +37,7 @@ return [
         'live_directory_members' => 'Live directory members',
         'app_role_members' => 'People with this access role',
         'membership_from_app_roles_after_cloudron_sign_in' => 'Membership is managed in Cloudron (Users → Groups). People appear here after their first Staff sign-in; this page does not call the directory.',
-        'oidc_membership_managed_in_cloudron' => 'Membership is managed in Cloudron (Users → Groups). People appear in MyAPES Account after their first Staff sign-in — there is no LDAP sync to run.',
+        'oidc_membership_managed_in_cloudron' => 'Membership is managed in Cloudron (Users → Groups). People appear in MyAPES Account after their first Staff sign-in — there is no directory sync to run.',
         'add_job_role_mapping' => 'Add job role mapping',
         'advanced_permissions' => 'Advanced permissions',
         'permission_catalogue' => 'Permission catalogue',

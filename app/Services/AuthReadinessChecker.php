@@ -4,10 +4,10 @@ namespace App\Services;
 
 use App\Core\Auth\DirectorySource;
 use App\Exceptions\AuthReadinessException;
-use App\Exceptions\DirectoryUnavailable;
 use App\Support\DirectoryGroupPrefix;
 use App\Support\DirectoryImmutableMappings;
 
+// Shadow and external directory paths removed in v0.86.0 (#1036). Only OIDC is supported.
 class AuthReadinessChecker
 {
     private const ALWAYS_MEMBERED_GROUPS = [
@@ -17,7 +17,6 @@ class AuthReadinessChecker
 
     public function __construct(
         private readonly OidcDiscoveryValidator $discovery,
-        private readonly LdapGroupResolver $directory,
     ) {}
 
     public function check(): int
@@ -52,44 +51,10 @@ class AuthReadinessChecker
         sort($required);
 
         if ($groups !== $required) {
-            throw new AuthReadinessException('ldap_groups', 'expected_required_groups');
+            throw new AuthReadinessException('directory_groups', 'expected_required_groups');
         }
 
-        if ($source === DirectorySource::Oidc) {
-            $this->discovery->requireGroupsSupport($metadata);
-
-            return count($groups);
-        }
-
-        try {
-            $catalogue = $this->directory->enumerateGroups();
-        } catch (DirectoryUnavailable) {
-            throw new AuthReadinessException('ldap_directory', 'unavailable');
-        }
-
-        $catalogue = collect($catalogue)->keyBy('name');
-
-        foreach ($required as $group) {
-            $entry = $catalogue->get($group);
-
-            if (! is_array($entry)) {
-                throw new AuthReadinessException(
-                    'ldap_groups',
-                    'required_group_missing',
-                );
-            }
-        }
-
-        foreach (self::ALWAYS_MEMBERED_GROUPS as $group) {
-            $entry = $catalogue->get($group);
-
-            if (! is_array($entry) || ($entry['member_count'] ?? 0) < 1) {
-                throw new AuthReadinessException(
-                    'ldap_groups',
-                    'required_group_empty',
-                );
-            }
-        }
+        $this->discovery->requireGroupsSupport($metadata);
 
         return count($groups);
     }

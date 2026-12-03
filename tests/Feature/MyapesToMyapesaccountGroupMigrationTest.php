@@ -47,7 +47,7 @@ class MyapesToMyapesaccountGroupMigrationTest extends TestCase
         $user = User::factory()
             ->protectedRole(AuthorizationProfile::ROLE_ADMINISTRATOR)
             ->create([
-                'ldap_groups' => [
+                'directory_groups' => [
                     'myapes.admin',
                     'myapes.staff',
                 ],
@@ -105,7 +105,7 @@ class MyapesToMyapesaccountGroupMigrationTest extends TestCase
         $user->refresh();
         $this->assertSame(
             ['myapesaccount.admin', 'myapesaccount.staff'],
-            $user->ldap_groups,
+            $user->directory_groups,
         );
 
         $this->assertDatabaseMissing('directory_groups', [
@@ -116,3 +116,5 @@ class MyapesToMyapesaccountGroupMigrationTest extends TestCase
         ]);
     }
 }
+
+

@@ -243,7 +243,7 @@ class DirectoryRoleSynchronizer
             $this->profile->legacyAccessLevelFor($protectedRole),
         );
         $user->forceFill([
-            'ldap_groups' => $groups,
+            'directory_groups' => $groups,
         ])->save();
     }
 

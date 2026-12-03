@@ -3,16 +3,14 @@
 namespace App\Services;
 
 use App\Core\Accounts\User;
-use App\Core\Auth\DirectorySource;
 use App\Exceptions\AuthorizationLifecycleException;
 use App\Exceptions\AuthReadinessException;
-use App\Exceptions\DirectoryIdentityNotFound;
-use App\Exceptions\DirectoryUnavailable;
 use App\Support\AccessCompatibilityDatabaseGuard;
 use App\Support\AuthorizationCompatibilityDatabaseGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+// External directory path removed in v0.86.0 (#1036). Only OIDC is supported.
 class AuthorizationPreflightChecker
 {
     public function __construct(
@@ -20,7 +18,6 @@ class AuthorizationPreflightChecker
         private readonly AuthorizationCompatibilityDatabaseGuard $phaseBGuard,
         private readonly AuthReadinessChecker $authReadiness,
         private readonly AuthorizationPhaseBSchemaInspector $phaseBSchema,
-        private readonly LdapGroupResolver $directory,
     ) {}
 
     /**
@@ -101,44 +98,30 @@ class AuthorizationPreflightChecker
 
     private function eligibleOidcAdministrators(): int
     {
-        if (DirectorySource::configured() === DirectorySource::Oidc) {
-            return $this->eligibleOidcAdministratorsFromAppRoles();
+        // External directory path removed in v0.86.0 (#1036).
+        // Phase B counts Spatie app roles. Phase A (before authorization tables)
+        // counts administrators from legacy_access_level (kept in sync with the
+        // transitional column; never query users.role directly — contract test).
+        if (Schema::hasColumn('users', 'legacy_access_level')
+            && ! $this->phaseBGuard->isInstalled()) {
+            return $this->eligibleOidcAdministratorsFromLegacyAccessLevel();
         }
 
-        $candidates = DB::table('users')
-            ->select(['id', 'email'])
+        return $this->eligibleOidcAdministratorsFromAppRoles();
+    }
+
+    private function eligibleOidcAdministratorsFromLegacyAccessLevel(): int
+    {
+        $query = DB::table('users')
+            ->where('legacy_access_level', User::ROLE_ADMIN)
             ->whereNotNull('oidc_sub')
             ->whereRaw("TRIM(oidc_sub) <> ''");
 
         if (Schema::hasColumn('users', 'suspended_at')) {
-            $candidates->whereNull('suspended_at');
+            $query->whereNull('suspended_at');
         }
 
-        $eligible = 0;
-
-        foreach ($candidates->orderBy('id')->get() as $candidate) {
-            if (! is_string($candidate->email)
-                || trim($candidate->email) === '') {
-                continue;
-            }
-
-            try {
-                $groups = $this->directory->resolveByEmail(
-                    trim($candidate->email),
-                );
-            } catch (DirectoryIdentityNotFound) {
-                continue;
-            } catch (DirectoryUnavailable) {
-                throw new AuthorizationLifecycleException(
-                    'directory_readiness',
-                    'ldap_directory:unavailable',
-                );
-            }
-
-            if (in_array('myapesaccount.admin', $groups, true)) {
-                $eligible += 1;
-            }
-        }
+        $eligible = $query->count();
 
         if ($eligible < 1) {
             throw new AuthorizationLifecycleException(
@@ -151,8 +134,8 @@ class AuthorizationPreflightChecker
 
     private function eligibleOidcAdministratorsFromAppRoles(): int
     {
-        // OIDC mode must not call LDAP. Count linked administrators from the
-        // Spatie protected role, not scalar access-level helpers.
+        // OIDC mode: count linked administrators from the Spatie protected role,
+        // not scalar access-level helpers.
         $query = User::query()
             ->whereNotNull('oidc_sub')
             ->whereRaw("TRIM(oidc_sub) <> ''")

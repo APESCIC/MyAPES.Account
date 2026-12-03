@@ -303,13 +303,16 @@ class AuthorizationSuperAdminRetirement
             }
         }
 
-        if (Schema::hasColumn('users', 'ldap_groups')) {
+        // Column renamed to directory_groups in v0.86.0 (#1036).
+        $column = 'directory_groups';
+
+        if (Schema::hasColumn('users', $column)) {
             $users = DB::table('users')
-                ->whereNotNull('ldap_groups')
-                ->get(['id', 'ldap_groups']);
+                ->whereNotNull($column)
+                ->get(['id', $column]);
 
             foreach ($users as $user) {
-                $groups = json_decode((string) $user->ldap_groups, true);
+                $groups = json_decode((string) $user->{$column}, true);
 
                 if (! is_array($groups)) {
                     continue;
@@ -335,7 +338,7 @@ class AuthorizationSuperAdminRetirement
 
                 DB::table('users')
                     ->where('id', $user->id)
-                    ->update(['ldap_groups' => json_encode($updated)]);
+                    ->update([$column => json_encode($updated)]);
                 $affected[] = (int) $user->id;
             }
         }

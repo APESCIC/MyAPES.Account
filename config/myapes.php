@@ -24,33 +24,9 @@ return [
         'scopes' => $parseCsv(env('OIDC_SCOPES', 'openid,profile,email,groups')),
     ],
 
-    'ldap' => [
-        'host' => env('LDAP_HOST', env('CLOUDRON_LDAP_HOST')),
-        'port' => (int) env('LDAP_PORT', env('CLOUDRON_LDAP_PORT', 389)),
-        'base_dn' => env('LDAP_BASE_DN', env('CLOUDRON_LDAP_USERS_BASE_DN')),
-        'groups_base_dn' => env('LDAP_GROUPS_BASE_DN', env('CLOUDRON_LDAP_GROUPS_BASE_DN')),
-        'bind_dn' => env('LDAP_BIND_DN', env('CLOUDRON_LDAP_BIND_DN')),
-        'bind_password' => env('LDAP_BIND_PASSWORD', env('CLOUDRON_LDAP_BIND_PASSWORD')),
-        'user_filter' => env('LDAP_USER_FILTER', '(mail=%s)'),
-        'group_attribute' => env('LDAP_GROUP_ATTRIBUTE', 'memberOf'),
-        'start_tls' => (bool) env('LDAP_START_TLS', false),
-        'connect_timeout_seconds' => max(
-            1,
-            min(30, (int) env('LDAP_CONNECT_TIMEOUT_SECONDS', 5)),
-        ),
-        'search_timeout_seconds' => max(
-            1,
-            min(60, (int) env('LDAP_SEARCH_TIMEOUT_SECONDS', 10)),
-        ),
-    ],
-
     'directory' => [
-        // ldap | shadow | oidc. Local Herd defaults to oidc (fakes / Developer sign-in);
-        // Cloudron defaults to shadow until the production switch (#1035).
-        'source' => env(
-            'MYAPES_DIRECTORY_SOURCE',
-            env('APP_ENV') === 'local' ? 'oidc' : 'shadow',
-        ),
+        // Only oidc is supported as of v0.86.0 (#1036). Shadow and external directory modes removed.
+        'source' => env('MYAPES_DIRECTORY_SOURCE', 'oidc'),
         'group_prefix' => strtolower((string) env('DIRECTORY_GROUP_PREFIX', 'myapesaccount.')),
         'required_groups' => [
             'myapesaccount.staff',
@@ -58,14 +34,8 @@ return [
             'myapesaccount.volunteer',
             'myapesaccount.student',
         ],
-        'revalidate_seconds' => (int) env(
-            'DIRECTORY_REVALIDATE_SECONDS',
-            env('LDAP_SESSION_REVALIDATE_SECONDS', 300),
-        ),
-        'revalidate_in_local' => (bool) env(
-            'DIRECTORY_REVALIDATE_IN_LOCAL',
-            env('LDAP_SESSION_REVALIDATE_IN_LOCAL', false),
-        ),
+        'revalidate_seconds' => (int) env('DIRECTORY_REVALIDATE_SECONDS', 300),
+        'revalidate_in_local' => (bool) env('DIRECTORY_REVALIDATE_IN_LOCAL', false),
         'sync_lock_seconds' => (int) env('DIRECTORY_SYNC_LOCK_SECONDS', 300),
     ],
 

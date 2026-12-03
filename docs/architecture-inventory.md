@@ -875,6 +875,6 @@ Core names are the catalogue in `app/Support/PermissionDescriptions.php`. Plugin
 
 ## Console routes
 
-`routes/console.php` schedules `audit:prune` (Core audit) and `RunDirectorySync` (Core directory). The closure command `inspire` is the Laravel sample and is Core-only noise.
+`routes/console.php` schedules `audit:prune` (Core audit). Scheduled directory catalogue sync was removed in v0.86.0; `RunDirectorySync` remains in the tree and does not start a catalogue run. The closure command `inspire` is the Laravel sample and is Core-only noise.
 
 Artisan commands under `app/Console/Commands` are listed in the jobs and console table. Signatures `myapes:modules-sync`, `myapes:modules-check`, `myapes:modules-preflight`, and `myapes:modules-rollback-check` operate on plugin enablement. Keep the signatures until [#295](https://github.com/APESCIC/MyAPES-Account/issues/295) adds aliases.

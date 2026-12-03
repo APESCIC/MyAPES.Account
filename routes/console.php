@@ -2,11 +2,8 @@
 
 use App\Core\Accounts\AuditLog;
 use App\Core\Accounts\CallLog;
-use App\Core\Accounts\DirectorySyncRun;
-use App\Core\Auth\DirectorySource;
 use App\Core\Mail\OutboundMailLog;
 use App\Core\Push\PushDelivery;
-use App\Jobs\RunDirectorySync;
 use App\Services\AuditLogger;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -88,11 +85,4 @@ Schedule::command('tickets:inbound-poll')->everyMinute()->withoutOverlapping(10)
 Schedule::command('inbound-mail:prune')->daily();
 Schedule::command('inbound-mail:empty-folders')->daily();
 Schedule::command('myapes:mark-inactive-directory-staff')->daily();
-Schedule::job(new RunDirectorySync(DirectorySyncRun::SOURCE_SCHEDULED))
-    ->hourly()
-    ->withoutOverlapping()
-    ->when(static fn (): bool => in_array(
-        DirectorySource::configured(),
-        [DirectorySource::Ldap, DirectorySource::Shadow],
-        true,
-    ));
+// Scheduled directory catalogue sync removed in v0.86.0 (#1038). Membership is applied on Staff sign-in.

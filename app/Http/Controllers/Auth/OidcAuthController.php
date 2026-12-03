@@ -209,7 +209,8 @@ class OidcAuthController extends Controller
             ]);
             abort(403, __('auth.oidc.no_directory_group'));
         } catch (DirectoryUnavailable) {
-            $auditLogger->record('auth.ldap_resolution_failed', null, null, [
+            // Event renamed from auth.ldap_resolution_failed in v0.86.0 (#1036).
+            $auditLogger->record('auth.directory_resolution_failed', null, null, [
                 'reason' => 'directory_unavailable',
             ]);
             abort(503, __('auth.oidc.directory_unavailable'));
