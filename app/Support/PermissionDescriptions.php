@@ -108,7 +108,7 @@ final class PermissionDescriptions
         ],
         'admin.group-mappings.manage' => [
             'title' => 'Manage group mappings',
-            'description' => 'Map Cloudron directory groups to roles and queue directory synchronization.',
+            'description' => 'Map Cloudron directory groups to roles. Past directory sync runs are history only.',
             'group' => 'Directory',
         ],
         'admin.roles.view' => [

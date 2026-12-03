@@ -1174,7 +1174,7 @@ run_artisan config:cache
 run_artisan route:cache
 run_artisan view:cache
 run_artisan permission:cache-reset --no-interaction --no-ansi
-run_artisan myapes:directory-sync --source=manual --no-interaction --no-ansi
+# Directory catalogue sync retired in v0.86.0 (#1038). Membership is applied on Staff sign-in.
 run_artisan myapes:authorization-sync --no-interaction --no-ansi
 run_artisan permission:cache-reset --no-interaction --no-ansi
 run_artisan myapes:modules:check --no-interaction --no-ansi

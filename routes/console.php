@@ -85,5 +85,4 @@ Schedule::command('tickets:inbound-poll')->everyMinute()->withoutOverlapping(10)
 Schedule::command('inbound-mail:prune')->daily();
 Schedule::command('inbound-mail:empty-folders')->daily();
 Schedule::command('myapes:mark-inactive-directory-staff')->daily();
-// Directory sync schedule removed in v0.86.0 (#1036): sync only ran for shadow/external modes.
-// OIDC-based sync is handled via OIDC login callbacks (#1038); no scheduled job is needed.
+// Scheduled directory catalogue sync removed in v0.86.0 (#1038). Membership is applied on Staff sign-in.

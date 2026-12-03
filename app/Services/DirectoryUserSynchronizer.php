@@ -6,17 +6,12 @@ use App\Core\Accounts\User;
 use App\Exceptions\DirectoryUnavailable;
 use Illuminate\Support\Str;
 
-// Directory synchronisation via external lookup removed in v0.86.0 (#1036).
-// synchronize() throws DirectoryUnavailable; user provisioning happens via OIDC callbacks (#1038).
+// Bulk user synchronisation retired in v0.86.0 (#1038).
+// synchronize() throws DirectoryUnavailable; provisioning happens on Staff sign-in.
 // SUSPENSION_REASON_DIRECTORY_DISABLED is kept: used by OidcAuthController and RevalidateDirectoryAccess.
 class DirectoryUserSynchronizer
 {
     public const SUSPENSION_REASON_DIRECTORY_DISABLED = 'directory-disabled';
-
-    public function __construct(
-        private readonly DirectoryRoleSynchronizer $roles,
-        private readonly StaffProfileDirectorySynchronizer $staffProfiles,
-    ) {}
 
     /**
      * @return array{

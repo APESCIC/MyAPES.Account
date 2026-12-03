@@ -998,9 +998,9 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $syncExit = $this->callCommand('myapes:directory-sync');
         $syncOutput = Artisan::output();
 
-        $this->assertSame(1, $syncExit);
+        $this->assertSame(0, $syncExit);
         $this->assertStringContainsString(
-            'Directory catalogue: failed (directory_unavailable)',
+            'Directory catalogue sync is retired.',
             $syncOutput,
         );
         $this->assertSame(
@@ -1030,9 +1030,9 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $syncExit = $this->callCommand('myapes:directory-sync');
         $syncOutput = Artisan::output();
 
-        $this->assertSame(1, $syncExit);
+        $this->assertSame(0, $syncExit);
         $this->assertStringContainsString(
-            'Directory catalogue: failed (directory_unavailable)',
+            'Directory catalogue sync is retired.',
             $syncOutput,
         );
         $this->assertStringNotContainsString(

@@ -3,9 +3,7 @@
 namespace App\Jobs;
 
 use App\Core\Accounts\DirectorySyncRun;
-use App\Services\DirectoryCatalogueSynchronizer;
 use App\Services\DirectorySyncTerminalFailureRecorder;
-use App\Services\ManualDirectorySyncQueueResolver;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -49,17 +47,10 @@ class RunDirectorySync implements ShouldBeUnique, ShouldQueue
         return $maximumAttemptEnvelope + (2 * $this->timeout);
     }
 
-    public function handle(
-        DirectoryCatalogueSynchronizer $synchronizer,
-        ManualDirectorySyncQueueResolver $queueResolver,
-    ): void {
-        $queueResolver->resolve();
-        $queueUuid = $this->queueUuid();
-        $synchronizer->synchronize(
-            $this->source,
-            $queueUuid,
-            $queueUuid === null ? null : $this->attempts(),
-        );
+    public function handle(): void
+    {
+        // Catalogue sync retired in v0.86.0 (#1038). This job no longer starts a run.
+        // failed() still records a terminal row if a previously queued job fails.
     }
 
     public function failed(?Throwable $exception): void

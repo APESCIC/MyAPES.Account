@@ -5,8 +5,6 @@ namespace Tests\Feature;
 use App\Core\Accounts\AuthorizationState;
 use App\Core\Accounts\DirectorySyncRun;
 use App\Core\Accounts\User;
-use App\Exceptions\DirectorySyncInProgress;
-use App\Exceptions\DirectoryUnavailable;
 use App\Jobs\RunDirectorySync;
 use App\Services\DirectoryCatalogueSynchronizer;
 use App\Services\DirectoryUserSynchronizer;
@@ -48,22 +46,29 @@ class DirectorySyncWiringTest extends TestCase
         ]);
         $output = Artisan::output();
 
-        $this->assertSame(1, $exitCode);
+        $this->assertSame(0, $exitCode);
         $this->assertStringContainsString(
-            'Directory catalogue: failed (directory_unavailable)',
+            'Directory catalogue sync is retired.',
             $output,
         );
         $this->assertDatabaseCount('directory_sync_runs', 0);
     }
 
-    public function test_directory_sync_command_rejects_invalid_sources_and_sanitizes_failures(): void
+    public function test_directory_sync_command_ignores_source_and_does_not_write_a_run(): void
     {
-        $failed = Artisan::call('myapes:directory-sync', [
+        $this->mock(
+            DirectoryCatalogueSynchronizer::class,
+            function (MockInterface $mock): void {
+                $mock->shouldNotReceive('synchronize');
+            },
+        );
+
+        $manual = Artisan::call('myapes:directory-sync', [
             '--source' => DirectorySyncRun::SOURCE_MANUAL,
             '--no-interaction' => true,
             '--no-ansi' => true,
         ]);
-        $failureOutput = Artisan::output();
+        $manualOutput = Artisan::output();
         $invalid = Artisan::call('myapes:directory-sync', [
             '--source' => 'interactive-canary',
             '--no-interaction' => true,
@@ -71,80 +76,18 @@ class DirectorySyncWiringTest extends TestCase
         ]);
         $invalidOutput = Artisan::output();
 
-        $this->assertSame(1, $failed);
+        $this->assertSame(0, $manual);
         $this->assertStringContainsString(
-            'Directory catalogue: failed (directory_unavailable)',
-            $failureOutput,
+            'Directory catalogue sync is retired.',
+            $manualOutput,
         );
-        $this->assertStringNotContainsString('member-identifier-canary', $failureOutput);
-        $this->assertSame(1, $invalid);
+        $this->assertSame(0, $invalid);
         $this->assertStringContainsString(
-            'Directory catalogue: failed (invalid_source)',
+            'Directory catalogue sync is retired.',
             $invalidOutput,
         );
         $this->assertStringNotContainsString('interactive-canary', $invalidOutput);
         $this->assertDatabaseCount('directory_sync_runs', 0);
-    }
-
-    public function test_directory_sync_command_sanitizes_an_unexpected_service_failure(): void
-    {
-        $this->mock(
-            DirectoryCatalogueSynchronizer::class,
-            function (MockInterface $mock): void {
-                $mock->shouldReceive('synchronize')
-                    ->once()
-                    ->andThrow(new RuntimeException(
-                        'database-host-canary member-identifier-canary',
-                    ));
-            },
-        );
-
-        $exitCode = Artisan::call('myapes:directory-sync', [
-            '--source' => DirectorySyncRun::SOURCE_MANUAL,
-            '--no-interaction' => true,
-            '--no-ansi' => true,
-        ]);
-        $output = Artisan::output();
-
-        $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString(
-            'Directory catalogue: failed (synchronization_failed)',
-            $output,
-        );
-        $this->assertStringNotContainsString('database-host-canary', $output);
-        $this->assertStringNotContainsString('member-identifier-canary', $output);
-    }
-
-    public function test_directory_sync_command_reports_a_stable_sanitized_lock_conflict(): void
-    {
-        $this->mock(
-            DirectoryCatalogueSynchronizer::class,
-            function (MockInterface $mock): void {
-                $mock->shouldReceive('synchronize')
-                    ->once()
-                    ->andThrow(new DirectorySyncInProgress(
-                        'lock-owner-canary member-identifier-canary',
-                    ));
-            },
-        );
-
-        $exitCode = Artisan::call('myapes:directory-sync', [
-            '--source' => DirectorySyncRun::SOURCE_SCHEDULED,
-            '--no-interaction' => true,
-            '--no-ansi' => true,
-        ]);
-        $output = Artisan::output();
-
-        $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString(
-            'Directory catalogue: failed (sync_in_progress)',
-            $output,
-        );
-        $this->assertStringNotContainsString('lock-owner-canary', $output);
-        $this->assertStringNotContainsString(
-            'member-identifier-canary',
-            $output,
-        );
     }
 
     public function test_manual_job_is_queued_and_runs_the_catalogue_service_with_manual_source(): void
@@ -170,48 +113,28 @@ class DirectorySyncWiringTest extends TestCase
             'queue.connections.database.retry_after' => 300,
         ]);
 
-        try {
-            (new RunDirectorySync)->handle(
-                app(DirectoryCatalogueSynchronizer::class),
-                app(ManualDirectorySyncQueueResolver::class),
-            );
-            $this->fail('Retired directory sync should be unavailable.');
-        } catch (DirectoryUnavailable $exception) {
-            $this->assertStringContainsString('OIDC-only mode', $exception->getMessage());
-        }
+        (new RunDirectorySync)->handle();
 
-        $this->assertDatabaseMissing('directory_sync_runs', [
-            'status' => DirectorySyncRun::STATUS_SUCCEEDED,
-        ]);
+        $this->assertDatabaseCount('directory_sync_runs', 0);
     }
 
     public function test_queue_resolver_failure_records_a_synthetic_terminal_attempt(): void
     {
         $uuid = '11111111-1111-4111-8111-111111111111';
         $job = $this->queuedJob($uuid, 1);
-        $queueResolver = $this->mock(
-            ManualDirectorySyncQueueResolver::class,
-            function (MockInterface $mock): void {
-                $mock->shouldReceive('resolve')
-                    ->once()
-                    ->andThrow(new DomainException(
-                        'queue-credential-canary member-identifier-canary',
-                    ));
-            },
-        );
-        $synchronizer = $this->mock(
+        $this->mock(
             DirectoryCatalogueSynchronizer::class,
             static function (MockInterface $mock): void {
                 $mock->shouldNotReceive('synchronize');
             },
         );
 
-        try {
-            $job->handle($synchronizer, $queueResolver);
-            $this->fail('The invalid queue configuration should fail closed.');
-        } catch (DomainException $exception) {
-            $job->failed($exception);
-        }
+        $job->handle();
+        $this->assertDatabaseCount('directory_sync_runs', 0);
+
+        $job->failed(new DomainException(
+            'queue-credential-canary member-identifier-canary',
+        ));
 
         $this->assertDatabaseHas('directory_sync_runs', [
             'source' => DirectorySyncRun::SOURCE_MANUAL,
@@ -502,30 +425,23 @@ class DirectorySyncWiringTest extends TestCase
         );
     }
 
-    public function test_queued_job_passes_the_framework_uuid_and_attempt_to_the_synchronizer(): void
+    public function test_retired_job_does_not_call_the_catalogue_synchronizer(): void
     {
         config([
             'queue.default' => 'database',
             'queue.connections.database.retry_after' => 300,
         ]);
         $uuid = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
-        $synchronizer = $this->mock(
+        $this->mock(
             DirectoryCatalogueSynchronizer::class,
-            function (MockInterface $mock) use ($uuid): void {
-                $mock->shouldReceive('synchronize')
-                    ->once()
-                    ->with(
-                        DirectorySyncRun::SOURCE_MANUAL,
-                        $uuid,
-                        2,
-                    );
+            static function (MockInterface $mock): void {
+                $mock->shouldNotReceive('synchronize');
             },
         );
 
-        $this->queuedJob($uuid, 2)->handle(
-            $synchronizer,
-            app(ManualDirectorySyncQueueResolver::class),
-        );
+        $this->queuedJob($uuid, 2)->handle();
+
+        $this->assertDatabaseCount('directory_sync_runs', 0);
     }
 
     public function test_directory_sync_is_not_scheduled(): void
