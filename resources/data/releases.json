@@ -1,5 +1,58 @@
 [
     {
+        "version": "0.86.0",
+        "date": "2026-12-03",
+        "channel": "stable",
+        "type": "minor",
+        "title": "Remove LDAP from MyAPES Account",
+        "summary": "Staff access is Cloudron OIDC groups only. LDAP resolvers, config keys, the directory sync job and LDAP readiness checks are removed so the app no longer depends on Cloudron LDAP.",
+        "changes": [
+            "Delete LDAP and shadow directory resolvers, fakes and bindings; MYAPES_DIRECTORY_SOURCE accepts oidc only.",
+            "Rename users.ldap_groups to directory_groups and stop reading CLOUDRON_LDAP_* / LDAP_* settings.",
+            "Retire myapes:directory-sync and the hourly catalogue sync job; Admin keeps past sync runs as history only.",
+            "Rename readiness reason codes away from ldap_* and drop LDAP examples from deploy workflow hints.",
+            "Add an architecture test that fails if LDAP function calls, LDAP_ config keys or LDAP packages return.",
+            "Update README, secrets inventory, wiki Security and Roles pages, and AGENTS.md for OIDC-only staff access."
+        ],
+        "affected_areas": [
+            "Staff sign-in and directory groups (OIDC)",
+            "Admin Access / Groups (history only for catalogue sync)",
+            "Auth readiness and Cloudron deploy preflight",
+            "Docs, wiki and change log"
+        ],
+        "categories": [
+            "changed",
+            "removed"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "MINOR: breaking removal of LDAP code, config and sync below v1.0.0, shipping as a minor bump per project policy.",
+        "validation": [
+            "rg -i ldap under app/, config/ and routes/ finds only removal comments.",
+            "PHPUnit filters for directory/OIDC/auth readiness/sync/NoLdapRegression green on the milestone branch.",
+            "Herd preview https://myapes-account.test/healthz ok on PHP 8.4 cgi-fcgi.",
+            "composer milestone:bump -- v0.86.0 --check and myapes:changelog-validate against origin/main."
+        ],
+        "known_limitations": [
+            "Cloudron leftover LDAP_* app environment keys are removed by ops after deploy (APESCIC/.github-private#56).",
+            "directory_sync_runs history is kept; the table is not dropped in this release."
+        ],
+        "rollback": "Redeploy the previous release tag (v0.85.2). That build still accepts MYAPES_DIRECTORY_SOURCE=ldap or shadow and needs LDAP credentials present.",
+        "provenance": "Milestone v0.86.0 Remove LDAP from MyAPES Account, Epic #1020, pull request #1124.",
+        "references": [
+            {
+                "label": "Issue #1020",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/1020"
+            },
+            {
+                "label": "Pull request #1124",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1124"
+            }
+        ]
+    },
+    {
         "version": "0.85.2",
         "date": "2026-12-03",
         "channel": "stable",
