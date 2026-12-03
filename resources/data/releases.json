@@ -1,5 +1,48 @@
 [
     {
+        "version": "0.86.1",
+        "date": "2026-12-03",
+        "channel": "stable",
+        "type": "patch",
+        "title": "Activate after ldap_groups rename",
+        "summary": "Patch so v0.86.0 can activate on production: authorization preflight accepts the pre-rename users.ldap_groups column because activate-release checks schema before migrate renames it to directory_groups.",
+        "changes": [
+            "Teach AuthorizationPhaseBSchemaInspector to accept exactly one of users.directory_groups or users.ldap_groups during structure checks.",
+            "Add a regression test that runs authorization-preflight against a Phase B schema that still uses ldap_groups."
+        ],
+        "affected_areas": [
+            "Deploy activation: myapes:authorization-preflight",
+            "Authorization Phase B schema inspector"
+        ],
+        "categories": [
+            "fixed"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "PATCH: unblocks activation of the tagged v0.86.0 release; no new features.",
+        "validation": [
+            "PHPUnit: test_preflight_accepts_phase_b_before_ldap_groups_column_rename and test_preflight_accepts_the_fully_cut_over_phase_b_schema.",
+            "composer milestone:bump -- v0.86.1 --check and myapes:changelog-validate against origin/main."
+        ],
+        "known_limitations": [
+            "v0.86.0 remains tagged but did not activate; this patch is the deployable fix. Live stays on the previous release until v0.86.1 deploys."
+        ],
+        "rollback": "Redeploy the previous live release tag (v0.85.2).",
+        "provenance": "Hotfix milestone v0.86.1, issue #1126, pull request #1127.",
+        "references": [
+            {
+                "label": "Issue #1126",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/1126"
+            },
+            {
+                "label": "Pull request #1127",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1127"
+            }
+        ]
+    },
+    {
         "version": "0.86.0",
         "date": "2026-12-03",
         "channel": "stable",
