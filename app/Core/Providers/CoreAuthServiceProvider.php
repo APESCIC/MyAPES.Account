@@ -5,7 +5,6 @@ namespace App\Core\Providers;
 use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
 use App\Core\Auth\Contracts\DirectoryGroupSource;
-use App\Core\Auth\DirectorySource;
 use App\Http\Responses\Passkeys\PasskeyConfirmationResponse;
 use App\Http\Responses\Passkeys\PasskeyLoginResponse;
 use App\Listeners\MergeGuestThemeOnLogin;
@@ -13,12 +12,8 @@ use App\Listeners\SendPasskeyDeletedNotification;
 use App\Listeners\SendPasskeyRegisteredNotification;
 use Illuminate\Auth\Events\Login;
 use App\Services\AccountSettingsViewData;
-use App\Services\AuditLogger;
 use App\Services\JumbojettOidcIdentityProvider;
-use App\Services\LdapGroupSource;
-use App\Services\LdapUserResolver;
 use App\Services\OidcClaimsGroupSource;
-use App\Services\ShadowDirectoryGroupSource;
 use App\Services\TotpTwoFactorService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -43,19 +38,9 @@ class CoreAuthServiceProvider extends ServiceProvider
     {
         $this->app->bind(OidcIdentityProvider::class, JumbojettOidcIdentityProvider::class);
         $this->app->singleton(OidcClaimsGroupSource::class);
-        $this->app->singleton(LdapGroupSource::class, static function ($app): LdapGroupSource {
-            return new LdapGroupSource($app->make(LdapUserResolver::class));
-        });
+        // Shadow and external directory bindings removed in v0.86.0 (#1036). Only OIDC is supported.
         $this->app->bind(DirectoryGroupSource::class, static function ($app): DirectoryGroupSource {
-            return match (DirectorySource::requireConfigured()) {
-                DirectorySource::Ldap => $app->make(LdapGroupSource::class),
-                DirectorySource::Oidc => $app->make(OidcClaimsGroupSource::class),
-                DirectorySource::Shadow => new ShadowDirectoryGroupSource(
-                    $app->make(LdapGroupSource::class),
-                    $app->make(OidcClaimsGroupSource::class),
-                    $app->make(AuditLogger::class),
-                ),
-            };
+            return $app->make(OidcClaimsGroupSource::class);
         });
         $this->app->singleton(PasskeyLoginResponseContract::class, PasskeyLoginResponse::class);
         $this->app->singleton(PasskeyConfirmationResponseContract::class, PasskeyConfirmationResponse::class);

@@ -5,17 +5,15 @@ namespace App\Services;
 use App\Core\Accounts\AuthorizationState;
 use App\Core\Accounts\User;
 use App\Exceptions\AuthorizationLifecycleException;
-use App\Exceptions\DirectoryIdentityNotFound;
-use App\Exceptions\DirectoryUnavailable;
 use App\Support\AuthorizationCompatibilityDatabaseGuard;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Throwable;
 
+// Directory live resolution removed in v0.86.0 (#1036). Uses stored directory_groups.
 class AuthorizationActivationSynchronizer
 {
     public function __construct(
-        private readonly LdapGroupResolver $directory,
         private readonly AuthorizationMetadataSynchronizer $metadata,
         private readonly AuthorizationAccountSynchronizer $accounts,
         private readonly DirectoryRoleSynchronizer $directoryRoles,
@@ -41,21 +39,11 @@ class AuthorizationActivationSynchronizer
             }
 
             $directoryIdentities++;
-
-            try {
-                $directoryGroups[$user->getKey()] = $this->directory
-                    ->resolveByEmail($user->email);
-            } catch (DirectoryIdentityNotFound) {
-                $directoryGroups[$user->getKey()] = [];
-            } catch (DirectoryUnavailable) {
-                throw new AuthorizationLifecycleException(
-                    'directory_unavailable',
-                );
-            } catch (Throwable) {
-                throw new AuthorizationLifecycleException(
-                    'directory_unavailable',
-                );
-            }
+            // Use stored directory_groups (populated via OIDC callback / revalidation).
+            // Live directory resolution removed in v0.86.0 (#1036).
+            $directoryGroups[$user->getKey()] = is_array($user->directory_groups)
+                ? $user->directory_groups
+                : [];
         }
 
         try {

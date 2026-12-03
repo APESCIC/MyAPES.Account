@@ -159,7 +159,7 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'identity_type' => User::IDENTITY_CLOUDRON_OIDC,
             'oidc_sub' => $subject,
-            'ldap_groups' => [],
+            'directory_groups' => [],
         ]);
     }
 

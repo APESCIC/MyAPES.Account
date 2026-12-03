@@ -14,7 +14,7 @@ class DirectorySync extends Command
     protected $signature = 'myapes:directory-sync
         {--source=manual : Synchronization source (manual or scheduled)}';
 
-    protected $description = 'Synchronize the sanitized LDAP group catalogue';
+    protected $description = 'Synchronize the directory group catalogue (retired in v0.86.0, #1036)';
 
     public function handle(DirectoryCatalogueSynchronizer $synchronizer): int
     {

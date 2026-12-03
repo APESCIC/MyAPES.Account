@@ -75,7 +75,7 @@ class ReclassifyAccounts extends Command
 
         foreach ($resync as $finding) {
             $user = $finding['user'];
-            $result = $directory->synchronize($user, $user->ldap_groups ?? []);
+            $result = $directory->synchronize($user, $user->directory_groups ?? []);
 
             $audit->record('accounts.reclassified', null, $user, [
                 'command' => 'myapes:accounts:reclassify',
@@ -96,7 +96,7 @@ class ReclassifyAccounts extends Command
     {
         $unmapped = $classifier->scopeUnmapped(User::query())->orderBy('id')->get()
             ->map(function (User $user) use ($directory): array {
-                $role = $directory->protectedRoleForGroups($user->ldap_groups ?? []);
+                $role = $directory->protectedRoleForGroups($user->directory_groups ?? []);
 
                 return [
                     'user' => $user,
@@ -107,9 +107,9 @@ class ReclassifyAccounts extends Command
             });
 
         $publicInGroups = $classifier->scopePublic(User::query())->orderBy('id')->get()
-            ->filter(static fn (User $user): bool => ($user->ldap_groups ?? []) !== [])
+            ->filter(static fn (User $user): bool => ($user->directory_groups ?? []) !== [])
             ->map(function (User $user) use ($directory): ?array {
-                $role = $directory->protectedRoleForGroups($user->ldap_groups);
+                $role = $directory->protectedRoleForGroups($user->directory_groups);
 
                 return $role === null ? null : [
                     'user' => $user,

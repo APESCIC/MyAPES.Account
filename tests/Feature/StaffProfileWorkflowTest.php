@@ -34,7 +34,7 @@ class StaffProfileWorkflowTest extends TestCase
             ->create([
                 'name' => 'Directory Staff',
                 'email' => 'staff.directory@example.com',
-                'ldap_groups' => ['myapesaccount.staff'],
+                'directory_groups' => ['myapesaccount.staff'],
             ]);
         $staff->staffProfile()->create([
             'job_title' => 'Coordinator',
@@ -75,7 +75,7 @@ class StaffProfileWorkflowTest extends TestCase
         $staff = User::factory()
             ->protectedRole(AuthorizationProfile::ROLE_STAFF)
             ->create([
-                'ldap_groups' => $groups,
+                'directory_groups' => $groups,
             ]);
 
         $response = $this->actingAs($staff)
@@ -150,3 +150,4 @@ class StaffProfileWorkflowTest extends TestCase
             ->assertSessionHasErrors('team');
     }
 }
+

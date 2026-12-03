@@ -9,12 +9,8 @@ use App\Core\Auth\OidcIdentity;
 use App\Http\Middleware\EnsureRecentStepUp;
 use App\Services\AuditLogger;
 use App\Services\AuthorizationProfile;
-use App\Services\LdapGroupResolver;
-use App\Services\LdapUserResolver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
-use Tests\Fakes\FakeLdapGroupResolver;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
@@ -28,32 +24,21 @@ class OidcSessionSecurityTest extends TestCase
 
     private FakeOidcIdentityProvider $identityProvider;
 
-    private FakeLdapGroupResolver $directory;
-
-    private FakeLdapUserResolver $directoryUsers;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         config([
+            'myapes.directory.source' => 'oidc',
             'myapes.oidc.issuer' => self::ISSUER,
             'myapes.oidc.client_id' => 'test-client-id',
             'myapes.oidc.client_secret' => 'test-client-secret',
             'myapes.oidc.redirect_uri' => 'https://myaccount.myapes.me.uk/staff/auth/callback',
             'myapes.oidc.scopes' => ['openid', 'profile', 'email', 'groups'],
-            'myapes.roles.staff_groups' => ['position.staff'],
-            'myapes.roles.admin_groups' => ['intranet.administrator'],
-            'myapes.roles.superadmin_groups' => ['intranet.superadmin'],
         ]);
 
         $this->identityProvider = new FakeOidcIdentityProvider;
-        $this->directory = new FakeLdapGroupResolver;
-        $this->directoryUsers = new FakeLdapUserResolver;
-
         $this->app->instance(OidcIdentityProvider::class, $this->identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $this->directory);
-        $this->app->instance(LdapUserResolver::class, $this->directoryUsers);
     }
 
     public function test_callback_rejects_mismatched_state_from_real_provider(): void
@@ -102,8 +87,6 @@ class OidcSessionSecurityTest extends TestCase
 
     public function test_successful_login_regenerates_session_id_and_redacts_tokens_from_audits(): void
     {
-        $this->directory->groups = ['myapesaccount.staff'];
-        $this->directoryUsers->groups = ['myapesaccount.staff'];
         $this->identityProvider->identity = new OidcIdentity(
             subject: 'security-login-sub',
             email: 'security.login@example.test',
@@ -144,11 +127,9 @@ class OidcSessionSecurityTest extends TestCase
             ->cloudronIdentity('security-stepup-sub')
             ->create([
                 'email' => 'security.stepup@example.test',
-                'ldap_groups' => ['myapesaccount.admin'],
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
 
-        $this->directory->groups = ['myapesaccount.admin'];
-        $this->directoryUsers->groups = ['myapesaccount.admin'];
         $this->identityProvider->identity = new OidcIdentity(
             subject: 'security-stepup-sub',
             email: $admin->email,
@@ -179,7 +160,7 @@ class OidcSessionSecurityTest extends TestCase
         $user = User::factory()
             ->accessLevel(User::ROLE_STAFF)
             ->cloudronIdentity('security-logout-sub')
-            ->create(['ldap_groups' => ['position.staff']]);
+            ->create(['directory_groups' => ['position.staff']]);
 
         $response = $this
             ->actingAs($user)
@@ -242,3 +223,4 @@ class OidcSessionSecurityTest extends TestCase
         ];
     }
 }
+

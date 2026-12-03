@@ -196,7 +196,7 @@ class AuthorizationCutoverConcurrencyTest extends TestCase
             ->accessLevel(User::ROLE_ADMIN)
             ->cloudronIdentity('cutover-integrity-subject')
             ->create([
-                'ldap_groups' => ['myapesaccount.admin'],
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
         $administrator = Role::query()
             ->where('guard_name', 'web')
@@ -778,3 +778,4 @@ class AuthorizationCutoverConcurrencyTest extends TestCase
         return trim($process->getOutput().' '.$process->getErrorOutput());
     }
 }
+

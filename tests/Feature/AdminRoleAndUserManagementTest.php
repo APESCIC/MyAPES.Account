@@ -371,7 +371,7 @@ class AdminRoleAndUserManagementTest extends TestCase
         ])->save();
         $actor = User::factory()
             ->cloudronIdentity('transaction-fence-super-admin')
-            ->create(['ldap_groups' => [$group->name]])
+            ->create(['directory_groups' => [$group->name]])
             ->refresh();
         app(DirectoryRoleSynchronizer::class)->synchronize(
             $actor,
@@ -440,3 +440,4 @@ class AdminRoleAndUserManagementTest extends TestCase
             ->refresh();
     }
 }
+

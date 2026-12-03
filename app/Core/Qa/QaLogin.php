@@ -215,7 +215,7 @@ final class QaLogin
                 'password' => Str::password(40),
                 'oidc_sub' => null,
                 'identity_type' => User::IDENTITY_LOCAL,
-                'ldap_groups' => [],
+                'directory_groups' => [],
                 'email_verified_at' => now(),
                 'onboarding_completed_at' => now(),
                 'suspended_at' => null,

@@ -130,7 +130,7 @@ class AuthorizationAccessMatrixTest extends TestCase
         $this->assertSame(AuthorizationProfile::ROLE_ADMINISTRATOR, $result->protectedRole);
         $this->assertSame(
             [DirectoryLegacyGroupAliases::canonicalFor($incomingGroup)],
-            $user->fresh()->ldap_groups,
+            $user->fresh()->directory_groups,
         );
         $this->assertDatabaseHas('directory_groups', [
             'name' => 'myapesaccount.admin',
@@ -329,3 +329,4 @@ class AuthorizationAccessMatrixTest extends TestCase
         $this->assertHttpOutcome($response, $outcome);
     }
 }
+

@@ -6,26 +6,24 @@ use App\Core\Accounts\DirectoryGroup;
 use App\Core\Accounts\User;
 use App\Core\Auth\DirectorySource;
 use App\Core\Auth\DirectoryUserProfile;
-use App\Exceptions\DirectoryUnavailable;
 use App\Support\DirectoryImmutableMappings;
 use Illuminate\Support\Collection;
 
 /**
  * Live group membership for Admin → Groups.
  *
- * LDAP/shadow: directory lookup. OIDC: app users holding the mapped role.
+ * OIDC-only since v0.86.0 (#1036): membership read from app users holding the mapped role.
  */
 class DirectoryGroupMembershipReader
 {
     public function __construct(
-        private readonly LdapUserResolver $directory,
         private readonly AuthorizationProfile $authorizationProfile,
     ) {}
 
     public function usesAppRoleHolders(): bool
     {
-        // LDAP and shadow still list live directory members; OIDC uses app roles.
-        return DirectorySource::configured() === DirectorySource::Oidc;
+        // Always true as of v0.86.0 (#1036): directory sync removed, only OIDC is supported.
+        return true;
     }
 
     /**
@@ -37,32 +35,14 @@ class DirectoryGroupMembershipReader
      */
     public function forGroup(DirectoryGroup $group): array
     {
-        if ($this->usesAppRoleHolders()) {
-            $members = $this->appRoleHolders($group);
-            $count = count($members);
-            $this->refreshCatalogueCount($group, $count);
-
-            return [
-                'members' => $members,
-                'directoryUnavailable' => false,
-                'memberCount' => $count,
-            ];
-        }
-
-        try {
-            $members = $this->directory->membersOfGroup($group->name);
-        } catch (DirectoryUnavailable) {
-            return [
-                'members' => [],
-                'directoryUnavailable' => true,
-                'memberCount' => (int) ($group->member_count ?? 0),
-            ];
-        }
+        $members = $this->appRoleHolders($group);
+        $count = count($members);
+        $this->refreshCatalogueCount($group, $count);
 
         return [
             'members' => $members,
             'directoryUnavailable' => false,
-            'memberCount' => count($members),
+            'memberCount' => $count,
         ];
     }
 
@@ -84,10 +64,6 @@ class DirectoryGroupMembershipReader
      */
     public function refreshCatalogueCounts(Collection $groups): void
     {
-        if (! $this->usesAppRoleHolders()) {
-            return;
-        }
-
         foreach ($groups as $group) {
             $this->refreshCatalogueCount($group);
         }
@@ -108,13 +84,10 @@ class DirectoryGroupMembershipReader
 
         $query = User::query()
             ->with('staffProfile')
-            ->withAccessLevels([$legacy]);
-
-        if (DirectorySource::configured() === DirectorySource::Oidc) {
-            $query->whereNotNull('oidc_sub')
-                ->whereRaw("TRIM(oidc_sub) <> ''")
-                ->whereNull('staff_directory_inactive_at');
-        }
+            ->withAccessLevels([$legacy])
+            ->whereNotNull('oidc_sub')
+            ->whereRaw("TRIM(oidc_sub) <> ''")
+            ->whereNull('staff_directory_inactive_at');
 
         return $query
             ->orderBy('name')

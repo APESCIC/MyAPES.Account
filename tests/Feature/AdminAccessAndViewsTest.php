@@ -107,7 +107,7 @@ class AdminAccessAndViewsTest extends TestCase
             ->create([
                 'name' => 'Needle Person',
                 'email' => 'needle@example.test',
-                'ldap_groups' => ['myapesaccount.staff', 'myapes.case-reviewers'],
+                'directory_groups' => ['myapesaccount.staff', 'myapes.case-reviewers'],
             ])
             ->refresh();
         User::factory()->accessLevel(User::ROLE_SERVICE_USER)->create([
@@ -608,3 +608,4 @@ class AdminAccessAndViewsTest extends TestCase
             ->refresh();
     }
 }
+

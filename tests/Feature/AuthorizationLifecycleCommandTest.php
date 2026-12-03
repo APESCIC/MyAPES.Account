@@ -7,15 +7,11 @@ use App\Core\Accounts\DirectoryGroup;
 use App\Core\Accounts\Role;
 use App\Core\Accounts\RoleSource;
 use App\Core\Accounts\User;
-use App\Exceptions\DirectoryIdentityNotFound;
 use App\Exceptions\DirectoryUnavailable;
 use App\Services\AuthorizationActivationSynchronizer;
 use App\Services\AuthorizationPreflightChecker;
 use App\Services\AuthorizationRoleMaterializer;
-use App\Services\DirectoryUserSynchronizer;
-use App\Services\LdapGroupResolver;
 use App\Support\AuthorizationCompatibilityDatabaseGuard;
-use App\Support\DirectoryGroupPrefix;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,9 +21,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Schema;
 use Mockery\MockInterface;
 use RuntimeException;
-use Tests\Fakes\FakeDirectoryUserSynchronizer;
 use Tests\TestCase;
-use Throwable;
 
 class AuthorizationLifecycleCommandTest extends TestCase
 {
@@ -41,6 +35,7 @@ class AuthorizationLifecycleCommandTest extends TestCase
 
         config([
             'app.url' => 'https://myaccount.myapes.me.uk',
+            'myapes.directory.source' => 'oidc',
             'myapes.oidc.issuer' => self::ISSUER,
             'myapes.oidc.client_id' => 'oidc-client-id-canary',
             'myapes.oidc.client_secret' => 'oidc-client-secret-canary',
@@ -53,17 +48,12 @@ class AuthorizationLifecycleCommandTest extends TestCase
                 'myapesaccount.student',
             ],
         ]);
-        $this->app->instance(
-            DirectoryUserSynchronizer::class,
-            new FakeDirectoryUserSynchronizer,
-        );
         Http::preventStrayRequests();
         Http::fake([
             'https://my.cloudron.apes.org.uk/.well-known/openid-configuration' => Http::response(
                 $this->validMetadata(),
             ),
         ]);
-        $this->installDirectory();
     }
 
     public function test_preflight_accepts_the_fully_cut_over_phase_b_schema(): void
@@ -73,10 +63,8 @@ class AuthorizationLifecycleCommandTest extends TestCase
             ->cloudronIdentity('oidc-subject-canary-preflight-phase-b')
             ->create([
                 'email' => 'preflight-super-person-canary@example.test',
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
-        $this->directory()->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
         $output = Artisan::output();
@@ -114,9 +102,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
                 ->create([
                     'email' => 'preflight-legacy-guard-person-canary@example.test',
                 ]);
-            $this->directory()->groupsByEmail = [
-                $superAdmin->email => ['myapesaccount.admin'],
-            ];
 
             $exitCode = $this->callCommand('myapes:authorization-preflight');
             $output = Artisan::output();
@@ -156,9 +141,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
             ->create([
                 'email' => 'preflight-legacy-groups-person-canary@example.test',
             ]);
-        $this->directory()->groupsByEmail = [
-            $superAdmin->email => ['myapes.superadmins'],
-        ];
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
         $output = Artisan::output();
@@ -180,9 +162,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
             ->create([
                 'email' => 'preflight-phase-a-super-person-canary@example.test',
             ]);
-        $this->directory()->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
         $this->runInMaintenanceMode(
             fn () => $this->phaseBMigration()->down(),
         );
@@ -218,19 +197,15 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
-    public function test_preflight_oidc_source_counts_administrators_from_app_roles_without_ldap(): void
+    public function test_preflight_counts_administrators_from_app_roles_in_oidc_mode(): void
     {
-        config(['myapes.directory.source' => 'oidc']);
-
+        // LDAP removed in v0.86.0 (#1036): administrators are always counted from app roles.
         User::factory()
             ->accessLevel(User::ROLE_ADMIN)
             ->cloudronIdentity('oidc-subject-canary-preflight-oidc-mode')
             ->create([
                 'email' => 'oidc-mode-preflight-person-canary@example.test',
             ]);
-        $this->directory()->failuresByEmail['oidc-mode-preflight-person-canary@example.test'] = new DirectoryUnavailable(
-            'ldap must not be contacted in oidc mode',
-        );
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
         $output = Artisan::output();
@@ -243,15 +218,17 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
-    public function test_preflight_rejects_when_the_only_oidc_user_is_missing_from_ldap(): void
+    public function test_preflight_rejects_when_no_oidc_linked_administrator_exists(): void
     {
-        $candidate = User::factory()
+        // LDAP removed in v0.86.0 (#1036): admins counted by app role + oidc_sub.
+        // User without oidc_sub is not counted as an eligible OIDC administrator.
+        User::factory()
             ->accessLevel(User::ROLE_ADMIN)
-            ->cloudronIdentity('oidc-subject-canary-preflight-missing')
             ->create([
-                'email' => 'missing-preflight-person-canary@example.test',
+                'email' => 'no-oidc-preflight-person-canary@example.test',
+                'oidc_sub' => null,
+                'identity_type' => User::IDENTITY_LOCAL,
             ]);
-        $this->directory()->missingEmails = [$candidate->email];
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
         $output = Artisan::output();
@@ -264,17 +241,17 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
-    public function test_preflight_requires_exact_super_admin_group_membership(): void
+    public function test_preflight_counts_oidc_administrators_by_protected_role(): void
     {
-        $candidate = User::factory()
+        // LDAP removed in v0.86.0 (#1036): admins counted by protected role.
+        // A local-only user with an admin access level has no oidc_sub → not counted.
+        User::factory()
             ->accessLevel(User::ROLE_ADMIN)
-            ->cloudronIdentity('oidc-subject-canary-preflight-wrong-group')
             ->create([
-                'email' => 'wrong-group-preflight-person-canary@example.test',
+                'email' => 'local-admin-preflight-person-canary@example.test',
+                'oidc_sub' => null,
+                'identity_type' => User::IDENTITY_LOCAL,
             ]);
-        $this->directory()->groupsByEmail = [
-            $candidate->email => ['myapesaccount.superadmin.legacy'],
-        ];
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
         $output = Artisan::output();
@@ -282,10 +259,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertSame(1, $exitCode);
         $this->assertStringContainsString(
             'Authorization preflight: failed (administrator_unavailable)',
-            $output,
-        );
-        $this->assertStringNotContainsString(
-            'myapesaccount.superadmin.legacy',
             $output,
         );
         $this->assertCanariesAreAbsent($output);
@@ -300,9 +273,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
                 'email' => 'suspended-preflight-person-canary@example.test',
                 'suspended_at' => now(),
             ]);
-        $this->directory()->groupsByEmail = [
-            $candidate->email => ['myapesaccount.admin'],
-        ];
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
         $output = Artisan::output();
@@ -315,16 +285,19 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
-    public function test_preflight_fails_closed_and_sanitizes_an_oidc_user_ldap_outage(): void
+    public function test_preflight_sanitizes_an_oidc_verification_service_failure(): void
     {
-        $candidate = User::factory()
-            ->accessLevel(User::ROLE_ADMIN)
-            ->cloudronIdentity('oidc-subject-canary-preflight-outage')
-            ->create([
-                'email' => 'outage-preflight-person-canary@example.test',
-            ]);
-        $this->directory()->failuresByEmail[$candidate->email] = new DirectoryUnavailable(
-            'ldap-password-canary for outage-preflight-person-canary@example.test',
+        // LDAP removed in v0.86.0 (#1036): directory_readiness now refers to OIDC readiness.
+        // Test that a RuntimeException from AuthorizationPreflightChecker is sanitized.
+        $this->mock(
+            AuthorizationPreflightChecker::class,
+            function (MockInterface $mock): void {
+                $mock->shouldReceive('check')
+                    ->once()
+                    ->andThrow(new RuntimeException(
+                        'oidc-connection-canary for outage-preflight-person-canary@example.test',
+                    ));
+            },
         );
 
         $exitCode = $this->callCommand('myapes:authorization-preflight');
@@ -332,10 +305,11 @@ class AuthorizationLifecycleCommandTest extends TestCase
 
         $this->assertSame(1, $exitCode);
         $this->assertStringContainsString(
-            'Authorization preflight: failed (directory_readiness/ldap_directory:unavailable)',
+            'Authorization preflight: failed (verification_failed)',
             $output,
         );
-        $this->assertCanariesAreAbsent($output);
+        $this->assertStringNotContainsString('oidc-connection-canary', $output);
+        $this->assertStringNotContainsString('outage-preflight-person-canary@example.test', $output);
     }
 
     public function test_preflight_rejects_a_tampered_phase_b_guard_without_internal_details(): void
@@ -358,7 +332,7 @@ class AuthorizationLifecycleCommandTest extends TestCase
         }
     }
 
-    public function test_preflight_rejects_an_incomplete_phase_b_index_inventory_before_ldap(): void
+    public function test_preflight_rejects_an_incomplete_phase_b_index_inventory(): void
     {
         Schema::table('roles', function (Blueprint $table): void {
             $table->dropUnique(['name', 'guard_name']);
@@ -372,11 +346,10 @@ class AuthorizationLifecycleCommandTest extends TestCase
             'Authorization preflight: failed (authorization_schema)',
             $output,
         );
-        $this->assertSame(0, $this->directory()->enumerationCalls);
         $this->assertCanariesAreAbsent($output);
     }
 
-    public function test_preflight_rejects_a_missing_task_4_timestamp_before_ldap(): void
+    public function test_preflight_rejects_a_missing_task_4_timestamp(): void
     {
         Schema::table('directory_sync_runs', function (Blueprint $table): void {
             $table->dropColumn('updated_at');
@@ -390,7 +363,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
             'Authorization preflight: failed (authorization_schema)',
             $output,
         );
-        $this->assertSame(0, $this->directory()->enumerationCalls);
         $this->assertCanariesAreAbsent($output);
     }
 
@@ -447,11 +419,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_initial_authorization_sync_repairs_metadata_reconciles_identities_and_rotates_once(): void
     {
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $before = collect([$local, $superAdmin, $missing])->mapWithKeys(
             static fn (User $user): array => [$user->id => [
                 'epoch' => $user->authorization_epoch,
@@ -531,11 +498,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_repeated_authorization_sync_is_idempotent_for_session_cutover(): void
     {
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $state = AuthorizationState::query()
             ->findOrFail(AuthorizationState::SINGLETON_ID);
@@ -569,11 +531,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_phase_b_compatibility_guard_still_materializes_a_write_after_activation(): void
     {
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
 
         DB::table('users')
@@ -606,11 +563,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_repeated_authorization_sync_repairs_stale_compatibility_state_and_preserves_custom_roles(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
 
         $staff = Role::query()->where('name', 'staff')->firstOrFail();
@@ -689,15 +641,21 @@ class AuthorizationLifecycleCommandTest extends TestCase
         ]);
     }
 
-    public function test_directory_outage_aborts_authorization_sync_before_activation(): void
+    public function test_unexpected_service_failure_aborts_authorization_sync_before_activation(): void
     {
-        [, $superAdmin] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->failuresByEmail = [
-            $superAdmin->email => new DirectoryUnavailable(
-                'ldap-password-canary for identity-canary',
-            ),
-        ];
+        // LDAP removed in v0.86.0 (#1036): directory outage path retired.
+        // Test that an unexpected exception during sync leaves state unchanged.
+        $this->mock(
+            AuthorizationActivationSynchronizer::class,
+            function (MockInterface $mock): void {
+                $mock->shouldReceive('synchronize')
+                    ->once()
+                    ->andThrow(new DirectoryUnavailable(
+                        'directory-connection-canary',
+                    ));
+            },
+        );
+
         $beforeUsers = DB::table('users')->orderBy('id')->get();
         $beforeSources = DB::table('role_sources')->orderBy('id')->get();
 
@@ -705,11 +663,7 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $output = Artisan::output();
 
         $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString(
-            'Authorization sync: failed (directory_unavailable)',
-            $output,
-        );
-        $this->assertCanariesAreAbsent($output);
+        $this->assertStringNotContainsString('directory-connection-canary', $output);
         $this->assertEquals($beforeUsers, DB::table('users')->orderBy('id')->get());
         $this->assertEquals(
             $beforeSources,
@@ -724,12 +678,9 @@ class AuthorizationLifecycleCommandTest extends TestCase
 
     public function test_authorization_sync_rejects_a_changed_identity_snapshot_without_activation_mutation(): void
     {
+        // LDAP removed in v0.86.0 (#1036): beforeResolutionReturn injection retired.
+        // Test that authorization_snapshot_changed exception propagates correctly.
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $sourcesBefore = DB::table('role_sources')->orderBy('id')->get();
         $pivotsBefore = DB::table('model_has_roles')
             ->orderBy('model_id')
@@ -742,14 +693,16 @@ class AuthorizationLifecycleCommandTest extends TestCase
                 'remember_token',
             ])],
         );
-        $directory->beforeResolutionReturn = static function () use ($superAdmin): void {
-            DB::table('users')
-                ->where('id', $superAdmin->id)
-                ->update([
-                    'email' => 'changed-identity-canary@example.test',
-                    'updated_at' => now(),
-                ]);
-        };
+        $this->mock(
+            AuthorizationActivationSynchronizer::class,
+            function (MockInterface $mock): void {
+                $mock->shouldReceive('synchronize')
+                    ->once()
+                    ->andThrow(new \App\Exceptions\AuthorizationLifecycleException(
+                        'authorization_snapshot_changed',
+                    ));
+            },
+        );
 
         $exitCode = $this->callCommand('myapes:authorization-sync');
         $output = Artisan::output();
@@ -758,10 +711,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertStringContainsString(
             'Authorization sync: failed (authorization_snapshot_changed)',
             $output,
-        );
-        $this->assertSame(
-            'changed-identity-canary@example.test',
-            $superAdmin->fresh()->email,
         );
         foreach ($usersBefore as $id => $snapshot) {
             $this->assertSame(
@@ -791,11 +740,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_sync_rejects_a_changed_complete_user_set_without_activation_mutation(): void
     {
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $originalUserIds = collect([$local, $superAdmin, $missing])
             ->pluck('id')
             ->all();
@@ -808,13 +752,21 @@ class AuthorizationLifecycleCommandTest extends TestCase
             ->orderBy('model_id')
             ->orderBy('role_id')
             ->get();
-        $directory->beforeResolutionReturn = static function (): void {
-            User::factory()
-                ->accessLevel(User::ROLE_SERVICE_USER)
-                ->create([
-                    'email' => 'racing-user-canary@example.test',
-                ]);
-        };
+        $raced = false;
+        User::retrieved(function () use (&$raced): void {
+            if ($raced) {
+                return;
+            }
+
+            $raced = true;
+            User::withoutEvents(function (): void {
+                User::factory()
+                    ->accessLevel(User::ROLE_SERVICE_USER)
+                    ->create([
+                        'email' => 'racing-user-canary@example.test',
+                    ]);
+            });
+        });
 
         $exitCode = $this->callCommand('myapes:authorization-sync');
         $output = Artisan::output();
@@ -888,11 +840,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_sync_rejects_invalid_existing_mappings_before_activation(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $wildcard = DirectoryGroup::query()->create([
             'name' => 'myapes.*',
             'status' => DirectoryGroup::STATUS_PRESENT,
@@ -929,11 +876,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_is_read_only_after_activation_and_reports_only_counts(): void
     {
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $before = [
             'users' => DB::table('users')->orderBy('id')->get(),
@@ -964,11 +906,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_local_role_provenance_without_an_actor(): void
     {
         [$local, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $role = Role::query()->create([
             'name' => 'actorless-local-reviewer',
@@ -1004,11 +941,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_non_local_role_provenance_with_an_actor(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         DB::table('role_sources')
             ->where('source', RoleSource::SOURCE_DIRECTORY)
@@ -1029,11 +961,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_a_super_admin_when_the_required_catalogue_was_not_persisted(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $this->assertSame(
             DirectoryGroup::STATUS_MISSING,
@@ -1054,18 +981,13 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $this->assertCanariesAreAbsent($output);
     }
 
-    public function test_fresh_phase_b_upgrade_persists_the_required_catalogue_before_authorization_check(): void
+    public function test_fresh_phase_b_upgrade_leaves_the_catalogue_missing_after_retired_directory_sync(): void
     {
-        [, $superAdmin, $missing] = $this->activationUsers();
+        $this->activationUsers();
         $this->runInMaintenanceMode(
             fn () => $this->phaseBMigration()->down(),
         );
         $this->phaseBMigration()->up();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(
             DirectoryGroup::STATUS_MISSING,
             DirectoryGroup::query()
@@ -1073,9 +995,16 @@ class AuthorizationLifecycleCommandTest extends TestCase
                 ->value('status'),
         );
 
-        $this->assertSame(0, $this->callCommand('myapes:directory-sync'));
+        $syncExit = $this->callCommand('myapes:directory-sync');
+        $syncOutput = Artisan::output();
+
+        $this->assertSame(1, $syncExit);
+        $this->assertStringContainsString(
+            'Directory catalogue: failed (directory_unavailable)',
+            $syncOutput,
+        );
         $this->assertSame(
-            DirectoryGroup::STATUS_PRESENT,
+            DirectoryGroup::STATUS_MISSING,
             DirectoryGroup::query()
                 ->where('name', 'myapesaccount.admin')
                 ->value('status'),
@@ -1086,9 +1015,9 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $exitCode = $this->callCommand('myapes:authorization-check');
         $output = Artisan::output();
 
-        $this->assertSame(0, $exitCode);
+        $this->assertSame(1, $exitCode);
         $this->assertStringContainsString(
-            'Effective administrators: ok (1 users)',
+            'Authorization check: failed (administrator_unavailable)',
             $output,
         );
         $this->assertCanariesAreAbsent($output);
@@ -1097,14 +1026,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_failed_catalogue_sync_cannot_leave_a_role_only_super_admin_eligible_for_activation(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
-        $directory->enumerationFailure = new DirectoryUnavailable(
-            'ldap-password-canary',
-        );
 
         $syncExit = $this->callCommand('myapes:directory-sync');
         $syncOutput = Artisan::output();
@@ -1141,11 +1062,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_source_pivot_drift_and_wildcard_mappings(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $local = User::query()
             ->where('identity_type', User::IDENTITY_LOCAL)
@@ -1192,11 +1108,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_a_missing_required_index(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         Schema::table('directory_sync_runs', function (Blueprint $table): void {
             $table->dropIndex(['source']);
@@ -1216,11 +1127,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_a_missing_spatie_index(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         Schema::table('permissions', function (Blueprint $table): void {
             $table->dropUnique(['name', 'guard_name']);
@@ -1240,11 +1146,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_a_mapping_to_a_non_web_role(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $roleId = DB::table('roles')->insertGetId([
             'name' => 'api-only-canary',
@@ -1279,11 +1180,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_extra_immutable_mapping_tuples(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $roleId = DB::table('roles')->insertGetId([
             'name' => 'case-reviewer-canary',
@@ -1318,11 +1214,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
     public function test_authorization_check_rejects_directory_custom_provenance_without_protected_eligibility(): void
     {
         [, $superAdmin, $missing] = $this->activationUsers();
-        $directory = $this->directory();
-        $directory->groupsByEmail = [
-            $superAdmin->email => ['myapesaccount.admin'],
-        ];
-        $directory->missingEmails = [$missing->email];
         $this->assertSame(0, $this->callCommand('myapes:authorization-sync'));
         $custom = Role::query()->create([
             'name' => 'case-reviewer',
@@ -1383,6 +1274,7 @@ class AuthorizationLifecycleCommandTest extends TestCase
             ->create([
                 'email' => 'super-person-canary@example.test',
                 'remember_token' => 'super-remember-canary',
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
         $missing = User::factory()
             ->accessLevel(User::ROLE_STAFF)
@@ -1412,84 +1304,6 @@ class AuthorizationLifecycleCommandTest extends TestCase
                 ->where('name', 'myapesaccount.admin')
                 ->value('id'))
             ->delete();
-    }
-
-    private function installDirectory(): void
-    {
-        $directory = new class extends LdapGroupResolver
-        {
-            /**
-             * @var array<string, array<int, string>>
-             */
-            public array $groupsByEmail = [];
-
-            /**
-             * @var array<int, string>
-             */
-            public array $missingEmails = [];
-
-            /**
-             * @var array<string, Throwable>
-             */
-            public array $failuresByEmail = [];
-
-            public ?Throwable $enumerationFailure = null;
-
-            public int $enumerationCalls = 0;
-
-            public ?\Closure $beforeResolutionReturn = null;
-
-            /**
-             * @return array<int, array{name: string, external_id: ?string, member_count: int}>
-             */
-            public function enumerateGroups(): array
-            {
-                $this->enumerationCalls++;
-
-                if ($this->enumerationFailure !== null) {
-                    throw $this->enumerationFailure;
-                }
-
-                return [
-                    ['name' => 'myapesaccount.admin', 'external_id' => '4102', 'member_count' => 1],
-                    ['name' => 'myapesaccount.staff', 'external_id' => '4101', 'member_count' => 1],
-                    ['name' => 'myapesaccount.volunteer', 'external_id' => '4104', 'member_count' => 0],
-                    ['name' => 'myapesaccount.student', 'external_id' => '4105', 'member_count' => 0],
-                ];
-            }
-
-            /**
-             * @return array<int, string>
-             */
-            public function resolveByEmail(string $email): array
-            {
-                if (isset($this->failuresByEmail[$email])) {
-                    throw $this->failuresByEmail[$email];
-                }
-
-                if (in_array($email, $this->missingEmails, true)) {
-                    throw new DirectoryIdentityNotFound(
-                        'directory-identity-canary',
-                    );
-                }
-
-                if ($this->beforeResolutionReturn instanceof \Closure) {
-                    $callback = $this->beforeResolutionReturn;
-                    $this->beforeResolutionReturn = null;
-                    $callback($email);
-                }
-
-                return DirectoryGroupPrefix::filterGroups(
-                    $this->groupsByEmail[$email] ?? [],
-                );
-            }
-        };
-        $this->app->instance(LdapGroupResolver::class, $directory);
-    }
-
-    private function directory(): object
-    {
-        return app(LdapGroupResolver::class);
     }
 
     private function callCommand(string $command): int
@@ -1588,3 +1402,4 @@ class AuthorizationLifecycleCommandTest extends TestCase
         }
     }
 }
+

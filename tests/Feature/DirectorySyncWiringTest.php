@@ -10,7 +10,6 @@ use App\Exceptions\DirectoryUnavailable;
 use App\Jobs\RunDirectorySync;
 use App\Services\DirectoryCatalogueSynchronizer;
 use App\Services\DirectoryUserSynchronizer;
-use App\Services\LdapGroupResolver;
 use App\Services\ManualDirectorySyncQueueResolver;
 use App\Services\SessionAuthorizationContext;
 use DomainException;
@@ -25,7 +24,6 @@ use Mockery\MockInterface;
 use RuntimeException;
 use Tests\Fakes\FakeDirectoryUserSynchronizer;
 use Tests\TestCase;
-use Throwable;
 
 class DirectorySyncWiringTest extends TestCase
 {
@@ -41,14 +39,8 @@ class DirectorySyncWiringTest extends TestCase
         );
     }
 
-    public function test_directory_sync_command_reports_only_counts_and_missing_warning(): void
+    public function test_directory_sync_command_reports_retired_catalogue_sync_as_unavailable(): void
     {
-        $this->installResolver([[
-            'name' => 'myapesaccount.staff',
-            'external_id' => 'member-identifier-canary-must-not-print',
-            'member_count' => 4,
-        ]]);
-
         $exitCode = Artisan::call('myapes:directory-sync', [
             '--source' => DirectorySyncRun::SOURCE_MANUAL,
             '--no-interaction' => true,
@@ -56,26 +48,16 @@ class DirectorySyncWiringTest extends TestCase
         ]);
         $output = Artisan::output();
 
-        $this->assertSame(0, $exitCode);
+        $this->assertSame(1, $exitCode);
         $this->assertStringContainsString(
-            'Directory catalogue: ok (1 seen, 5 missing)',
+            'Directory catalogue: failed (directory_unavailable)',
             $output,
         );
-        $this->assertStringContainsString(
-            'Directory groups: warning (5 missing)',
-            $output,
-        );
-        $this->assertStringNotContainsString('myapesaccount.staff', $output);
-        $this->assertStringNotContainsString('member-identifier-canary', $output);
+        $this->assertDatabaseCount('directory_sync_runs', 0);
     }
 
     public function test_directory_sync_command_rejects_invalid_sources_and_sanitizes_failures(): void
     {
-        $resolver = $this->installResolver([]);
-        $resolver->failure = new DirectoryUnavailable(
-            'ldap-password-canary member-identifier-canary',
-        );
-
         $failed = Artisan::call('myapes:directory-sync', [
             '--source' => DirectorySyncRun::SOURCE_MANUAL,
             '--no-interaction' => true,
@@ -94,7 +76,6 @@ class DirectorySyncWiringTest extends TestCase
             'Directory catalogue: failed (directory_unavailable)',
             $failureOutput,
         );
-        $this->assertStringNotContainsString('ldap-password-canary', $failureOutput);
         $this->assertStringNotContainsString('member-identifier-canary', $failureOutput);
         $this->assertSame(1, $invalid);
         $this->assertStringContainsString(
@@ -102,7 +83,7 @@ class DirectorySyncWiringTest extends TestCase
             $invalidOutput,
         );
         $this->assertStringNotContainsString('interactive-canary', $invalidOutput);
-        $this->assertDatabaseCount('directory_sync_runs', 1);
+        $this->assertDatabaseCount('directory_sync_runs', 0);
     }
 
     public function test_directory_sync_command_sanitizes_an_unexpected_service_failure(): void
@@ -184,24 +165,23 @@ class DirectorySyncWiringTest extends TestCase
                 && $job->backoff() === [30, 120],
         );
 
-        $this->installResolver([[
-            'name' => 'myapesaccount.staff',
-            'external_id' => null,
-            'member_count' => 1,
-        ]]);
         config([
             'queue.default' => 'database',
             'queue.connections.database.retry_after' => 300,
         ]);
-        (new RunDirectorySync)->handle(
-            app(DirectoryCatalogueSynchronizer::class),
-            app(ManualDirectorySyncQueueResolver::class),
-        );
 
-        $this->assertDatabaseHas('directory_sync_runs', [
-            'source' => DirectorySyncRun::SOURCE_MANUAL,
+        try {
+            (new RunDirectorySync)->handle(
+                app(DirectoryCatalogueSynchronizer::class),
+                app(ManualDirectorySyncQueueResolver::class),
+            );
+            $this->fail('Retired directory sync should be unavailable.');
+        } catch (DirectoryUnavailable $exception) {
+            $this->assertStringContainsString('OIDC-only mode', $exception->getMessage());
+        }
+
+        $this->assertDatabaseMissing('directory_sync_runs', [
             'status' => DirectorySyncRun::STATUS_SUCCEEDED,
-            'groups_seen' => 1,
         ]);
     }
 
@@ -324,7 +304,7 @@ class DirectorySyncWiringTest extends TestCase
             3,
         );
         $exception = new RuntimeException(
-            'ldap-password-canary member-identifier-canary',
+            'directory-password-canary member-identifier-canary',
         );
 
         $job->failed($exception);
@@ -548,33 +528,15 @@ class DirectorySyncWiringTest extends TestCase
         );
     }
 
-    public function test_scheduled_sync_is_hourly_and_without_overlap(): void
+    public function test_directory_sync_is_not_scheduled(): void
     {
         $events = collect(app(Schedule::class)->events());
         $event = $events->first(
-            static fn (object $candidate): bool => ($candidate->description ?? null)
-                === RunDirectorySync::class,
+            static fn (object $candidate): bool => ($candidate->description ?? null) === RunDirectorySync::class
+                || str_contains((string) ($candidate->command ?? ''), 'myapes:directory-sync'),
         );
 
-        $this->assertNotNull($event);
-        $this->assertSame('0 * * * *', $event->expression);
-        $this->assertTrue($event->withoutOverlapping);
-    }
-
-    public function test_scheduled_sync_filters_out_when_directory_source_is_oidc(): void
-    {
-        $events = collect(app(Schedule::class)->events());
-        $event = $events->first(
-            static fn (object $candidate): bool => ($candidate->description ?? null)
-                === RunDirectorySync::class,
-        );
-        $this->assertNotNull($event);
-
-        config(['myapes.directory.source' => 'oidc']);
-        $this->assertFalse($event->filtersPass(app()));
-
-        config(['myapes.directory.source' => 'shadow']);
-        $this->assertTrue($event->filtersPass(app()));
+        $this->assertNull($event);
     }
 
     public function test_manual_and_scheduled_requests_coalesce_while_one_job_is_pending(): void
@@ -621,8 +583,6 @@ class DirectorySyncWiringTest extends TestCase
                 config("queue.connections.{$connection}.retry_after"),
             );
         }
-        $this->assertSame(5, config('myapes.ldap.connect_timeout_seconds'));
-        $this->assertSame(10, config('myapes.ldap.search_timeout_seconds'));
     }
 
     public function test_manual_sync_rejects_a_reservation_shorter_than_the_job_timeout(): void
@@ -729,38 +689,6 @@ class DirectorySyncWiringTest extends TestCase
         );
 
         app(ManualDirectorySyncQueueResolver::class)->resolve();
-    }
-
-    /**
-     * @param  array<int, array{name: string, external_id: ?string, member_count: int}>  $catalogue
-     */
-    private function installResolver(array $catalogue): LdapGroupResolver
-    {
-        $resolver = new class extends LdapGroupResolver
-        {
-            /**
-             * @var array<int, array{name: string, external_id: ?string, member_count: int}>
-             */
-            public array $catalogue = [];
-
-            public ?Throwable $failure = null;
-
-            /**
-             * @return array<int, array{name: string, external_id: ?string, member_count: int}>
-             */
-            public function enumerateGroups(): array
-            {
-                if ($this->failure !== null) {
-                    throw $this->failure;
-                }
-
-                return $this->catalogue;
-            }
-        };
-        $resolver->catalogue = $catalogue;
-        $this->app->instance(LdapGroupResolver::class, $resolver);
-
-        return $resolver;
     }
 
     private function queuedJob(

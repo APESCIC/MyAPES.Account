@@ -2,35 +2,20 @@
 
 namespace Tests\Unit;
 
-use App\Core\Accounts\AuditLog;
 use App\Core\Auth\Contracts\DirectoryGroupSource;
 use App\Core\Auth\DirectorySource;
 use App\Core\Auth\OidcIdentity;
 use App\Exceptions\AuthReadinessException;
 use App\Exceptions\DirectoryIdentityNotFound;
-use App\Services\AuditLogger;
 use App\Services\AuthReadinessChecker;
-use App\Services\LdapGroupSource;
 use App\Services\OidcClaimsGroupSource;
-use App\Services\ShadowDirectoryGroupSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\TestCase;
 
+// LDAP and shadow source tests removed in v0.86.0 (#1036). Only OIDC is supported.
 class DirectoryGroupSourceTest extends TestCase
 {
     use RefreshDatabase;
-
-    public function test_ldap_source_uses_directory_profile(): void
-    {
-        $ldap = new FakeLdapUserResolver;
-        $ldap->groups = ['myapesaccount.staff'];
-
-        $source = new LdapGroupSource($ldap);
-        $profile = $source->profileForEmail('staff@example.com');
-
-        $this->assertSame(['myapesaccount.staff'], $profile->groups);
-    }
 
     public function test_oidc_source_reads_managed_groups_from_claims(): void
     {
@@ -62,51 +47,13 @@ class DirectoryGroupSourceTest extends TestCase
         $source->profileForEmail('staff@example.com', $identity);
     }
 
-    public function test_shadow_source_keeps_ldap_groups_and_audits_mismatch_counts_only(): void
+    public function test_container_binds_oidc_source(): void
     {
-        $ldap = new FakeLdapUserResolver;
-        $ldap->groups = ['myapesaccount.staff', 'myapesaccount.admin'];
+        config(['myapes.directory.source' => 'oidc']);
+        $this->app->forgetInstance(DirectoryGroupSource::class);
 
-        $source = new ShadowDirectoryGroupSource(
-            new LdapGroupSource($ldap),
-            new OidcClaimsGroupSource,
-            app(AuditLogger::class),
-        );
-
-        $identity = new OidcIdentity(
-            subject: 'staff',
-            email: 'staff@example.com',
-            name: 'Staff Example',
-            groups: ['myapesaccount.staff'],
-        );
-
-        $profile = $source->profileForEmail('staff@example.com', $identity);
-
-        $this->assertEqualsCanonicalizing(['myapesaccount.staff', 'myapesaccount.admin'], $profile->groups);
-
-        $audit = AuditLog::query()->where('event', 'auth.directory_shadow_mismatch')->first();
-        $this->assertNotNull($audit);
-        $this->assertSame(2, $audit->context['ldap_group_count'] ?? null);
-        $this->assertSame(1, $audit->context['oidc_group_count'] ?? null);
-        $this->assertSame(1, $audit->context['only_in_ldap_count'] ?? null);
-        $this->assertSame(0, $audit->context['only_in_oidc_count'] ?? null);
-        $this->assertArrayNotHasKey('email', $audit->context);
-        $this->assertArrayNotHasKey('groups', $audit->context);
-    }
-
-    public function test_container_binds_each_configured_source(): void
-    {
-        foreach ([
-            'ldap' => LdapGroupSource::class,
-            'oidc' => OidcClaimsGroupSource::class,
-            'shadow' => ShadowDirectoryGroupSource::class,
-        ] as $value => $expected) {
-            config(['myapes.directory.source' => $value]);
-            $this->app->forgetInstance(DirectoryGroupSource::class);
-
-            $this->assertInstanceOf($expected, $this->app->make(DirectoryGroupSource::class));
-            $this->assertSame(DirectorySource::from($value), DirectorySource::configured());
-        }
+        $this->assertInstanceOf(OidcClaimsGroupSource::class, $this->app->make(DirectoryGroupSource::class));
+        $this->assertSame(DirectorySource::Oidc, DirectorySource::configured());
     }
 
     public function test_unknown_directory_source_fails_readiness_closed(): void

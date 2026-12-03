@@ -2,11 +2,11 @@
 
 namespace App\Console\Commands;
 
-use App\Core\Auth\DirectorySource;
 use App\Exceptions\AuthReadinessException;
 use App\Services\AuthReadinessChecker;
 use Illuminate\Console\Command;
 
+// Shadow and external directory branches removed in v0.86.0 (#1036). Only OIDC is supported.
 class MyapesAuthCheck extends Command
 {
     protected $signature = 'myapes:auth-check';
@@ -25,19 +25,10 @@ class MyapesAuthCheck extends Command
             return self::FAILURE;
         }
 
-        $source = DirectorySource::configured();
-
         $this->components->info('OIDC configuration: ok');
         $this->components->info('OIDC discovery: ok');
-
-        if ($source === DirectorySource::Oidc) {
-            $this->components->info('OIDC groups claim: ok');
-            $this->components->info("Directory groups: ok ({$groupCount} required)");
-        } else {
-            $this->components->info('LDAP bind: ok');
-            $this->components->info("LDAP groups: ok ({$groupCount} required)");
-        }
-
+        $this->components->info('OIDC groups claim: ok');
+        $this->components->info("Directory groups: ok ({$groupCount} required)");
         $this->components->info('Authentication readiness: ok');
 
         return self::SUCCESS;

@@ -220,7 +220,7 @@ return [
             'reason' => 'Technical glob / catalogue prefix',
         ],
         [
-            'pattern' => '/^(Cloudron|OIDC|LDAP|RBAC|CSV|JSON|HTML|URL|URI|API|UUID)$/',
+            'pattern' => '/^(Cloudron|OIDC|RBAC|CSV|JSON|HTML|URL|URI|API|UUID)$/',
             'reason' => 'Technical acronym standing alone',
         ],
         [

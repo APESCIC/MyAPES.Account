@@ -7,24 +7,20 @@ use App\Core\Accounts\DirectorySyncRun;
 use App\Core\Accounts\User;
 use App\Core\Auth\Contracts\DirectoryGroupSource;
 use App\Core\Auth\OidcIdentity;
-use App\Exceptions\DirectoryIdentityNotFound;
-use App\Exceptions\DirectoryUnavailable;
+use App\Exceptions\OidcProviderException;
 use App\Exceptions\OidcTokenInvalidException;
 use App\Http\Middleware\RevalidateDirectoryAccess;
-use App\Services\LdapGroupSource;
 use App\Services\OidcClaimsGroupSource;
 use App\Services\SessionAuthorizationContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
+// LDAP revalidation tests removed in v0.86.0 (#1036). All tests use OIDC mode.
 class DirectoryRevalidationTest extends TestCase
 {
     use RefreshDatabase;
-
-    private FakeLdapUserResolver $directory;
 
     private FakeOidcIdentityProvider $identityProvider;
 
@@ -35,22 +31,14 @@ class DirectoryRevalidationTest extends TestCase
         parent::setUp();
 
         config([
-            'myapes.directory.source' => 'ldap',
+            'myapes.directory.source' => 'oidc',
             'myapes.directory.revalidate_seconds' => 300,
             'myapes.directory.revalidate_in_local' => true,
-            'myapes.roles.staff_groups' => [
-                'position.staff',
-                'position.students',
-                'position.volunteers',
-            ],
-            'myapes.roles.admin_groups' => ['intranet.administrator'],
-            'myapes.roles.superadmin_groups' => ['intranet.superadmin'],
         ]);
 
-        $this->directory = new FakeLdapUserResolver;
         $this->identityProvider = new FakeOidcIdentityProvider;
-        $this->app->instance(DirectoryGroupSource::class, new LdapGroupSource($this->directory));
         $this->app->instance(OidcIdentityProvider::class, $this->identityProvider);
+        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
 
         $this->now = CarbonImmutable::parse('2026-07-24 16:00:00', 'UTC');
         $this->travelTo($this->now);
@@ -69,7 +57,7 @@ class DirectoryRevalidationTest extends TestCase
             ->get(route('dashboard'));
 
         $response->assertOk();
-        $this->assertSame([], $this->directory->resolvedEmails);
+        $this->assertSame(0, $this->identityProvider->refreshCalls);
     }
 
     public function test_completed_catalogue_failure_immediately_stales_a_current_oidc_session(): void
@@ -88,29 +76,34 @@ class DirectoryRevalidationTest extends TestCase
             'groups_missing' => 0,
             'error_code' => 'directory_unavailable',
         ]);
-        $this->directory->failure = new DirectoryUnavailable(
+        $this->identityProvider->refreshFailure = new OidcProviderException(
             'sensitive connection details',
         );
 
         $response = $this
             ->actingAs($user)
-            ->withSession($context)
+            ->withSession($context + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'stale-token'])
             ->get(route('admin.index'));
 
         $response->assertStatus(503);
         $response->assertDontSee('sensitive connection details');
-        $this->assertSame([$user->email], $this->directory->resolvedEmails);
         $response->assertSessionHas(
             SessionAuthorizationContext::DIRECTORY_GENERATION_KEY,
             0,
         );
         $this->assertAuthenticatedAs($user);
 
-        $this->directory->failure = null;
-        $this->directory->groups = ['myapesaccount.admin'];
+        $this->identityProvider->refreshFailure = null;
+        $this->identityProvider->refreshedIdentity = new OidcIdentity(
+            subject: (string) $user->oidc_sub,
+            email: $user->email,
+            name: $user->name,
+            groups: ['myapesaccount.admin'],
+        );
+
         $recovered = $this
             ->actingAs($user)
-            ->withSession($context)
+            ->withSession($context + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token'])
             ->get(route('admin.index'));
 
         $recovered->assertOk();
@@ -123,22 +116,27 @@ class DirectoryRevalidationTest extends TestCase
     public function test_role_is_demoted_before_authorization_on_the_due_request(): void
     {
         $user = $this->directoryUser(User::ROLE_ADMIN, ['myapesaccount.admin']);
-        $this->directory->groups = ['myapesaccount.staff'];
+        $this->identityProvider->refreshedIdentity = new OidcIdentity(
+            subject: (string) $user->oidc_sub,
+            email: $user->email,
+            name: $user->name,
+            groups: ['myapesaccount.staff'],
+        );
 
         $response = $this
             ->actingAs($user)
             ->withSession($this->oidcContext(
                 $user,
                 $this->now->subSeconds(300)->timestamp,
-            ))
+            ) + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token'])
             ->get(route('admin.index'));
 
         $response->assertForbidden();
-        $this->assertSame([$user->email], $this->directory->resolvedEmails);
+        $this->assertSame(1, $this->identityProvider->refreshCalls);
 
         $user->refresh();
         $this->assertSame(User::ROLE_STAFF, $user->accessLevel());
-        $this->assertSame(['myapesaccount.staff'], $user->ldap_groups);
+        $this->assertSame(['myapesaccount.staff'], $user->directory_groups);
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'auth.directory_role_changed',
             'user_id' => $user->id,
@@ -148,14 +146,19 @@ class DirectoryRevalidationTest extends TestCase
     public function test_role_promotion_applies_to_the_same_request(): void
     {
         $user = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
-        $this->directory->groups = ['myapesaccount.admin'];
+        $this->identityProvider->refreshedIdentity = new OidcIdentity(
+            subject: (string) $user->oidc_sub,
+            email: $user->email,
+            name: $user->name,
+            groups: ['myapesaccount.admin'],
+        );
 
         $response = $this
             ->actingAs($user)
             ->withSession($this->oidcContext(
                 $user,
                 $this->now->subSeconds(300)->timestamp,
-            ))
+            ) + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token'])
             ->get(route('admin.index'));
 
         $response->assertOk();
@@ -171,14 +174,19 @@ class DirectoryRevalidationTest extends TestCase
         $user = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
         $user->refresh();
         $originalRememberToken = $user->remember_token;
-        $this->directory->groups = ['myapesaccount.admin'];
+        $this->identityProvider->refreshedIdentity = new OidcIdentity(
+            subject: (string) $user->oidc_sub,
+            email: $user->email,
+            name: $user->name,
+            groups: ['myapesaccount.admin'],
+        );
 
         $response = $this
             ->actingAs($user)
             ->withSession($this->oidcContext(
                 $user,
                 $this->now->subSeconds(300)->timestamp,
-            ))
+            ) + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token'])
             ->get(route('admin.index'));
 
         $response->assertOk();
@@ -199,14 +207,20 @@ class DirectoryRevalidationTest extends TestCase
     public function test_directory_revocation_downgrades_and_logs_out_the_user(): void
     {
         $user = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
-        $this->directory->failure = new DirectoryIdentityNotFound('not found');
+        // Empty groups → OidcClaimsGroupSource throws DirectoryIdentityNotFound
+        $this->identityProvider->refreshedIdentity = new OidcIdentity(
+            subject: (string) $user->oidc_sub,
+            email: $user->email,
+            name: $user->name,
+            groups: [],
+        );
 
         $response = $this
             ->actingAs($user)
             ->withSession($this->oidcContext(
                 $user,
                 $this->now->subSeconds(300)->timestamp,
-            ))
+            ) + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token'])
             ->get(route('dashboard'));
 
         $response->assertRedirect(route('staff.login'));
@@ -215,7 +229,7 @@ class DirectoryRevalidationTest extends TestCase
 
         $user->refresh();
         $this->assertSame(User::ROLE_SERVICE_USER, $user->accessLevel());
-        $this->assertSame([], $user->ldap_groups);
+        $this->assertSame([], $user->directory_groups);
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'auth.directory_access_revoked',
             'user_id' => $user->id,
@@ -225,14 +239,19 @@ class DirectoryRevalidationTest extends TestCase
     public function test_directory_revocation_returns_unauthorized_for_json_requests(): void
     {
         $user = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
-        $this->directory->failure = new DirectoryIdentityNotFound('not found');
+        $this->identityProvider->refreshedIdentity = new OidcIdentity(
+            subject: (string) $user->oidc_sub,
+            email: $user->email,
+            name: $user->name,
+            groups: [],
+        );
 
         $response = $this
             ->actingAs($user)
             ->withSession($this->oidcContext(
                 $user,
                 $this->now->subSeconds(300)->timestamp,
-            ))
+            ) + [OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token'])
             ->getJson(route('dashboard'));
 
         $this->assertSame(401, $response->getStatusCode());
@@ -248,11 +267,13 @@ class DirectoryRevalidationTest extends TestCase
     {
         $user = $this->directoryUser(User::ROLE_ADMIN, ['myapesaccount.admin']);
         $validatedAt = $this->now->subSeconds(300)->timestamp;
-        $this->directory->failure = new DirectoryUnavailable('sensitive connection details');
+        $this->identityProvider->refreshFailure = new OidcProviderException('sensitive connection details');
 
         $response = $this
             ->actingAs($user)
-            ->withSession($this->oidcContext($user, $validatedAt))
+            ->withSession($this->oidcContext($user, $validatedAt) + [
+                OidcIdentityProvider::REFRESH_TOKEN_SESSION_KEY => 'live-token',
+            ])
             ->get(route('admin.index'));
 
         $response->assertStatus(503);
@@ -262,27 +283,31 @@ class DirectoryRevalidationTest extends TestCase
 
         $user->refresh();
         $this->assertSame(User::ROLE_ADMIN, $user->accessLevel());
-        $this->assertSame(['myapesaccount.admin'], $user->ldap_groups);
+        $this->assertSame(['myapesaccount.admin'], $user->directory_groups);
         $this->assertDatabaseHas('audit_logs', [
             'event' => 'auth.directory_unavailable',
             'user_id' => $user->id,
         ]);
     }
 
-    public function test_public_users_and_default_local_qa_requests_bypass_directory_revalidation(): void
+    public function test_public_users_bypass_directory_revalidation(): void
     {
         $publicUser = User::factory()
             ->accessLevel(User::ROLE_SERVICE_USER)
             ->create([
                 'oidc_sub' => null,
                 'identity_type' => User::IDENTITY_LOCAL,
-                'ldap_groups' => [],
+                'directory_groups' => [],
             ]);
 
         $this->actingAs($publicUser)->get(route('dashboard'))->assertOk();
+        $this->assertSame(0, $this->identityProvider->refreshCalls);
+    }
 
+    public function test_qa_users_bypass_directory_revalidation_when_disabled(): void
+    {
         config(['myapes.directory.revalidate_in_local' => false]);
-        $qaStaff = $this->directoryUser(User::ROLE_STAFF, ['position.staff']);
+        $qaStaff = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
 
         $this
             ->actingAs($qaStaff)
@@ -290,13 +315,11 @@ class DirectoryRevalidationTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk();
 
-        $this->assertSame([], $this->directory->resolvedEmails);
+        $this->assertSame(0, $this->identityProvider->refreshCalls);
     }
 
     public function test_oidc_source_revokes_access_when_refresh_token_is_invalid(): void
     {
-        config(['myapes.directory.source' => 'oidc']);
-        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
         $this->identityProvider->refreshFailure = new OidcTokenInvalidException('invalid_grant');
 
         $user = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
@@ -321,9 +344,6 @@ class DirectoryRevalidationTest extends TestCase
 
     public function test_oidc_source_updates_groups_from_refreshed_userinfo(): void
     {
-        config(['myapes.directory.source' => 'oidc']);
-        $this->app->instance(DirectoryGroupSource::class, new OidcClaimsGroupSource);
-
         $user = $this->directoryUser(User::ROLE_STAFF, ['myapesaccount.staff']);
         $this->identityProvider->refreshedIdentity = new OidcIdentity(
             subject: (string) $user->oidc_sub,
@@ -353,7 +373,7 @@ class DirectoryRevalidationTest extends TestCase
         return User::factory()
             ->accessLevel($role)
             ->cloudronIdentity('cloudron-'.str()->uuid())
-            ->create(['ldap_groups' => $groups]);
+            ->create(['directory_groups' => $groups]);
     }
 
     /**

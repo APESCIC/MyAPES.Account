@@ -5,15 +5,11 @@ namespace Tests\Feature\Auth;
 use App\Contracts\OidcIdentityProvider;
 use App\Core\Accounts\User;
 use App\Core\Auth\OidcIdentity;
-use App\Exceptions\DirectoryUnavailable;
+use App\Exceptions\OidcProviderException;
 use App\Http\Cookies\OidcReauthenticationCookie;
-use App\Services\LdapGroupResolver;
-use App\Services\LdapUserResolver;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpFoundation\Cookie;
-use Tests\Fakes\FakeLdapGroupResolver;
-use Tests\Fakes\FakeLdapUserResolver;
 use Tests\Fakes\FakeOidcIdentityProvider;
 use Tests\TestCase;
 
@@ -23,29 +19,18 @@ class ForceReauthenticationCookieTest extends TestCase
 
     private FakeOidcIdentityProvider $identityProvider;
 
-    private FakeLdapGroupResolver $directory;
-
-    private FakeLdapUserResolver $directoryUsers;
-
     protected function setUp(): void
     {
         parent::setUp();
 
         config([
+            'myapes.directory.source' => 'oidc',
             'session.secure' => true,
             'session.domain' => null,
-            'myapes.roles.staff_groups' => ['position.staff'],
-            'myapes.roles.admin_groups' => ['intranet.administrator'],
-            'myapes.roles.superadmin_groups' => ['intranet.superadmin'],
         ]);
 
         $this->identityProvider = new FakeOidcIdentityProvider;
-        $this->directory = new FakeLdapGroupResolver;
-        $this->directoryUsers = new FakeLdapUserResolver;
-
         $this->app->instance(OidcIdentityProvider::class, $this->identityProvider);
-        $this->app->instance(LdapGroupResolver::class, $this->directory);
-        $this->app->instance(LdapUserResolver::class, $this->directoryUsers);
     }
 
     public function test_explicit_oidc_logout_sets_an_encrypted_year_long_secure_marker(): void
@@ -55,7 +40,7 @@ class ForceReauthenticationCookieTest extends TestCase
         $user = User::factory()
             ->accessLevel(User::ROLE_STAFF)
             ->cloudronIdentity('directory-user')
-            ->create(['ldap_groups' => ['position.staff']]);
+            ->create(['directory_groups' => ['position.staff']]);
 
         $response = $this
             ->actingAs($user)
@@ -116,12 +101,11 @@ class ForceReauthenticationCookieTest extends TestCase
     public function test_successful_callback_clears_the_marker_using_the_matching_path(): void
     {
         $this->identityProvider->identity = new OidcIdentity(
-            'successful-subject',
-            'staff@example.com',
-            'Staff Member',
+            subject: 'successful-subject',
+            email: 'staff@example.com',
+            name: 'Staff Member',
+            groups: ['myapesaccount.staff'],
         );
-        $this->directory->groups = ['myapesaccount.staff'];
-        $this->directoryUsers->groups = ['myapesaccount.staff'];
 
         $response = $this
             ->withCookie(OidcReauthenticationCookie::NAME, '1')
@@ -137,13 +121,8 @@ class ForceReauthenticationCookieTest extends TestCase
 
     public function test_directory_failure_does_not_clear_the_marker(): void
     {
-        $this->identityProvider->identity = new OidcIdentity(
-            'failed-subject',
-            'staff@example.com',
-            'Staff Member',
-        );
-        $this->directory->failure = new DirectoryUnavailable('directory unavailable');
-        $this->directoryUsers->failure = new DirectoryUnavailable('directory unavailable');
+        // Simulate provider unavailable (503) during callback — cookie must not be cleared.
+        $this->identityProvider->callbackFailure = new OidcProviderException('provider unavailable');
 
         $response = $this
             ->withCookie(OidcReauthenticationCookie::NAME, '1')
@@ -154,3 +133,4 @@ class ForceReauthenticationCookieTest extends TestCase
         $this->assertGuest();
     }
 }
+

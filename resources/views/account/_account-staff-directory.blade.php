@@ -13,7 +13,7 @@
         <div class="admin-definition-list__groups">
             <dt>{{ __('public.chrome.directory-group-list.blade.directory_groups') }}</dt>
             <dd>
-                <x-directory-group-list :groups="auth()->user()->ldap_groups ?? []" />
+                <x-directory-group-list :groups="auth()->user()->directory_groups ?? []" />
             </dd>
         </div>
     </dl>

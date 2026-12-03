@@ -32,7 +32,7 @@
                 <div class="admin-definition-list__groups">
                     <dt>{{ __('admin.users.normalized_directory_groups') }}</dt>
                     <dd>
-                        <x-directory-group-list :groups="$managedUser->ldap_groups ?? []" />
+                        <x-directory-group-list :groups="$managedUser->directory_groups ?? []" />
                     </dd>
                 </div>
             </dl>

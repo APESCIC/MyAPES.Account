@@ -163,7 +163,7 @@ class AuthorizationMutationServiceTest extends TestCase
         ])->save();
         $actor = User::factory()
             ->cloudronIdentity('transaction-fence-administrator')
-            ->create(['ldap_groups' => [$group->name]])
+            ->create(['directory_groups' => [$group->name]])
             ->refresh();
         $target = $this->userWithAccess(User::ROLE_SERVICE_USER);
         app(DirectoryRoleSynchronizer::class)->synchronize(
@@ -226,3 +226,4 @@ class AuthorizationMutationServiceTest extends TestCase
             ->refresh();
     }
 }
+

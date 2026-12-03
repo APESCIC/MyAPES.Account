@@ -69,7 +69,7 @@ class KeysAndSecretsTest extends TestCase
             ->directoryIdentity('keys-secrets-directory-admin')
             ->create([
                 'email' => 'keys.directory@example.com',
-                'ldap_groups' => ['myapesaccount.admin'],
+                'directory_groups' => ['myapesaccount.admin'],
             ]);
 
         $this->actingAs($directoryAdmin)
@@ -177,3 +177,4 @@ class KeysAndSecretsTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/name=["\']token_key["\']/', $html);
     }
 }
+

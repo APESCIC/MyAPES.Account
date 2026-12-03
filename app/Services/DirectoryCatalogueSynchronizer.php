@@ -15,10 +15,11 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use Throwable;
 
+// Directory catalogue synchronisation via LDAP removed in v0.86.0 (#1036).
+// synchronize() throws DirectoryUnavailable; catalogue is populated via OIDC groups (#1038).
 class DirectoryCatalogueSynchronizer
 {
     public function __construct(
-        private readonly LdapGroupResolver $directory,
         private readonly DirectoryUserSynchronizer $users,
     ) {}
 
@@ -27,20 +28,10 @@ class DirectoryCatalogueSynchronizer
         ?string $queueJobUuid = null,
         ?int $queueAttempt = null,
     ): DirectorySyncRun {
-        $this->assertSource($source);
-        $this->assertQueueCorrelation($queueJobUuid, $queueAttempt);
-        $ownerToken = $this->acquireLease();
-
-        try {
-            return $this->synchronizeWhileLeased(
-                $source,
-                $ownerToken,
-                $queueJobUuid,
-                $queueAttempt,
-            );
-        } finally {
-            $this->releaseLease($ownerToken);
-        }
+        // Directory catalogue synchronisation via LDAP retired in v0.86.0 (#1036).
+        throw new DirectoryUnavailable(
+            'Directory catalogue synchronisation is not available in OIDC-only mode (retired in v0.86.0, #1036).',
+        );
     }
 
     private function synchronizeWhileLeased(

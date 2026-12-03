@@ -75,7 +75,7 @@ class SuperAdminRetirementMigrationTest extends TestCase
             'directory_group_id' => $adminGroup->id,
         ]);
         $this->assertSame('admin', $user->legacy_access_level);
-        $this->assertSame(['myapesaccount.admin', 'myapesaccount.staff'], $user->ldap_groups);
+        $this->assertSame(['myapesaccount.admin', 'myapesaccount.staff'], $user->directory_groups);
         $this->assertSame($epoch + 1, (int) $user->authorization_epoch);
         $this->assertTrue(User::query()->eligibleAdministrators()->whereKey($user->id)->exists());
         $this->assertDatabaseHas('role_has_permissions', [
@@ -122,7 +122,7 @@ class SuperAdminRetirementMigrationTest extends TestCase
         $user = User::factory()
             ->accessLevel(User::ROLE_STAFF)
             ->cloudronIdentity('retired-superadmin-subject')
-            ->create(['ldap_groups' => ['myapesaccount.staff', 'myapesaccount.superadmin']])
+            ->create(['directory_groups' => ['myapesaccount.staff', 'myapesaccount.superadmin']])
             ->refresh();
 
         $guard = app(AuthorizationCompatibilityDatabaseGuard::class);
@@ -205,3 +205,5 @@ class SuperAdminRetirementMigrationTest extends TestCase
         return $user;
     }
 }
+
+
