@@ -1975,9 +1975,24 @@ class DeploymentAuthenticationContractTest extends TestCase
         $runScript = $this->read('scripts/deploy/cloudron-run.sh');
         $apache = $this->read('scripts/deploy/cloudron-app.conf');
 
-        $this->assertStringNotContainsString('OIDC_STAFF_GROUPS', $environment);
-        $this->assertStringNotContainsString('OIDC_ADMIN_GROUPS', $environment);
-        $this->assertStringNotContainsString('OIDC_SUPERADMIN_GROUPS', $environment);
+        foreach ([
+            'scripts/deploy/production.env.example',
+            '.env.example',
+            '.env.local.example',
+        ] as $environmentFile) {
+            $contents = $this->read($environmentFile);
+            $this->assertStringNotContainsString('OIDC_STAFF_GROUPS', $contents);
+            $this->assertStringNotContainsString('OIDC_ADMIN_GROUPS', $contents);
+            $this->assertStringNotContainsString('OIDC_SUPERADMIN_GROUPS', $contents);
+            $this->assertDoesNotMatchRegularExpression(
+                '/^#?\s*LDAP_[A-Z0-9_]+=/m',
+                $contents,
+                "{$environmentFile} still defines an LDAP environment key.",
+            );
+        }
+
+        $this->assertStringContainsString('MYAPES_DIRECTORY_SOURCE=oidc', $environment);
+        $this->assertStringNotContainsString('MYAPES_DIRECTORY_SOURCE=shadow', $environment);
         $this->assertStringContainsString('APP_ENV=production', $environment);
         $this->assertStringContainsString(
             'sudo -E -u www-data env APP_ENV=production',
