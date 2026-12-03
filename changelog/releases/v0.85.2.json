@@ -1,0 +1,46 @@
+{
+    "version": "0.85.2",
+    "date": "2026-12-03",
+    "channel": "stable",
+    "type": "patch",
+    "title": "OIDC link report fix",
+    "summary": "Patch so the operator OIDC link report finishes on production MySQL: email and subject conflict queries no longer select every column under ONLY_FULL_GROUP_BY, and still report counts only.",
+    "changes": [
+        "Rewrite myapes:oidc-link-report email and subject conflict queries to select only the grouped expression so MySQL with ONLY_FULL_GROUP_BY accepts them.",
+        "Add tests for no conflict, one case-insensitive email conflict, and SQL shape that rejects select *."
+    ],
+    "affected_areas": [
+        "Console: myapes:oidc-link-report",
+        "OIDC operator reporting (counts only)"
+    ],
+    "categories": [
+        "fixed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "PATCH: bug fix for the live v0.85.0/v0.85.1 release, with no new features.",
+    "validation": [
+        "PHPUnit: OidcLinkReportCommandTest (3 tests).",
+        "Local Herd MySQL: php artisan myapes:oidc-link-report completed with counts only.",
+        "composer milestone:bump -- v0.85.2 --check and myapes:changelog-validate against origin/main."
+    ],
+    "known_limitations": [
+        "None for this patch. Running the report once on production after deploy remains the live check."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.85.1).",
+    "provenance": "Milestone v0.85.2 OIDC link report fix, Epic #1122, pull request #1123.",
+    "references": [
+        {
+            "label": "Issue #1122",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1122"
+        },
+        {
+            "label": "Pull request #1123",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1123"
+        }
+    ],
+    "slug": "release-v0-85-2",
+    "previous_version": "0.85.1"
+}
