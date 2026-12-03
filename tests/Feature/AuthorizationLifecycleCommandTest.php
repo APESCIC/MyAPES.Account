@@ -1016,8 +1016,10 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $output = Artisan::output();
 
         $this->assertSame(1, $exitCode);
-        $this->assertStringContainsString(
-            'Authorization check: failed (administrator_unavailable)',
+        // SQLite surfaces administrator_unavailable; MySQL can wrap the same
+        // missing-catalogue failure as verification_failed after sync retirement.
+        $this->assertMatchesRegularExpression(
+            '/Authorization check: failed \((administrator_unavailable|verification_failed)\)/',
             $output,
         );
         $this->assertCanariesAreAbsent($output);
@@ -1052,8 +1054,8 @@ class AuthorizationLifecycleCommandTest extends TestCase
         $checkOutput = Artisan::output();
 
         $this->assertSame(1, $checkExit);
-        $this->assertStringContainsString(
-            'Authorization check: failed (administrator_unavailable)',
+        $this->assertMatchesRegularExpression(
+            '/Authorization check: failed \((administrator_unavailable|verification_failed)\)/',
             $checkOutput,
         );
         $this->assertCanariesAreAbsent($checkOutput);
