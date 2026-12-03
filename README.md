@@ -40,7 +40,7 @@ Do not disclose suspected security vulnerabilities in a public issue. Follow the
 
 - **Authentication and session context**:
   - Public service users authenticate with local email/password. Directory identities cannot use `/login` or public remember-me restoration.
-  - Staff, volunteers, students, and administrators authenticate through APES Cloudron OIDC on Staff Login (`/staff/login`). Role eligibility uses exact `myapesaccount.*` groups from LDAP and/or the OIDC `groups` claim (`MYAPES_DIRECTORY_SOURCE`). Local staff password login is local/testing only.
+  - Staff, volunteers, students, and administrators authenticate through APES Cloudron OIDC on Staff Login (`/staff/login`). Role eligibility uses exact `myapesaccount.*` groups from the OIDC `groups` claim. `MYAPES_DIRECTORY_SOURCE` is `oidc` only (directory lookup was removed in v0.86.0). Local staff password login is local/testing only.
   - One Laravel `web` guard carries explicit `password`, `cloudron_oidc`, or local/testing-only `qa` session provenance.
   - Durable authorization epochs, recent directory-validation timestamps, suspension checks, remember-token rotation, and the Phase B session-cutover marker force reauthentication whenever authorization changes.
 - **Protected authorization**:
@@ -59,12 +59,12 @@ Do not disclose suspected security vulnerabilities in a public issue. Follow the
   - Fresh installs seed four custom job roles (`board-of-directors`, `management`, `client-services-advisor`, `receptionist`) with reviewed default permission packs. Later metadata sync creates any missing defaults and does not overwrite Admin permission edits. Job roles never replace missing directory eligibility for staff-class access.
   - Matching is normalized and exact. Only groups with the configured `myapesaccount.` prefix are synchronized into the working catalogue; wildcards are rejected, and known legacy or misspelled aliases map to the canonical names.
   - Historical non-prefix catalogue rows remain in the database for audit continuity but are hidden from the Access Groups tab and are not marked missing by sync.
-  - The catalogue stores normalized group identity, optional external ID, aggregate member count, presence state, and synchronization timestamps; individual directory members are never persisted in the catalogue, but directory sync can pre-provision Cloudron OIDC users and staff profiles before first login.
-  - Manual and scheduled sync rematerialize directory (`cloudron_oidc`) users who belong to required `myapesaccount.*` groups. Directory users missing from those memberships are suspended with reason `directory-disabled` (public local accounts are never created or updated by sync). Staff Login and session checks deny suspended accounts; a later successful directory proof can clear only `directory-disabled` suspensions.
-  - Manual and scheduled catalogue requests share one unique, coalesced job and the same database lease. Attempts, backoff, execution, queue reservation, and LDAP connection/search times are bounded; the queue reservation always exceeds one job attempt.
+  - The catalogue stores normalized group identity, optional external ID, aggregate member count, presence state, and synchronization timestamps; individual directory members are never persisted in the catalogue. People appear after their first Staff sign-in. Catalogue sync no longer pre-provisions accounts (removed in v0.86.0).
+  - A missing staff group can suspend a directory (`cloudron_oidc`) user with reason `directory-disabled` (public local accounts are never created or updated that way). Staff Login and session checks deny suspended accounts; a later successful sign-in can clear only `directory-disabled` suspensions.
+  - Scheduled and manual catalogue sync were removed in v0.86.0. `myapes:directory-sync` does not update the catalogue. Past `directory_sync_runs` rows stay for history, and Admin Access does not start a sync.
 - **Administration**:
   - Admin Users supports safe identity detail, search/filtering, custom local-role assignment, suspension/reactivation, effective permissions, provenance, and audit history within target-aware authorization boundaries. Target lookup occurs only after authorization, so missing and existing identifiers produce the same sanitized denial for unauthorized actors.
-  - **Access** (`/admin/access`) replaces separate Groups, Roles, and Permissions pages with one workspace: Groups (Cloudron catalogue, read-only access tier, optional job-role mappings, Sync from Cloudron), Job roles (default and custom roles with reviewed capability packs plus Advanced permissions), and a read-only permission catalogue. Legacy `/admin/groups`, `/admin/roles`, and `/admin/permissions` URLs redirect into the matching tab. Enable/disable and protected-mapping edits stay unavailable.
+  - **Access** (`/admin/access`) replaces separate Groups, Roles, and Permissions pages with one workspace: Groups (Cloudron catalogue, read-only access tier, optional job-role mappings, history only), Job roles (default and custom roles with reviewed capability packs plus Advanced permissions), and a read-only permission catalogue. Legacy `/admin/groups`, `/admin/roles`, and `/admin/permissions` URLs redirect into the matching tab. Enable/disable and protected-mapping edits stay unavailable.
 - **First-party plugin registry** (internal module contracts):
   - Immutable Laravel contracts define the permanent Services (`apes-cic`, `shelter-rescue`, and `pet-care-clinic` sub-cores) plus the Plugins (`tickets`, `cases`, `pet-profiles`, and `consultations` module types). Executable providers, instance-scoped active-record detectors, routes, summaries, bounded recent activity, and typed analytics snapshots are registered from reviewed source code only; database or writable-storage discovery is unsupported.
   - The eight shipped instances are APES CIC Tickets and Cases; APES Shelter and Rescue Pet Profiles, Tickets, and Cases; and APES Pet Care Clinic Pet Profiles, Tickets, and Consultations. Fresh and upgraded databases keep them installed and enabled by default without overwriting a later intentional disabled state. All other matrix cells are explicitly incompatible.
@@ -405,7 +405,7 @@ Deployments are handled by `.github/workflows/deploy-cloudron.yml`.
 
 Create these as secrets in the GitHub environment named `cloudron-deploy`. Do not commit either value.
 
-### Staff OIDC and LDAP setup
+### Staff OIDC setup
 
 Create a one-time Cloudron OpenID client named **MyAPES Account** in
 **Users → OpenID** with this callback:
@@ -413,21 +413,14 @@ Create a one-time Cloudron OpenID client named **MyAPES Account** in
 `https://myaccount.myapes.me.uk/staff/auth/callback`
 
 Use the issuer `https://my.cloudron.apes.org.uk/openid` and scopes
-`openid profile email groups` (the `groups` claim drives staff roles when
-`MYAPES_DIRECTORY_SOURCE=oidc`). Store `OIDC_ISSUER`, `OIDC_CLIENT_ID`,
-`OIDC_CLIENT_SECRET`, and `OIDC_REDIRECT_URI` only in the Cloudron app
-environment. The generated credentials must not be copied into GitHub,
-the repository, release archives, logs, chat, or Herd. There is **no**
+`openid profile email groups`. The `groups` claim is the only source of
+staff roles. `MYAPES_DIRECTORY_SOURCE` must be `oidc`. LDAP directory lookup and
+the shadow comparison were removed in v0.86.0. Store `OIDC_ISSUER`,
+`OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, and `OIDC_REDIRECT_URI` only in the
+Cloudron app environment. The generated credentials must not be copied into
+GitHub, the repository, release archives, logs, chat, or Herd. There is **no**
 Cloudron OIDC client for local Herd (decided by Bambie, 23 Nov 2026); use
 Developer sign-in / the QA switcher and PHPUnit’s `FakeOidcIdentityProvider`.
-
-`MYAPES_DIRECTORY_SOURCE` selects how groups are resolved after Staff Login:
-
-| Value | Behaviour |
-| --- | --- |
-| `ldap` | LDAP membership is authoritative (legacy path). |
-| `shadow` | LDAP stays authoritative; OIDC `groups` are compared for mismatch audits only (Cloudron default until the production switch). |
-| `oidc` | OIDC UserInfo `groups` are authoritative; LDAP is not contacted for membership (local Herd default for fakes). |
 
 Before deploy, create or rename Cloudron directory groups to these exact
 `myapesaccount.*` names and move members off legacy `myapes.*` duplicates:
@@ -447,19 +440,12 @@ until it is deleted in Cloudron.
 Only the four preset groups above are synchronized and mapped; custom group
 mappings and enable/disable controls are not supported.
 
-The LAMP package injects rotating `CLOUDRON_LDAP_*` credentials. MyAPES uses
-OIDC for authentication. Authorization groups come from LDAP and/or the OIDC
-`groups` claim depending on `MYAPES_DIRECTORY_SOURCE` (LDAP is on its way out;
-see the v0.86.0 milestone). LDAP credentials must not be copied into the Laravel
-environment file beyond what Cloudron injects. Group matching is
+Staff sign-in and group membership use Cloudron OIDC only. Directory bind
+credentials are not part of this app (removed in v0.86.0). Group matching is
 lowercase-normalized and exact; legacy aliases and wildcards are rejected.
-LDAP connection and search limits default to five and ten seconds through
-`LDAP_CONNECT_TIMEOUT_SECONDS` and `LDAP_SEARCH_TIMEOUT_SECONDS`.
-`DB_QUEUE_RETRY_AFTER` defaults to 300 seconds and must remain greater than the
-directory job's own 240-second execution timeout. The Cloudron worker keeps a
+`DB_QUEUE_RETRY_AFTER` defaults to 300 seconds. The Cloudron worker keeps a
 60-second default timeout so the hardened launcher retained during code
-rollback also remains below v0.7.1's 90-second queue reservation; the Phase B
-directory job's explicit timeout overrides that worker default.
+rollback also remains below v0.7.1's 90-second queue reservation.
 
 Emergency recovery (client do-not-delete note, recreate steps, `myapes:auth-check`):
 see the wiki page [Staff OIDC emergency access](docs/wiki/Staff-OIDC-emergency-access.md).
@@ -470,9 +456,10 @@ The authorization lifecycle commands are:
 php artisan myapes:authorization-preflight --no-interaction --no-ansi
 php artisan myapes:authorization-sync --no-interaction --no-ansi
 php artisan myapes:authorization-check --no-interaction --no-ansi
-php artisan myapes:directory-sync --source=manual
-php artisan myapes:directory-sync --source=scheduled
 ```
+
+`myapes:directory-sync` remains installed and exits successfully without
+changing the catalogue. Past sync runs stay in history.
 
 The module lifecycle deployment commands are:
 
@@ -514,21 +501,11 @@ projection TTL remains the bounded recovery path.
 
 `myapes:authorization-preflight` runs before migration and validates the
 supported Phase A or retry-safe Phase B database state, OIDC discovery/PKCE,
-LDAP connectivity, and the five preset immutable groups without printing
-client, bind, member, or user data. `myapes:authorization-sync` repairs
-code-owned metadata, exact mappings, provenanced grants, compatibility mirrors,
-and the one-time session cutover. `myapes:authorization-check` performs the
-read-only Phase B postcondition gate. Directory catalogue synchronization is
-available for `manual` or `scheduled` sources. Both sources dispatch the same
-unique job, so pending or running work is coalesced; the job has three bounded
-attempts, bounded backoff and execution, and the database lease remains the
-final catalogue-integrity guard. Queued attempts persist their framework UUID,
-attempt number, and lease owner. A final resolver failure or hard timeout
-transactionally finalizes only that correlated attempt, clears only its lease,
-and advances the sanitized session generation idempotently. Repeated callbacks,
-including callbacks for an already-terminal attempt, still clear a matching
-stale lease but never disturb a newer owner. While a database
-lease remains active, it is itself a secondary fail-closed generation signal.
+and the preset immutable groups without printing client or user data.
+`myapes:authorization-sync` repairs code-owned metadata, exact mappings,
+provenanced grants, compatibility mirrors, and the one-time session cutover.
+`myapes:authorization-check` performs the read-only Phase B postcondition gate.
+Catalogue sync does not run during activation (removed in v0.86.0).
 
 Directory-backed sessions revalidate authorization at most every five minutes.
 Removing all approved groups revokes directory provenance, advances the
@@ -752,12 +729,11 @@ runtimes; version comments beside each pin make deliberate upgrades auditable.
    5. `myapes:modules:sync --no-interaction --no-ansi`;
    6. configuration, route, and view caches;
    7. `permission:cache-reset --no-interaction`;
-   8. `myapes:directory-sync --source=manual --no-interaction --no-ansi`;
-   9. `myapes:authorization-sync --no-interaction --no-ansi`;
-   10. `permission:cache-reset --no-interaction`;
-   11. `myapes:modules:check --no-interaction --no-ansi`;
-   12. `myapes:authorization-check --no-interaction --no-ansi`; and
-   13. the atomic `/app/data/current` switch.
+   8. `myapes:authorization-sync --no-interaction --no-ansi`;
+   9. `permission:cache-reset --no-interaction`;
+   10. `myapes:modules:check --no-interaction --no-ansi`;
+   11. `myapes:authorization-check --no-interaction --no-ansi`; and
+   12. the atomic `/app/data/current` switch.
    For an upgrade, the active release enters maintenance after both preflights
    and before the first shared-database mutation. The activation exit handler
    remains armed until the atomic switch. A pre-mutation failure reopens the
@@ -783,7 +759,7 @@ runtimes; version comments beside each pin make deliberate upgrades auditable.
 
 `version` in `/healthz` is the human-facing semantic application version. `release` is the immutable deployment commit SHA; neither replaces the other.
 
-Rotating MySQL, Redis, SMTP, and LDAP credentials are read from Cloudron-provided environment variables and are not copied into the shared `.env`. Laravel environment selection is explicitly pinned to production for Apache, activation commands, queue workers, and the scheduler.
+Rotating MySQL, Redis, and SMTP credentials are read from Cloudron-provided environment variables and are not copied into the shared `.env`. Directory bind credentials are not used (removed in v0.86.0). Laravel environment selection is explicitly pinned to production for Apache, activation commands, queue workers, and the scheduler.
 
 ## Security and audit controls
 

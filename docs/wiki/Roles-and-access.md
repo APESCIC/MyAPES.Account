@@ -7,7 +7,7 @@
 
 ## Protected roles
 
-Every account has exactly one protected role. Staff-side roles come from Cloudron groups (`myapesaccount.*`) and cannot be changed by hand. Groups are read from LDAP and/or the OIDC `groups` claim depending on `MYAPES_DIRECTORY_SOURCE` (`ldap`, `shadow`, or `oidc`).
+Every account has exactly one protected role. Staff-side roles come from Cloudron OIDC groups (`myapesaccount.*`) only and cannot be changed by hand. `MYAPES_DIRECTORY_SOURCE` is `oidc`.
 
 | Role | Cloudron group | Account type |
 | --- | --- | --- |

@@ -13,9 +13,9 @@ Never report a security problem in an issue, a discussion or this wiki.
 
 Administrators and operators: which secrets are entered in Admin versus which stay in the server `.env` is listed in [`docs/secrets-inventory.md`](https://github.com/APESCIC/MyAPES.Account/blob/main/docs/secrets-inventory.md). That inventory contains **names and locations only** — never secret values.
 
-On live Cloudron, set the communications@ mailbox password in **Admin → Security → Keys and secrets** (enter, Test, save). `/app/data/shared/.env` is for true server-only keys (`APP_KEY`, `INBOUND_MAIL_TOKEN_KEY`, OIDC/LDAP, database, …) and is only an emergency fallback for the mailbox password.
+On live Cloudron, set the communications@ mailbox password in **Admin → Security → Keys and secrets** (enter, Test, save). `/app/data/shared/.env` is for true server-only keys (`APP_KEY`, `INBOUND_MAIL_TOKEN_KEY`, OIDC, database, …) and is only an emergency fallback for the mailbox password.
 
-The staff OIDC client secret (`OIDC_CLIENT_SECRET`) is **not** enterable in Admin. It lives only in Cloudron (User Directory → OpenID) and the app’s Cloudron environment — no Herd copy (decided by Bambie, 23 Nov 2026). Directory group source is `MYAPES_DIRECTORY_SOURCE` (`ldap` / `shadow` / `oidc`).
+The staff OIDC client secret (`OIDC_CLIENT_SECRET`) is **not** enterable in Admin. It lives only in Cloudron (User Directory → OpenID) and the app’s Cloudron environment — no Herd copy (decided by Bambie, 23 Nov 2026). Staff access comes from Cloudron OIDC groups only. `MYAPES_DIRECTORY_SOURCE` is `oidc` (directory lookup was removed in v0.86.0).
 
 ## Admin → Security (v0.80.0)
 
