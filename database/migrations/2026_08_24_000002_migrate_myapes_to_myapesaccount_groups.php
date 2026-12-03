@@ -38,12 +38,21 @@ return new class extends Migration
                 ->delete();
         }
 
+        // Column was ldap_groups until v0.86.0 renamed it to directory_groups (#1036).
+        $groupsColumn = Schema::hasColumn('users', 'directory_groups')
+            ? 'directory_groups'
+            : 'ldap_groups';
+
+        if (! Schema::hasColumn('users', $groupsColumn)) {
+            return;
+        }
+
         $users = DB::table('users')
-            ->whereNotNull('ldap_groups')
-            ->get(['id', 'ldap_groups']);
+            ->whereNotNull($groupsColumn)
+            ->get(['id', $groupsColumn]);
 
         foreach ($users as $user) {
-            $groups = json_decode((string) $user->ldap_groups, true);
+            $groups = json_decode((string) $user->{$groupsColumn}, true);
 
             if (! is_array($groups)) {
                 continue;
@@ -65,7 +74,7 @@ return new class extends Migration
 
             DB::table('users')
                 ->where('id', $user->id)
-                ->update(['ldap_groups' => json_encode($updated)]);
+                ->update([$groupsColumn => json_encode($updated)]);
         }
     }
 
@@ -83,12 +92,20 @@ return new class extends Migration
             $this->renameOrMergeDirectoryGroup($from, $to);
         }
 
+        $groupsColumn = Schema::hasColumn('users', 'directory_groups')
+            ? 'directory_groups'
+            : 'ldap_groups';
+
+        if (! Schema::hasColumn('users', $groupsColumn)) {
+            return;
+        }
+
         $users = DB::table('users')
-            ->whereNotNull('ldap_groups')
-            ->get(['id', 'ldap_groups']);
+            ->whereNotNull($groupsColumn)
+            ->get(['id', $groupsColumn]);
 
         foreach ($users as $user) {
-            $groups = json_decode((string) $user->ldap_groups, true);
+            $groups = json_decode((string) $user->{$groupsColumn}, true);
 
             if (! is_array($groups)) {
                 continue;
@@ -110,7 +127,7 @@ return new class extends Migration
 
             DB::table('users')
                 ->where('id', $user->id)
-                ->update(['ldap_groups' => json_encode($updated)]);
+                ->update([$groupsColumn => json_encode($updated)]);
         }
     }
 

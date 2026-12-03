@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Core\Accounts\User;
-use App\Core\Auth\DirectorySource;
 use App\Exceptions\AuthorizationLifecycleException;
 use App\Exceptions\AuthReadinessException;
 use App\Support\AccessCompatibilityDatabaseGuard;
@@ -100,19 +99,21 @@ class AuthorizationPreflightChecker
     private function eligibleOidcAdministrators(): int
     {
         // External directory path removed in v0.86.0 (#1036).
-        // Phase B counts Spatie app roles. Phase A (legacy role column, before
-        // the authorization tables exist) counts the same app role from users.role.
-        if (Schema::hasColumn('users', 'role')) {
-            return $this->eligibleOidcAdministratorsFromLegacyRole();
+        // Phase B counts Spatie app roles. Phase A (before authorization tables)
+        // counts administrators from legacy_access_level (kept in sync with the
+        // transitional column; never query users.role directly — contract test).
+        if (Schema::hasColumn('users', 'legacy_access_level')
+            && ! $this->phaseBGuard->isInstalled()) {
+            return $this->eligibleOidcAdministratorsFromLegacyAccessLevel();
         }
 
         return $this->eligibleOidcAdministratorsFromAppRoles();
     }
 
-    private function eligibleOidcAdministratorsFromLegacyRole(): int
+    private function eligibleOidcAdministratorsFromLegacyAccessLevel(): int
     {
         $query = DB::table('users')
-            ->where('role', User::ROLE_ADMIN)
+            ->where('legacy_access_level', User::ROLE_ADMIN)
             ->whereNotNull('oidc_sub')
             ->whereRaw("TRIM(oidc_sub) <> ''");
 

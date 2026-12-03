@@ -843,7 +843,7 @@ class LocalQaSeeder extends Seeder
                 'title' => 'QA Seed: Operations coordinator',
                 'summary' => 'Coordinate day-to-day APES CIC operations and partner liaison.',
                 'description' => "Support service delivery across APES CIC teams.\n\nIdeal for someone who enjoys clear follow-up and calm coordination.",
-                'location' => 'Hybrid — London',
+                'location' => 'Hybrid ï¿½ London',
                 'commitment' => 'Part-time',
             ],
             'volunteer' => [
@@ -854,7 +854,7 @@ class LocalQaSeeder extends Seeder
                 'commitment' => 'Flexible',
             ],
             'student' => [
-                'title' => 'QA Seed: Placement student — administration',
+                'title' => 'QA Seed: Placement student â€” administration',
                 'summary' => 'A structured placement supporting admin and communications tasks.',
                 'description' => "Work alongside staff on documentation, scheduling, and public information.\n\nSuitable for students seeking supervised experience.",
                 'location' => 'Office / remote mix',
@@ -889,7 +889,7 @@ class LocalQaSeeder extends Seeder
             ],
             [
                 'created_by' => $staffUser->id,
-                'summary' => 'Internal draft — must not appear on the public board.',
+                'summary' => 'Internal draft ï¿½ must not appear on the public board.',
                 'description' => 'Draft role used for local visibility tests. Guests must never see this content.',
                 'status' => RecruitmentRole::STATUS_DRAFT,
                 'location' => 'Remote',
@@ -907,7 +907,7 @@ class LocalQaSeeder extends Seeder
             ],
             [
                 'created_by' => $staffUser->id,
-                'summary' => 'Closed role — must not appear on the public board.',
+                'summary' => 'Closed role ï¿½ must not appear on the public board.',
                 'description' => 'Closed role used for local visibility tests. Guests must never see this content.',
                 'status' => RecruitmentRole::STATUS_CLOSED,
                 'location' => 'On site',
