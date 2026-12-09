@@ -54,9 +54,16 @@ final class ThemeSnapshotManifest
         $names = [];
 
         foreach ($matrix['pages'] as $page) {
+            $guestLocked = ! ($page['auth'] ?? false);
+
             foreach ($matrix['skins'] as $skin) {
                 foreach ($matrix['modes'] as $mode) {
                     foreach ($matrix['calm'] as $calmFlag) {
+                        // Guests always get the site default theme (#1131); only one guest snapshot per page.
+                        if ($guestLocked && ($skin !== 'glassy' || $mode !== 'light' || $calmFlag !== 'off')) {
+                            continue;
+                        }
+
                         $names[] = self::filename(
                             $page['key'],
                             $skin,

@@ -7,12 +7,13 @@ use Tests\TestCase;
 
 class ThemeSnapshotManifestTest extends TestCase
 {
-    public function test_matrix_expects_forty_theme_snapshots(): void
+    public function test_matrix_expects_twenty_six_theme_snapshots(): void
     {
         $filenames = ThemeSnapshotManifest::expectedFilenames();
 
-        $this->assertCount(40, $filenames);
-        $this->assertCount(40, array_unique($filenames));
+        // 3 signed-in pages × 8 appearances + 2 guest pages × site default only (#1131).
+        $this->assertCount(26, $filenames);
+        $this->assertCount(26, array_unique($filenames));
     }
 
     public function test_committed_snapshots_match_the_matrix(): void
