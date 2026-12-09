@@ -73,6 +73,30 @@ class LayoutOverflowGuardTest extends TestCase
         );
 
         $this->assertStringContainsString('width: min(22rem, calc(100vw - 1rem));', $workspaceCss);
+
+        $this->assertMatchesRegularExpression(
+            '/\.sg-notification-flyout\s*\{[^}]*top:\s*anchor\(bottom\)/s',
+            $workspaceCss,
+            'Notification flyout must keep top: anchor(bottom) (#1132).',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.sg-notification-flyout\s*\{[^}]*right:\s*anchor\(right\)/s',
+            $workspaceCss,
+            'Notification flyout must keep right: anchor(right) (#1132).',
+        );
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.sg-notification-flyout\s*\{[^}]*top:\s*anchor\(bottom\)[^}]*inset:\s*unset/s',
+            $workspaceCss,
+            'inset: unset after anchored offsets resets the flyout under the bell (#1132).',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.sg-notification-flyout\s*\{[^}]*position-try-fallbacks:/s',
+            $workspaceCss,
+            'Notification flyout must declare position-try-fallbacks (#1132).',
+        );
     }
 
     public function test_member_menu_allows_calm_and_sign_out_without_tight_inner_scroll(): void
@@ -83,6 +107,44 @@ class LayoutOverflowGuardTest extends TestCase
             '/\.sg-user-menu__panel\s*\{[^}]*max-height:\s*min\(90vh,\s*40rem\)/s',
             $workspaceCss,
             'Member menu max-height must leave room for Calm and Sign out (#1085).',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\.sg-user-menu__panel\s*\{[^}]*width:\s*min\(18rem,\s*calc\(100vw\s*-\s*1rem\)\)/s',
+            $workspaceCss,
+            'User menu panel width must use 100vw, not a bare percentage of the avatar wrapper (#1133).',
+        );
+
+        $this->assertDoesNotMatchRegularExpression(
+            '/\.sg-user-menu__panel\s*\{[^}]*width:\s*min\(18rem,\s*calc\(100%\s*-\s*1rem\)\)/s',
+            $workspaceCss,
+            'User menu panel must not use calc(100% - 1rem); that collapses to ~27px (#1133).',
+        );
+    }
+
+    public function test_guest_layout_has_no_footer_theme_switcher_markup(): void
+    {
+        $layout = (string) file_get_contents(base_path('resources/views/layouts/app.blade.php'));
+
+        $this->assertStringNotContainsString(
+            'theme-switcher--footer',
+            $layout,
+            'Guest layout must not render a footer theme switcher (#1130).',
+        );
+        $this->assertStringNotContainsString(
+            'site-footer__critter',
+            $layout,
+            'Guest layout must not render the footer Spike (#1130).',
+        );
+        $this->assertStringContainsString(
+            "localStorage.removeItem('myapes-appearance')",
+            $layout,
+            'Guest boot script must clear leftover appearance storage (#1131).',
+        );
+        $this->assertStringNotContainsString(
+            'localStorage.getItem(appearanceKey)',
+            $layout,
+            'Guest boot script must not apply localStorage theme choices (#1131).',
         );
     }
 

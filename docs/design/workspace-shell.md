@@ -119,7 +119,7 @@ Other classes: `.sg-card`, `.sg-icon-btn`, `.sg-tabs` / `.sg-tab` (or `.admin-na
 
 ## Appearance, dark mode and print
 
-The **theme switcher** in the user menu, **Account → Appearance** and the guest footer sets `data-skin` (`glassy` | `jungle`), `data-theme` (`light` | `dark`) and optional `data-calm`. Signed-in choices persist on the account; guests use `localStorage` (`myapes-appearance`). Dark mode sets every token to its dark value and retints the gradient from `#12262C` and `#107481` in Glassy. See [brand-guide-themes.md](brand-guide-themes.md).
+The **theme switcher** in the signed-in user menu and **Account → Appearance** sets `data-skin` (`glassy` | `jungle`), `data-theme` (`light` | `dark`) and optional `data-calm`. Signed-in choices persist on the account. Signed-out visitors always get the site default theme (no footer switcher); leftover `myapes-appearance` / `myapes-theme` values are cleared and never merged on login. Dark mode sets every token to its dark value and retints the gradient from `#12262C` and `#107481` in Glassy. See [brand-guide-themes.md](brand-guide-themes.md).
 
 Print hides the app bar, drawer, palette, header tools and mascot, and prints the content full width with no filters or gradients.
 
