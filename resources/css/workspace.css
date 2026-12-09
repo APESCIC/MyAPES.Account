@@ -995,7 +995,8 @@
     top: calc(100% + 0.35rem);
     right: 0;
     z-index: 80;
-    width: min(18rem, calc(100% - 1rem));
+    /* 100vw not 100%: the menu wrapper is only the avatar button wide (#1133). */
+    width: min(18rem, calc(100vw - 1rem));
     /* No inner scrollbar for Calm + Sign out in normal use (#1085); scroll only if taller than the viewport. */
     max-height: min(90vh, 40rem);
     overflow-x: hidden;
@@ -1176,19 +1177,8 @@
     background: color-mix(in srgb, var(--sg-accent) 12%, var(--sg-surface));
 }
 
-.theme-switcher--footer {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    width: 100%;
-}
-
 .theme-switcher--profile .theme-switcher__group {
     max-width: 24rem;
-}
-
-.site-footer__theme {
-    grid-column: 1 / -1;
 }
 
 .sg-drawer-accordion {
@@ -1877,13 +1867,13 @@
 }
 
 .sg-notification-flyout {
-    /* Anchor under the bell (#1083). Fallback top/right set by notification-bell.js. */
+    /* Anchor under the bell (#1083 / #1132). Do not set inset after top/right — it resets anchors. */
     position-anchor: --sg-notification-bell;
     top: anchor(bottom);
     right: anchor(right);
     left: auto;
     bottom: auto;
-    margin: 0.35rem 0 0;
+    margin: 0.375rem 0 0;
     border: 1px solid var(--sg-edge, #d7e6ec);
     border-radius: var(--radius-sg-card, 0.75rem);
     /* Opaque like the user menu (#1046 / #1083) so page content does not bleed through. */
@@ -1895,8 +1885,16 @@
     max-height: min(70vh, 32rem);
     overflow-x: hidden;
     overflow-y: auto;
-    inset: unset;
+    position-try-fallbacks: flip-block;
     z-index: 80;
+}
+
+@media (max-width: 480px) {
+    .sg-notification-flyout {
+        left: 8px;
+        right: 8px;
+        width: auto;
+    }
 }
 
 [data-theme='dark'] .sg-notification-flyout {

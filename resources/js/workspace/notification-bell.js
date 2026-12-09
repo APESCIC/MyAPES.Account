@@ -23,8 +23,11 @@ export const positionNotificationFlyout = (flyout, bell) => {
 
     const rect = bell.getBoundingClientRect();
     const gap = 6;
-    const width = Math.min(flyout.offsetWidth || 352, window.innerWidth - 16);
-    let left = rect.right - width;
+    const narrow = window.innerWidth <= 480;
+    const width = narrow
+        ? Math.max(0, window.innerWidth - 16)
+        : Math.min(flyout.offsetWidth || 352, window.innerWidth - 16);
+    let left = narrow ? 8 : rect.right - width;
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
     let top = rect.bottom + gap;
     const maxBottom = window.innerHeight - 8;

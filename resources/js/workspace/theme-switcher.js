@@ -34,24 +34,18 @@ const syncSwitcherUi = (appearance) => {
     }
 };
 
-const persistGuestAppearance = (appearance) => {
-    const payload = JSON.stringify({
-        skin: appearance.skin,
-        mode: appearance.mode,
-        calm: appearance.calm,
-    });
-
+const clearGuestAppearanceStorage = () => {
     try {
-        localStorage.setItem(appearanceStorageKey, payload);
-        localStorage.setItem(themeStorageKey, appearance.mode);
+        localStorage.removeItem(appearanceStorageKey);
+        localStorage.removeItem(themeStorageKey);
     } catch {
-        // The selected theme still applies for the current page when storage is unavailable.
+        // Storage may be unavailable.
     }
 
     try {
-        document.cookie = `${guestCookieName}=${encodeURIComponent(payload)};path=/;max-age=31536000;SameSite=Lax`;
+        document.cookie = `${guestCookieName}=;path=/;max-age=0;SameSite=Lax`;
     } catch {
-        // Cookie persistence is best-effort for login merge.
+        // Cookie clear is best-effort (#1131).
     }
 };
 
@@ -112,7 +106,8 @@ export const applyAppearance = (partial, { persist = false, sourceRoot = null } 
         if (authRoot instanceof HTMLElement) {
             persistAuthenticatedAppearance(appearance, authRoot);
         } else {
-            persistGuestAppearance(appearance);
+            // Guests no longer persist theme choices (#1131).
+            clearGuestAppearanceStorage();
         }
     }
 

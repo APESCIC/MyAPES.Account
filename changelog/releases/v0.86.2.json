@@ -1,0 +1,51 @@
+{
+    "version": "0.86.2",
+    "date": "2026-12-09",
+    "channel": "stable",
+    "type": "patch",
+    "title": "Guest theme lock, notification box and user menu fixes",
+    "summary": "Signed-out visitors always see the site default theme with no footer theme switcher. The notification box opens under the bell again, and the signed-in user menu opens at full width with Theme controls visible.",
+    "changes": [
+        "Removed the theme switcher and Spike from the guest footer; signed-out pages show brand, legal links, Staff login and the version pill only.",
+        "Guests always get the site default theme; leftover browser theme storage is cleared and never copied into an account on sign-in.",
+        "Fixed the notification box so it opens under the bell again (anchored offsets were reset by an inset shorthand).",
+        "Fixed the user menu panel width so Style, Colour mode and Calm mode are fully visible.",
+        "Extended layout CSS guards, Help and Cookies wording, and design docs for the guest theme lock."
+    ],
+    "affected_areas": [
+        "Public guest chrome (footer, theme boot script)",
+        "Signed-in user menu and notification flyout",
+        "Help and Cookies pages",
+        "Theme preference merge-on-login behaviour"
+    ],
+    "categories": [
+        "fixed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "PATCH: bug fixes and small UX tweaks after v0.86.1; no new features.",
+    "validation": [
+        "PHPUnit: ThemeSwitcherTest, ThemePreferenceTest, EmailsAndPublicPagesThemeTest, MenuHeaderDecorTest, LayoutOverflowGuardTest, ThemeContrastTest, HealthAndThemeTest",
+        "Herd preview at https://myapes-account.test confirmed guest footer without theme switcher",
+        "composer milestone:bump -- v0.86.2 --check and myapes:changelog-validate"
+    ],
+    "known_limitations": [
+        "None for this patch. System colour mode and Intranet-style theme panel remain later work (v0.87.0)."
+    ],
+    "rollback": "Redeploy the previous release tag v0.86.1. No database migrations in this patch.",
+    "provenance": "Milestone v0.86.2 / epic #1129; leaves #1130–#1134; merge PR #1135.",
+    "references": [
+        {
+            "label": "Issue #1129",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1129"
+        },
+        {
+            "label": "Pull request #1135",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1135"
+        }
+    ],
+    "slug": "release-v0-86-2",
+    "previous_version": "0.86.1"
+}

@@ -47,36 +47,11 @@ final class ThemePreference
     }
 
     /**
-     * Copies a one-off guest cookie choice when the account has never saved a skin (#977).
+     * Guest theme cookies are never merged into an account (#1131). Cleared client-side on guest load.
      */
     public function mergeGuestCookieOnce(User $user, ?string $rawCookie): void
     {
-        if ($user->theme_skin !== null) {
-            return;
-        }
-
-        if (! is_string($rawCookie) || trim($rawCookie) === '') {
-            return;
-        }
-
-        $decoded = json_decode($rawCookie, true);
-        if (! is_array($decoded)) {
-            return;
-        }
-
-        $skin = isset($decoded['skin']) && is_string($decoded['skin']) ? $decoded['skin'] : null;
-        $mode = isset($decoded['mode']) && is_string($decoded['mode']) ? $decoded['mode'] : null;
-        $calm = array_key_exists('calm', $decoded) ? (bool) $decoded['calm'] : false;
-
-        if ($skin === null || ! ThemeRegistry::hasSkin($skin)) {
-            return;
-        }
-
-        if ($mode === null || ! in_array($mode, config('themes.modes', ['light', 'dark']), true)) {
-            $mode = ThemeRegistry::defaultMode();
-        }
-
-        $this->saveForUser($user, $skin, $mode, $calm);
+        // Intentionally a no-op: leftover guest cookies must not change account theme.
     }
 
     private function resolveSkin(User $user): string

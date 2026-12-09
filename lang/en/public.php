@@ -5,7 +5,7 @@ return [
         'cookies' => [
             'blade' => [
                 'myapes_core_sets_a_small_number_of_essential_cookies_so' => 'MyAPES Account sets a small number of essential cookies so the site can sign you in, protect forms, and remember a public session if you ask it to. We do not set …',
-                'the_theme_control_light_or_dark_is_stored_in_your_brows' => 'The theme control (light or dark) is stored in your browser’s local storage so the next visit can keep your choice. That setting stays on your device and is no…',
+                'the_theme_control_light_or_dark_is_stored_in_your_brows' => 'Signed-in appearance choices are saved to your account. Signed-out visitors always see the site default theme; any old theme values left in this browser’s local storage or cookies are cleared and are not used.',
                 'you_can_delete_or_block_cookies_in_your_browser_if_you_' => 'You can delete or block cookies in your browser. If you block essential cookies, Public Login, Staff Login, and most signed-in pages will not work as intended.',
                 'staff_sign_in_through_apes_cloudron_may_also_use_cookie' => 'Staff sign-in may also use cookies from the organisation directory so the staff session can start and return to MyAPES Account.',
                 'set_only_if_you_tick_remember_me_on_public_login_so_a_p' => 'Set only if you tick Remember me on Public Login, so a public account can stay signed in on that browser for longer.',

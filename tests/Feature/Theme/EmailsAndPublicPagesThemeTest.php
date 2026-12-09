@@ -54,15 +54,15 @@ class EmailsAndPublicPagesThemeTest extends TestCase
         $this->assertStringContainsString('data-skin="glassy"', $html);
     }
 
-    public function test_guest_home_renders_footer_theme_switcher(): void
+    public function test_guest_home_has_no_footer_theme_switcher(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('data-theme-switcher', false)
-            ->assertSee('theme-switcher--footer', false);
+            ->assertDontSee('data-theme-switcher', false)
+            ->assertDontSee('theme-switcher--footer', false);
     }
 
-    public function test_public_pages_use_workspace_layout_and_theme_switcher(): void
+    public function test_public_pages_use_workspace_layout_without_theme_switcher(): void
     {
         foreach ([
             route('home'),
@@ -73,8 +73,9 @@ class EmailsAndPublicPagesThemeTest extends TestCase
             $this->get($url)
                 ->assertOk()
                 ->assertSee('data-skin="glassy"', false)
-                ->assertSee('data-theme-switcher', false)
-                ->assertSee('appearanceKey = \'myapes-appearance\'', false);
+                ->assertDontSee('data-theme-switcher', false)
+                ->assertDontSee('theme-switcher--footer', false)
+                ->assertSee("localStorage.removeItem('myapes-appearance')", false);
         }
     }
 
@@ -93,12 +94,12 @@ class EmailsAndPublicPagesThemeTest extends TestCase
             ->assertSee('data-appearance-source="server"', false);
     }
 
-    public function test_error_pages_use_themed_app_layout(): void
+    public function test_error_pages_use_themed_app_layout_without_theme_switcher(): void
     {
         $this->get('/__no-such-page')
             ->assertNotFound()
             ->assertSee('data-skin="glassy"', false)
-            ->assertSee('data-theme-switcher', false);
+            ->assertDontSee('data-theme-switcher', false);
 
         $html = view('errors.maintenance', [
             'message' => 'Planned maintenance.',
@@ -106,6 +107,6 @@ class EmailsAndPublicPagesThemeTest extends TestCase
         ])->render();
 
         $this->assertStringContainsString('data-skin="glassy"', $html);
-        $this->assertStringContainsString('data-theme-switcher', $html);
+        $this->assertStringNotContainsString('data-theme-switcher', $html);
     }
 }

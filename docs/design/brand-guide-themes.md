@@ -31,16 +31,16 @@ Jungle decorative assets load only when `data-skin="jungle"` and must stay withi
 | Light | `data-theme="light"` | Yes |
 | Dark | `data-theme="dark"` | No |
 
-Both skins support light and dark. The switcher exposes **Light** and **Dark** as a second control group. Signed-in users persist skin, mode and Calm mode on their account; guests store choices in the browser (`localStorage` key `myapes-appearance`, with a legacy fallback from `myapes-theme` for mode only).
+Both skins support light and dark. The switcher exposes **Light** and **Dark** as a second control group for signed-in people (user menu and Account → Appearance). Signed-in users persist skin, mode and Calm mode on their account. Signed-out visitors always see the site default theme; any leftover `myapes-appearance` / `myapes-theme` localStorage or cookie values are cleared on load and are never copied into an account on login.
 
-A small inline script in `resources/views/layouts/app.blade.php` applies appearance before paint to avoid a flash of the wrong theme (FOUC).
+A small inline script in `resources/views/layouts/app.blade.php` keeps the server-rendered guest theme and clears leftover guest storage before paint (FOUC guard). Signed-in pages use `data-appearance-source="server"` so the account theme wins.
 
 ## Calm mode
 
 **Calm mode** reduces visual motion and decoration without changing tasks or layout:
 
 - Sets `data-calm="true"` on `<html>`.
-- Hides **chrome critters** in the user menu and site footer (`.critter-chrome`).
+- Hides **chrome critters** in the user menu (`.critter-chrome`).
 - Turns off Jungle leaf, vine and canopy decorations; Jungle still uses its colour tokens.
 
 Calm mode does **not** remove critters from error pages, empty states or inline mascot tips where they explain the page. Users toggle Calm mode from the same theme switcher as skin and mode.

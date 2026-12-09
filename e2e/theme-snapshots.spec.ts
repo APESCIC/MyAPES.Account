@@ -40,6 +40,16 @@ test.describe('Theme visual snapshots (#908)', () => {
                         page,
                         context,
                     }) => {
+                        // Guests always see the site default theme (#1131); skip other guest appearances.
+                        if (
+                            !pageDef.auth &&
+                            (skin !== 'glassy' ||
+                                mode !== 'light' ||
+                                calmEnabled)
+                        ) {
+                            test.skip();
+                        }
+
                         if (pageDef.auth) {
                             await ensureLoggedIn(context, page, baseURL);
                             await applyAppearance(
