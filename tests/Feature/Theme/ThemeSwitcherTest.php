@@ -13,13 +13,13 @@ class ThemeSwitcherTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guest_home_renders_footer_theme_switcher_without_legacy_dock_toggle(): void
+    public function test_guest_home_has_no_theme_switcher(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('data-theme-switcher', false)
-            ->assertSee('theme-switcher--footer', false)
-            ->assertSee('id="footer-theme-skin-label"', false)
+            ->assertDontSee('data-theme-switcher', false)
+            ->assertDontSee('theme-switcher--footer', false)
+            ->assertDontSee('id="footer-theme-skin-label"', false)
             ->assertDontSee('data-theme-toggle', false);
     }
 

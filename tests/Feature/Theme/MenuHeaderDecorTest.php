@@ -26,12 +26,11 @@ class MenuHeaderDecorTest extends TestCase
             ->assertSee('mascot/cast/spike-welcome.svg', false);
     }
 
-    public function test_guest_footer_renders_spike_critter(): void
+    public function test_guest_footer_has_no_spike_critter(): void
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('site-footer__critter', false)
-            ->assertSee('mascot/cast/spike-welcome.svg', false);
+            ->assertDontSee('site-footer__critter', false);
     }
 
     public function test_jungle_mega_menu_leaf_and_icon_rules_are_in_decor_css(): void

@@ -1176,19 +1176,8 @@
     background: color-mix(in srgb, var(--sg-accent) 12%, var(--sg-surface));
 }
 
-.theme-switcher--footer {
-    margin-top: 0.75rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid var(--line);
-    width: 100%;
-}
-
 .theme-switcher--profile .theme-switcher__group {
     max-width: 24rem;
-}
-
-.site-footer__theme {
-    grid-column: 1 / -1;
 }
 
 .sg-drawer-accordion {
