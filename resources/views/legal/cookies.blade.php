@@ -33,7 +33,7 @@
 
         <section>
             <h2>{{ __('public.legal.cookies.blade.storage_that_is_not_a_cookie') }}</h2>
-            <p>Signed-in appearance choices are saved to your account. Signed-out visitors always see the site default theme; any old theme values left in this browser’s local storage or cookies are cleared and are not used.</p>
+            <p>{{ __('public.legal.cookies.blade.the_theme_control_light_or_dark_is_stored_in_your_brows') }}</p>
         </section>
 
         <section>
