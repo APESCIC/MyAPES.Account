@@ -995,7 +995,8 @@
     top: calc(100% + 0.35rem);
     right: 0;
     z-index: 80;
-    width: min(18rem, calc(100% - 1rem));
+    /* 100vw not 100%: the menu wrapper is only the avatar button wide (#1133). */
+    width: min(18rem, calc(100vw - 1rem));
     /* No inner scrollbar for Calm + Sign out in normal use (#1085); scroll only if taller than the viewport. */
     max-height: min(90vh, 40rem);
     overflow-x: hidden;
