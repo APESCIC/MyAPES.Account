@@ -30,38 +30,21 @@
                     return;
                 }
 
-                const appearanceKey = 'myapes-appearance';
-                const themeKey = 'myapes-theme';
-                let appearance = { skin: 'glassy', mode: 'light', calm: false };
+                // Guests keep the server-rendered site default; clear leftover guest storage (#1131).
                 try {
-                    const savedAppearance = localStorage.getItem(appearanceKey);
-                    if (savedAppearance) {
-                        const parsed = JSON.parse(savedAppearance);
-                        if (parsed && typeof parsed === 'object') {
-                            appearance.skin = parsed.skin === 'jungle' ? 'jungle' : 'glassy';
-                            appearance.mode = parsed.mode === 'dark' ? 'dark' : 'light';
-                            appearance.calm = Boolean(parsed.calm);
-                        }
-                    } else {
-                        const savedTheme = localStorage.getItem(themeKey);
-                        appearance.mode = savedTheme === 'dark' ? 'dark' : 'light';
-                    }
+                    localStorage.removeItem('myapes-appearance');
+                    localStorage.removeItem('myapes-theme');
                 } catch {
-                    appearance.mode = 'light';
+                    // Storage may be unavailable.
                 }
-                root.dataset.skin = appearance.skin;
-                root.dataset.theme = appearance.mode;
-                root.style.colorScheme = appearance.mode;
-                if (appearance.calm) {
-                    root.setAttribute('data-calm', 'true');
-                } else {
-                    root.removeAttribute('data-calm');
+                try {
+                    document.cookie = 'myapes-appearance=;path=/;max-age=0;SameSite=Lax';
+                } catch {
+                    // Cookie clear is best-effort.
                 }
+                root.style.colorScheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
             } catch {
-                if (root.dataset.appearanceSource !== 'server') {
-                    root.dataset.theme = 'light';
-                }
-                root.style.colorScheme = 'light';
+                root.style.colorScheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
             }
         })();
     </script>

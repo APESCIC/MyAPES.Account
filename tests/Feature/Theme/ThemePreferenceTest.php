@@ -86,8 +86,8 @@ class ThemePreferenceTest extends TestCase
             ->assertSee('data-skin="glassy"', false)
             ->assertSee('data-theme="light"', false)
             ->assertDontSee('data-appearance-source="server"', false)
-            ->assertSee("appearanceKey = 'myapes-appearance'", false)
-            ->assertSee("themeKey = 'myapes-theme'", false);
+            ->assertSee("localStorage.removeItem('myapes-appearance')", false)
+            ->assertSee("localStorage.removeItem('myapes-theme')", false);
 
         app(AppSettings::class)->set(GeneralSettings::GROUP, ['default_theme_skin' => 'jungle']);
 
@@ -118,20 +118,24 @@ class ThemePreferenceTest extends TestCase
         );
     }
 
-    public function test_guest_home_initialises_appearance_from_client_storage_only(): void
+    public function test_guest_home_clears_leftover_client_storage_without_applying_it(): void
     {
         $html = $this->get(route('home'))
             ->assertOk()
             ->getContent();
 
         $this->assertStringNotContainsString('data-appearance-source="server"', $html);
-        $this->assertStringContainsString("localStorage.getItem(appearanceKey)", $html);
+        $this->assertStringContainsString("localStorage.removeItem('myapes-appearance')", $html);
+        $this->assertStringContainsString("localStorage.removeItem('myapes-theme')", $html);
+        $this->assertStringNotContainsString('localStorage.getItem(', $html);
     }
 
-    public function test_guest_cookie_is_merged_once_on_login(): void
+    public function test_guest_cookie_is_never_merged_on_login(): void
     {
         $user = User::factory()->protectedRole(AuthorizationProfile::ROLE_SERVICE_USER)->create([
             'theme_skin' => null,
+            'theme_mode' => null,
+            'theme_calm' => null,
         ]);
 
         $resolver = app(ThemePreference::class);
@@ -141,15 +145,8 @@ class ThemePreferenceTest extends TestCase
         );
 
         $user->refresh();
-        $this->assertSame('jungle', $user->theme_skin);
-        $this->assertSame('dark', $user->theme_mode);
-
-        $resolver->mergeGuestCookieOnce(
-            $user,
-            json_encode(['skin' => 'glassy', 'mode' => 'light', 'calm' => true], JSON_THROW_ON_ERROR),
-        );
-
-        $user->refresh();
-        $this->assertSame('jungle', $user->theme_skin);
+        $this->assertNull($user->theme_skin);
+        $this->assertNull($user->theme_mode);
+        $this->assertNull($user->theme_calm);
     }
 }

@@ -8,7 +8,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Http\Request;
 
 /**
- * Applies the guest appearance cookie once when an account has no saved skin (#977).
+ * Ensures leftover guest appearance cookies never change an account theme (#1131).
  */
 class MergeGuestThemeOnLogin
 {

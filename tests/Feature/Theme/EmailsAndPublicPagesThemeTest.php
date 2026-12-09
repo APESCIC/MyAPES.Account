@@ -74,7 +74,8 @@ class EmailsAndPublicPagesThemeTest extends TestCase
                 ->assertOk()
                 ->assertSee('data-skin="glassy"', false)
                 ->assertDontSee('data-theme-switcher', false)
-                ->assertDontSee('theme-switcher--footer', false);
+                ->assertDontSee('theme-switcher--footer', false)
+                ->assertSee("localStorage.removeItem('myapes-appearance')", false);
         }
     }
 

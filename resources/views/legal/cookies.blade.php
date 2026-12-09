@@ -33,7 +33,7 @@
 
         <section>
             <h2>{{ __('public.legal.cookies.blade.storage_that_is_not_a_cookie') }}</h2>
-            <p>The theme control (light or dark) is stored in your browser’s local storage so the next visit can keep your choice. That setting stays on your device and is not sent as a cookie.</p>
+            <p>Signed-in appearance choices are saved to your account. Signed-out visitors always see the site default theme; any old theme values left in this browser’s local storage or cookies are cleared and are not used.</p>
         </section>
 
         <section>
