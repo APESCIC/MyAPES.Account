@@ -387,8 +387,8 @@ class RecruitmentUnifiedMenuAccessMatrixTest extends TestCase
     private function isRecruitmentNavKey(string $key): bool
     {
         return $key === 'guest.recruitment'
-            || preg_match('/^module\.[a-z0-9-]+\.recruitment(?:\.\d+)?$/', $key) === 1
-            || preg_match('/^staff-plugin-[a-z0-9-]*recruitment$/', $key) === 1;
+            || preg_match('/^module\.[a-z0-9-]+\.recruitment(?:\.[a-z0-9-]+)*(?:\.\d+)?$/', $key) === 1
+            || preg_match('/^staff-plugin[.-][a-z0-9.-]*recruitment[a-z0-9.-]*$/', $key) === 1;
     }
 
     /**
@@ -404,7 +404,7 @@ class RecruitmentUnifiedMenuAccessMatrixTest extends TestCase
         }
 
         foreach ($candidates as $key => $href) {
-            if (str_starts_with($key, 'staff-plugin-')) {
+            if (str_starts_with($key, 'staff-plugin-') || str_starts_with($key, 'staff-plugin.')) {
                 return [$href, 1];
             }
         }
@@ -413,7 +413,8 @@ class RecruitmentUnifiedMenuAccessMatrixTest extends TestCase
         $hrefsAtLowest = [];
 
         foreach ($candidates as $key => $href) {
-            if (! preg_match('/\.recruitment\.(\d+)$/', $key, $order)) {
+            // Keys are module.{org}.recruitment.{audience}.{order} after the four-menu rebuild.
+            if (! preg_match('/\.recruitment(?:\.[a-z0-9-]+)*\.(\d+)$/', $key, $order)) {
                 continue;
             }
 

@@ -21,10 +21,17 @@ class ThemeRegistryTest extends TestCase
         $this->assertTrue(ThemeRegistry::hasSkin('jungle'));
     }
 
-    public function test_default_skin_and_mode_are_glassy_and_light(): void
+    public function test_default_skin_and_mode_are_glassy_and_system(): void
     {
         $this->assertSame('glassy', ThemeRegistry::defaultSkin());
-        $this->assertSame('light', ThemeRegistry::defaultMode());
+        $this->assertSame('system', ThemeRegistry::defaultMode());
+    }
+
+    public function test_resolved_mode_maps_system_and_explicit_modes(): void
+    {
+        $this->assertSame('dark', ThemeRegistry::resolvedMode('dark'));
+        $this->assertSame('light', ThemeRegistry::resolvedMode('light'));
+        $this->assertSame('light', ThemeRegistry::resolvedMode('system'));
     }
 
     public function test_registry_reads_extra_skins_from_config_without_code_changes(): void

@@ -113,8 +113,25 @@ class RecruitmentServiceProvider extends PluginServiceProvider
                 ),
             ],
             menuActions: [
-                new PluginMenuAction('Open roles', 'recruitment.index', 'briefcase-business', 10, PluginMenuAction::AUDIENCE_PUBLIC, 'apes-cic'),
-                new PluginMenuAction('My applications', 'recruitment.applications.index', 'clipboard-list', 20, PluginMenuAction::AUDIENCE_PUBLIC, 'apes-cic', 'view-own'),
+                new PluginMenuAction(
+                    'Open roles',
+                    'recruitment.index',
+                    'briefcase-business',
+                    10,
+                    PluginMenuAction::AUDIENCE_PUBLIC,
+                    'apes-cic',
+                    visibleWhen: static fn ($user): bool => ! app(RecruitmentAudience::class)->denies($user),
+                ),
+                new PluginMenuAction(
+                    'My applications',
+                    'recruitment.applications.index',
+                    'clipboard-list',
+                    20,
+                    PluginMenuAction::AUDIENCE_PUBLIC,
+                    'apes-cic',
+                    'view-own',
+                    visibleWhen: static fn ($user): bool => ! app(RecruitmentAudience::class)->denies($user),
+                ),
                 new PluginMenuAction(
                     'Applications',
                     'apes-cic.recruitment.applications.index',

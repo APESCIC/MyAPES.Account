@@ -79,6 +79,16 @@
             <kbd class="sg-kbd" aria-hidden="true" data-workspace-shortcut>Ctrl K</kbd>
         </button>
 
+        <button
+            type="button"
+            class="sg-icon-btn sg-app-bar__appearance-toggle"
+            data-appearance-mode-toggle
+            aria-label="{{ __('workspace.theme.toggle_mode') }}"
+        >
+            <i data-lucide="sun" data-appearance-icon-light aria-hidden="true"></i>
+            <i data-lucide="moon" data-appearance-icon-dark aria-hidden="true"></i>
+        </button>
+
         @auth
             <x-notifications.bell />
             <x-workspace.user-menu :menu="$menu" />

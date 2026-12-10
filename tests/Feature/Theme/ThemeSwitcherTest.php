@@ -7,7 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Theme switcher chrome (#976).
+ * Theme switcher chrome (#976, #1060).
  */
 class ThemeSwitcherTest extends TestCase
 {
@@ -19,8 +19,8 @@ class ThemeSwitcherTest extends TestCase
             ->assertOk()
             ->assertDontSee('data-theme-switcher', false)
             ->assertDontSee('theme-switcher--footer', false)
-            ->assertDontSee('id="footer-theme-skin-label"', false)
-            ->assertDontSee('data-theme-toggle', false);
+            ->assertDontSee('data-appearance-panel', false)
+            ->assertSee('data-appearance-mode-toggle', false);
     }
 
     public function test_authenticated_dashboard_and_profile_render_theme_controls(): void
@@ -32,8 +32,9 @@ class ThemeSwitcherTest extends TestCase
             ->assertOk()
             ->assertSee('data-theme-switcher', false)
             ->assertSee('theme-switcher--menu', false)
-            ->assertSee('id="user-menu-theme-skin-label"', false)
-            ->assertDontSee('data-theme-toggle', false);
+            ->assertSee('data-appearance-mode-option', false)
+            ->assertSee('data-appearance-skin', false)
+            ->assertSee('data-appearance-mode-toggle', false);
 
         $this->actingAs($user)
             ->get(route('account.show'))
@@ -41,8 +42,27 @@ class ThemeSwitcherTest extends TestCase
             ->assertSee('id="appearance"', false)
             ->assertSee(__('workspace.theme.appearance_heading'), false)
             ->assertSee('theme-switcher--profile', false)
-            ->assertSee('id="profile-appearance-skin-label"', false)
-            ->assertDontSee('data-theme-toggle', false)
+            ->assertSee('data-appearance-calm', false)
+            ->assertSee('data-appearance-mode-toggle', false)
             ->assertDontSee('theme-switcher--footer', false);
+    }
+
+    public function test_authenticated_user_can_save_system_mode(): void
+    {
+        $user = User::factory()->accessLevel(User::ROLE_SERVICE_USER)->create();
+
+        $this->actingAs($user)
+            ->postJson(route('account.theme-preference.store'), [
+                'skin' => 'glassy',
+                'mode' => 'system',
+                'calm' => false,
+            ])
+            ->assertOk()
+            ->assertJsonPath('appearance.mode', 'system');
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('data-appearance-mode="system"', false);
     }
 }

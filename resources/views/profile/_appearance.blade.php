@@ -4,6 +4,6 @@
     <x-theme-switcher
         variant="profile"
         id-prefix="profile-appearance"
-        :appearance="$appearance ?? ['skin' => 'glassy', 'mode' => 'light', 'calm' => false]"
+        :appearance="$appearance ?? ['skin' => 'glassy', 'mode' => 'system', 'calm' => false]"
     />
 </div>

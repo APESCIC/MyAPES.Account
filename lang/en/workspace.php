@@ -17,6 +17,10 @@ return [
 
     'groups' => [
         'overview' => 'Overview',
+        'for_you' => 'For you',
+        'staff' => 'Staff',
+        'staff_tools' => 'Staff tools',
+        'org_admin' => 'Admin',
         'tools' => 'Tools',
         'support' => 'Support',
         'services' => 'Services',
@@ -39,6 +43,16 @@ return [
         'user_menu' => 'User menu',
         'mega_menu' => ':module menu',
         'forms' => 'Forms',
+        'my_account' => 'My Account',
+        'my_account_description' => 'Your account, staff tools and Admin',
+        'home' => 'Home',
+        'notifications' => 'Notifications',
+        'admin_home' => 'Admin home',
+        'org' => [
+            'apes-cic' => 'APES CIC',
+            'shelter-rescue' => 'APES Shelter and Rescue',
+            'pet-care-clinic' => 'APES Pet Care',
+        ],
         'short' => [
             'apes-cic' => 'CIC',
             'shelter-rescue' => 'Shelter',
@@ -57,7 +71,7 @@ return [
 
     'mega' => [
         'view' => 'View :plugin',
-        'create' => 'Create a :plugin',
+        'create' => 'New :plugin',
         'open' => 'Open :label',
         'book_appointment' => 'Book an appointment',
     ],
@@ -84,6 +98,8 @@ return [
         'mode' => 'Colour mode',
         'mode_light' => 'Light',
         'mode_dark' => 'Dark',
+        'mode_system' => 'System',
+        'toggle_mode' => 'Switch light or dark mode',
         'calm' => 'Calm mode',
     ],
 

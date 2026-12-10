@@ -27,16 +27,26 @@ class PaletteCommandLabelsTest extends TestCase
     {
         $admin = User::factory()->protectedRole('administrator')->create();
         $ticketLabels = collect($this->paletteFor($admin, 'dashboard'))
-            ->filter(static fn (array $command): bool => str_contains($command['label'], 'Tickets')
-                && (str_starts_with($command['id'], 'top:') || str_starts_with($command['id'], 'staff:')))
+            ->filter(static fn (array $command): bool => str_starts_with($command['id'], 'top:')
+                && str_contains(mb_strtolower($command['label']), 'ticket'))
             ->pluck('label')
+            ->unique()
+            ->values()
             ->all();
 
-        $this->assertGreaterThan(1, count($ticketLabels));
-
+        $this->assertNotSame([], $ticketLabels, 'Expected at least one ticket palette row');
         foreach ($ticketLabels as $label) {
-            $this->assertStringContainsString('—', $label);
+            $this->assertStringContainsString('—', $label, 'Ticket rows must keep the organisation prefix');
         }
+
+        $orgPrefixed = collect($this->paletteFor($admin, 'dashboard'))
+            ->filter(static fn (array $command): bool => str_starts_with($command['id'], 'top:'))
+            ->pluck('label')
+            ->filter(static fn (string $label): bool => str_starts_with($label, 'APES CIC —')
+                || str_starts_with($label, 'APES Shelter and Rescue —')
+                || str_starts_with($label, 'APES Pet Care —'))
+            ->count();
+        $this->assertGreaterThan(1, $orgPrefixed);
     }
 
     public function test_plugin_settings_palette_rows_include_the_module_name(): void

@@ -47,6 +47,7 @@ final class WorkspaceNavigation
         private readonly ImportQueue $importQueue,
         private readonly ModuleMegaMenuBuilder $megaMenus,
         private readonly StaffTopMenuBuilder $staffTopMenus,
+        private readonly MyAccountMenuBuilder $myAccountMenu,
     ) {}
 
     public function forRequest(?User $user, Request $request): WorkspaceMenu
@@ -170,21 +171,9 @@ final class WorkspaceNavigation
             return $this->staffTopMenus->adminPanelTopItems($panels[NavPanel::ADMIN]);
         }
 
+        // Four top-level menus: organisations then My Account (#1051 / Decision 13).
         $items = $this->megaMenus->forAudience($user, $moduleNavigation, $audience);
-
-        if ($audience === \App\Core\Extensions\Plugins\PluginMenuAction::AUDIENCE_STAFF) {
-            $clients = $this->staffTopMenus->clientsMegaMenu($user);
-            if ($clients !== null) {
-                $items[] = $clients;
-            }
-
-            $forms = $this->staffTopMenus->formsMegaMenu($user);
-            if ($forms !== null) {
-                $items[] = $forms;
-            }
-
-            // Admin mega stays out of the staff top bar (#1045); enter Admin from the user menu.
-        }
+        $items[] = $this->myAccountMenu->forUser($user, $panels[NavPanel::ADMIN] ?? null);
 
         return $items;
     }

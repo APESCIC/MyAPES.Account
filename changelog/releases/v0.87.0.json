@@ -1,0 +1,56 @@
+{
+    "version": "0.87.0",
+    "date": "2026-12-10",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Role menus, four top-level menus, and tidy names and icons",
+    "summary": "Signed-in navigation uses four top-level menus: APES CIC, APES Shelter and Rescue, APES Pet Care and My Account, with For you, Staff and Admin groups. Appearance gains System colour mode and a sun/moon toggle that matches the APES Intranet panel.",
+    "changes": [
+        "Replaced short CIC/Shelter/Clinic triggers and the Clients mega with four top-level menus: APES CIC, APES Shelter and Rescue, APES Pet Care and My Account.",
+        "Organisation menus group links as For you, then Staff (permission-filtered), then Admin when present; empty groups are omitted.",
+        "My Account lists Home, Profile, Security, Privacy, Notifications, Help and Change log, then Staff tools, then the global Admin area.",
+        "Tidied Lucide icons (including paw-print for Shelter) and removed Create a plural phrasing in staff create actions.",
+        "Avatar menu always shows Sign out; Appearance panel matches the Intranet (Colour mode Light/Dark/System, Theme Glassy/Jungle, Calm mode) with a top-bar sun/moon toggle.",
+        "Command palette sections follow the four top menus; docs, wiki and help describe the new model."
+    ],
+    "affected_areas": [
+        "Signed-in top app bar and mega menus",
+        "My Account menu and Staff tools",
+        "User menu Appearance and Sign out",
+        "Theme preference (System mode) and sun/moon toggle",
+        "Command palette",
+        "Workspace shell docs, wiki User guides and Help"
+    ],
+    "categories": [
+        "added",
+        "changed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new backwards-compatible navigation and Appearance features without breaking route authorisation.",
+    "validation": [
+        "PHPUnit navigation, theme and contrast suites on the milestone branch",
+        "Herd preview at https://myapes-account.test with Vite HMR on :5175",
+        "php artisan lang:check --fail-on-missing",
+        "composer milestone:bump -- v0.87.0 --check and myapes:changelog-validate"
+    ],
+    "known_limitations": [
+        "Separate mobile and tablet menu chrome remains v0.88.0; current drawer continues to reuse the same navigation tree."
+    ],
+    "rollback": "Redeploy the previous release tag v0.86.2. No database migrations in this release.",
+    "provenance": "Milestone v0.87.0 / epic #1050; leaves #1051-#1060 and #1062; merge PR #1136.",
+    "references": [
+        {
+            "label": "Issue #1050",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1050"
+        },
+        {
+            "label": "Pull request #1136",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1136"
+        }
+    ],
+    "slug": "release-v0-87-0",
+    "previous_version": "0.86.2"
+}

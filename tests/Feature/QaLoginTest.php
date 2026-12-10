@@ -232,7 +232,8 @@ class QaLoginTest extends TestCase
             ->assertSee('data-qa-pill', false)
             ->assertSee('QA: Staff + HR')
             ->assertSee('Sign out of QA')
-            ->assertDontSee('action="'.route('auth.logout').'"', false);
+            // Account Sign out stays available alongside QA sign-out (#1056).
+            ->assertSee('action="'.route('auth.logout').'"', false);
     }
 
     public function test_ordinary_accounts_see_normal_sign_out_and_no_pill(): void

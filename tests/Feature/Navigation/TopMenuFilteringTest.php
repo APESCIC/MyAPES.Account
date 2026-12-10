@@ -77,31 +77,45 @@ class TopMenuFilteringTest extends TestCase
         request()->attributes->remove('myapes.modules.enabled-instance-keys');
 
         $menu = $this->menuFor($admin, 'petcare.index');
-        $pluginKeys = [];
+        $labels = [];
         foreach ($menu->topItems as $top) {
             if ($top->key !== 'module.pet-care-clinic') {
                 continue;
             }
-            foreach ($top->groups as $group) {
-                if (str_starts_with($group->key, 'plugin.')) {
-                    $pluginKeys[] = $group->key;
-                }
+            foreach ($top->items() as $item) {
+                $labels[] = $item->label;
             }
         }
 
-        $this->assertNotContains('plugin.consultations', $pluginKeys);
+        $this->assertNotContains('View Consultations', $labels);
+        foreach ($labels as $label) {
+            $this->assertStringNotContainsStringIgnoringCase('consultation', $label);
+        }
     }
 
-    public function test_staff_sees_clients_mega_after_modules_without_admin_mega(): void
+    public function test_four_top_menus_place_staff_tools_and_admin_in_my_account(): void
     {
         $admin = User::factory()->protectedRole('administrator')->create();
         $menu = $this->menuFor($admin, 'dashboard');
         $keys = array_map(static fn ($top) => $top->key, $menu->topItems);
 
-        $this->assertContains('module.apes-cic', $keys);
-        $this->assertContains('staff.clients', $keys);
+        $this->assertSame(
+            [
+                'module.apes-cic',
+                'module.shelter-rescue',
+                'module.pet-care-clinic',
+                'account.my',
+            ],
+            $keys,
+        );
+        $this->assertNotContains('staff.clients', $keys);
         $this->assertNotContains('staff.admin', $keys);
-        $this->assertTrue(array_search('staff.clients', $keys, true) > array_search('module.pet-care-clinic', $keys, true));
+
+        $myAccount = collect($menu->topItems)->first(static fn ($top) => $top->key === 'account.my');
+        $this->assertNotNull($myAccount);
+        $groupKeys = array_map(static fn ($group) => $group->key, $myAccount->groups);
+        $this->assertContains('staff_tools', $groupKeys);
+        $this->assertContains('admin', $groupKeys);
 
         $userKeys = array_map(static fn (NavItem $item): string => $item->key, $menu->userMenuItems);
         $this->assertContains('user.admin', $userKeys);

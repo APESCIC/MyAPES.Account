@@ -14,6 +14,9 @@ final readonly class PluginMenuAction
 
     public const AUDIENCE_PUBLIC = 'public';
 
+    /**
+     * @param  (\Closure(\Illuminate\Contracts\Auth\Authenticatable): bool)|null  $visibleWhen
+     */
     public function __construct(
         public string $label,
         public string $routeName,
@@ -26,6 +29,7 @@ final readonly class PluginMenuAction
         public ?string $description = null,
         public ?string $labelKey = null,
         public ?string $descriptionKey = null,
+        public ?\Closure $visibleWhen = null,
     ) {}
 
     public function url(): string

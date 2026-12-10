@@ -2,36 +2,78 @@ const appearanceStorageKey = 'myapes-appearance';
 const themeStorageKey = 'myapes-theme';
 const guestCookieName = 'myapes-appearance';
 
+const themeColours = {
+    glassy: { light: '#d2f4fa', dark: '#0b1a1f' },
+    jungle: { light: '#dceee4', dark: '#0c1a14' },
+};
+
 const normaliseSkin = (skin) => (skin === 'jungle' ? 'jungle' : 'glassy');
 
-const normaliseMode = (mode) => (mode === 'dark' ? 'dark' : 'light');
+const normaliseAppearanceMode = (mode) => {
+    if (mode === 'dark' || mode === 'system') {
+        return mode;
+    }
+
+    return 'light';
+};
+
+export const resolveAppearanceMode = (mode) => {
+    if (mode === 'system') {
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    return mode === 'dark' ? 'dark' : 'light';
+};
 
 export const readAppearanceFromDocument = () => ({
     skin: normaliseSkin(document.documentElement.dataset.skin),
-    mode: normaliseMode(document.documentElement.dataset.theme),
+    mode: normaliseAppearanceMode(
+        document.documentElement.getAttribute('data-appearance-mode')
+            ?? document.documentElement.dataset.theme,
+    ),
     calm: document.documentElement.hasAttribute('data-calm'),
 });
 
-const themeColor = () => document.querySelector('meta[name="theme-color"]');
+const themeColorMeta = () => document.querySelector('meta[name="theme-color"]');
+
+const syncThemeColor = (appearance) => {
+    const resolved = resolveAppearanceMode(appearance.mode);
+    const palette = themeColours[appearance.skin] ?? themeColours.glassy;
+    const colour = palette[resolved] ?? palette.light;
+    themeColorMeta()?.setAttribute('content', colour);
+};
+
+const syncAppearancePanel = (panel, appearance) => {
+    panel.querySelectorAll('[data-appearance-mode-option]').forEach((input) => {
+        if (input instanceof HTMLInputElement) {
+            input.checked = input.value === appearance.mode;
+        }
+    });
+
+    panel.querySelectorAll('[data-appearance-skin]').forEach((input) => {
+        if (input instanceof HTMLInputElement) {
+            input.checked = input.value === appearance.skin;
+        }
+    });
+
+    const calm = panel.querySelector('[data-appearance-calm]');
+    if (calm instanceof HTMLInputElement) {
+        calm.checked = appearance.calm;
+    }
+};
 
 const syncSwitcherUi = (appearance) => {
-    for (const root of document.querySelectorAll('[data-theme-switcher]')) {
-        for (const group of root.querySelectorAll('[data-appearance-key="skin"], [data-appearance-key="mode"]')) {
-            const key = group.dataset.appearanceKey;
-            const value = appearance[key];
-
-            for (const option of group.querySelectorAll('[role="radio"]')) {
-                const selected = option.dataset.appearanceValue === value;
-                option.setAttribute('aria-checked', selected ? 'true' : 'false');
-                option.tabIndex = selected ? 0 : -1;
-            }
-        }
-
-        const calmControl = root.querySelector('[data-appearance-key="calm"]');
-        if (calmControl instanceof HTMLElement) {
-            calmControl.setAttribute('aria-checked', appearance.calm ? 'true' : 'false');
-        }
+    for (const panel of document.querySelectorAll('[data-theme-switcher][data-appearance-panel]')) {
+        syncAppearancePanel(panel, appearance);
     }
+};
+
+const syncModeToggleLabel = (button) => {
+    const resolved = resolveAppearanceMode(readAppearanceFromDocument().mode);
+    button.setAttribute(
+        'aria-label',
+        resolved === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
+    );
 };
 
 const clearGuestAppearanceStorage = () => {
@@ -56,6 +98,7 @@ const persistAuthenticatedAppearance = (appearance, root) => {
     }
 
     const csrfToken = root.dataset.csrfToken
+        ?? document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')
         ?? document.querySelector('input[name="_token"]')?.value
         ?? '';
 
@@ -79,13 +122,16 @@ export const applyAppearance = (partial, { persist = false, sourceRoot = null } 
     const current = readAppearanceFromDocument();
     const appearance = {
         skin: normaliseSkin(partial.skin ?? current.skin),
-        mode: normaliseMode(partial.mode ?? current.mode),
+        mode: normaliseAppearanceMode(partial.mode ?? current.mode),
         calm: partial.calm !== undefined ? Boolean(partial.calm) : current.calm,
     };
 
+    const resolved = resolveAppearanceMode(appearance.mode);
+
     document.documentElement.dataset.skin = appearance.skin;
-    document.documentElement.dataset.theme = appearance.mode;
-    document.documentElement.style.colorScheme = appearance.mode;
+    document.documentElement.setAttribute('data-appearance-mode', appearance.mode);
+    document.documentElement.dataset.theme = resolved;
+    document.documentElement.style.colorScheme = resolved;
 
     if (appearance.calm) {
         document.documentElement.setAttribute('data-calm', 'true');
@@ -93,10 +139,14 @@ export const applyAppearance = (partial, { persist = false, sourceRoot = null } 
         document.documentElement.removeAttribute('data-calm');
     }
 
-    const isDark = appearance.mode === 'dark';
-    themeColor()?.setAttribute('content', isDark ? '#0b1a1f' : '#d2f4fa');
-
+    syncThemeColor(appearance);
     syncSwitcherUi(appearance);
+
+    for (const toggle of document.querySelectorAll('[data-appearance-mode-toggle]')) {
+        if (toggle instanceof HTMLElement) {
+            syncModeToggleLabel(toggle);
+        }
+    }
 
     if (persist) {
         const authRoot = sourceRoot instanceof HTMLElement && sourceRoot.dataset.themePreferenceUrl
@@ -111,101 +161,85 @@ export const applyAppearance = (partial, { persist = false, sourceRoot = null } 
         }
     }
 
+    document.dispatchEvent(new CustomEvent('appearance:change', { detail: appearance }));
+
     return appearance;
 };
 
 export const applyTheme = (theme, persist = false) => {
-    applyAppearance({ mode: normaliseMode(theme) }, { persist });
+    applyAppearance({ mode: normaliseAppearanceMode(theme) }, { persist });
 };
 
-const focusRadioInGroup = (group, target) => {
-    for (const option of group.querySelectorAll('[role="radio"]')) {
-        const selected = option === target;
-        option.setAttribute('aria-checked', selected ? 'true' : 'false');
-        option.tabIndex = selected ? 0 : -1;
+const readAppearanceFromPanel = (panel) => {
+    const appearance = readAppearanceFromDocument();
+
+    const checkedMode = panel.querySelector('[data-appearance-mode-option]:checked');
+    if (checkedMode instanceof HTMLInputElement) {
+        appearance.mode = normaliseAppearanceMode(checkedMode.value);
     }
 
-    target.focus();
+    const checkedSkin = panel.querySelector('[data-appearance-skin]:checked');
+    if (checkedSkin instanceof HTMLInputElement) {
+        appearance.skin = normaliseSkin(checkedSkin.value);
+    }
+
+    const calm = panel.querySelector('[data-appearance-calm]');
+    if (calm instanceof HTMLInputElement) {
+        appearance.calm = calm.checked;
+    }
+
+    return appearance;
 };
 
-const handleRadioGroupKeydown = (event) => {
-    if (!(event.target instanceof HTMLElement) || event.target.getAttribute('role') !== 'radio') {
-        return;
-    }
+const wireAppearancePanel = (panel) => {
+    const onChange = () => {
+        const next = readAppearanceFromPanel(panel);
+        applyAppearance(next, { persist: true, sourceRoot: panel.closest('[data-theme-switcher]') });
+    };
 
-    const group = event.target.closest('[role="radiogroup"]');
-    if (!(group instanceof HTMLElement)) {
-        return;
-    }
+    panel.querySelectorAll('[data-appearance-mode-option], [data-appearance-skin], [data-appearance-calm]').forEach((input) => {
+        input.addEventListener('change', onChange);
+    });
 
-    const options = [...group.querySelectorAll('[role="radio"]')];
-    const index = options.indexOf(event.target);
-    if (index < 0) {
-        return;
-    }
+    document.addEventListener('appearance:change', () => {
+        syncAppearancePanel(panel, readAppearanceFromDocument());
+    });
 
-    let nextIndex = index;
-
-    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-        nextIndex = (index + 1) % options.length;
-        event.preventDefault();
-    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-        nextIndex = (index - 1 + options.length) % options.length;
-        event.preventDefault();
-    } else if (event.key === ' ' || event.key === 'Enter') {
-        event.preventDefault();
-        selectRadio(event.target);
-
-        return;
-    } else {
-        return;
-    }
-
-    focusRadioInGroup(group, options[nextIndex]);
-    selectRadio(options[nextIndex]);
+    syncAppearancePanel(panel, readAppearanceFromDocument());
 };
 
-const selectRadio = (option) => {
-    const group = option.closest('[role="radiogroup"]');
-    const root = option.closest('[data-theme-switcher]');
-    if (!(group instanceof HTMLElement)) {
-        return;
-    }
+const wireModeToggle = (button) => {
+    button.addEventListener('click', () => {
+        const current = readAppearanceFromDocument();
+        const resolved = resolveAppearanceMode(current.mode);
+        const nextMode = resolved === 'dark' ? 'light' : 'dark';
+        const persist = Boolean(document.querySelector('[data-theme-switcher][data-theme-preference-url]'));
+        applyAppearance({ mode: nextMode }, { persist });
+    });
 
-    focusRadioInGroup(group, option);
-
-    const key = group.dataset.appearanceKey;
-    const value = option.dataset.appearanceValue;
-    if (key !== 'skin' && key !== 'mode') {
-        return;
-    }
-
-    applyAppearance({ [key]: value }, { persist: true, sourceRoot: root });
+    syncModeToggleLabel(button);
+    document.addEventListener('appearance:change', () => syncModeToggleLabel(button));
 };
 
 export const initThemeSwitcher = () => {
     const appearance = readAppearanceFromDocument();
-    syncSwitcherUi(appearance);
+    applyAppearance(appearance);
 
-    document.addEventListener('click', (event) => {
-        if (!(event.target instanceof Element)) {
-            return;
-        }
+    document.querySelectorAll('[data-theme-switcher][data-appearance-panel]').forEach((panel) => {
+        wireAppearancePanel(panel);
+    });
 
-        const calm = event.target.closest('[data-appearance-key="calm"]');
-        if (calm instanceof HTMLElement) {
-            const root = calm.closest('[data-theme-switcher]');
-            const next = !readAppearanceFromDocument().calm;
-            applyAppearance({ calm: next }, { persist: true, sourceRoot: root });
-
-            return;
-        }
-
-        const radio = event.target.closest('[role="radio"][data-appearance-value]');
-        if (radio instanceof HTMLElement) {
-            selectRadio(radio);
+    document.querySelectorAll('[data-appearance-mode-toggle]').forEach((button) => {
+        if (button instanceof HTMLElement) {
+            wireModeToggle(button);
         }
     });
 
-    document.addEventListener('keydown', handleRadioGroupKeydown);
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (readAppearanceFromDocument().mode !== 'system') {
+            return;
+        }
+
+        applyAppearance({});
+    });
 };

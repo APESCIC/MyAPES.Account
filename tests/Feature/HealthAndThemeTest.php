@@ -16,7 +16,7 @@ class HealthAndThemeTest extends TestCase
             ->assertOk()
             ->assertExactJson([
                 'status' => 'ok',
-                'version' => '0.86.2',
+                'version' => '0.87.0',
                 'release' => 'development',
                 'maintenance' => false,
                 'checks' => [
@@ -52,7 +52,7 @@ class HealthAndThemeTest extends TestCase
             ->assertServiceUnavailable()
             ->assertExactJson([
                 'status' => 'unavailable',
-                'version' => '0.86.2',
+                'version' => '0.87.0',
                 'release' => 'development',
                 'maintenance' => false,
                 'checks' => [
@@ -100,6 +100,7 @@ class HealthAndThemeTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-skin="glassy"', false);
+        $response->assertSee('data-appearance-mode="system"', false);
         $response->assertSee('data-theme="light"', false);
         $response->assertSee("localStorage.removeItem('myapes-appearance')", false);
         $response->assertSee("localStorage.removeItem('myapes-theme')", false);

@@ -19,7 +19,7 @@ return new ModuleManifest(
     routePrefix: '/shelter',
     routeNamePrefix: 'shelter.',
     hubRouteName: 'shelter.index',
-    icon: 'house',
+    icon: 'paw-print',
     sortOrder: 20,
     staffArea: new ModuleStaffArea('shelter.index'),
     plugins: ['pet-profiles', 'cases', 'tickets'],

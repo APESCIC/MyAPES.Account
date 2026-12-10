@@ -1,6 +1,12 @@
 <!doctype html>
-@php($appearance ??= ['skin' => 'glassy', 'mode' => 'light', 'calm' => false])
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-skin="{{ $appearance['skin'] }}" data-theme="{{ $appearance['mode'] }}" @auth data-appearance-source="server" @endauth @if($appearance['calm']) data-calm="true" @endif>
+@php
+    use App\Support\Theme\ThemeRegistry;
+
+    $appearance ??= ['skin' => 'glassy', 'mode' => 'system', 'calm' => false];
+    $appearanceMode = ThemeRegistry::normaliseMode($appearance['mode'] ?? null);
+    $resolvedTheme = ThemeRegistry::resolvedMode($appearanceMode);
+@endphp
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-skin="{{ $appearance['skin'] }}" data-appearance-mode="{{ $appearanceMode }}" data-theme="{{ $resolvedTheme }}" @auth data-appearance-source="server" @endauth @if($appearance['calm']) data-calm="true" @endif>
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -23,9 +29,23 @@
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
         (() => {
             const root = document.documentElement;
+            const resolveMode = (mode) => {
+                if (mode === 'system') {
+                    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+
+                return mode === 'dark' ? 'dark' : 'light';
+            };
+            const applyResolved = () => {
+                const mode = root.getAttribute('data-appearance-mode') || root.dataset.theme || 'light';
+                const resolved = resolveMode(mode);
+                root.dataset.theme = resolved;
+                root.style.colorScheme = resolved;
+            };
+
             try {
                 if (root.dataset.appearanceSource === 'server') {
-                    root.style.colorScheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+                    applyResolved();
 
                     return;
                 }
@@ -42,9 +62,9 @@
                 } catch {
                     // Cookie clear is best-effort.
                 }
-                root.style.colorScheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+                applyResolved();
             } catch {
-                root.style.colorScheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+                applyResolved();
             }
         })();
     </script>
