@@ -2,6 +2,7 @@
 
 namespace App\Support\Theme;
 
+use Illuminate\Http\Request;
 use InvalidArgumentException;
 
 /**
@@ -39,7 +40,47 @@ final class ThemeRegistry
 
     public static function defaultMode(): string
     {
-        return (string) config('themes.default_mode', 'light');
+        return (string) config('themes.default_mode', 'system');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function modes(): array
+    {
+        /** @var list<string> $modes */
+        $modes = config('themes.modes', ['light', 'dark', 'system']);
+
+        return $modes;
+    }
+
+    public static function normaliseMode(?string $mode): string
+    {
+        $mode = (string) $mode;
+
+        if (in_array($mode, self::modes(), true)) {
+            return $mode;
+        }
+
+        return self::defaultMode();
+    }
+
+    public static function resolvedMode(string $mode, ?Request $request = null): string
+    {
+        if ($mode !== 'system') {
+            return self::normaliseMode($mode) === 'dark' ? 'dark' : 'light';
+        }
+
+        $request ??= request();
+
+        return self::requestPrefersDark($request) ? 'dark' : 'light';
+    }
+
+    public static function requestPrefersDark(Request $request): bool
+    {
+        $preference = strtolower((string) $request->header('Sec-CH-Prefers-Color-Scheme', ''));
+
+        return $preference === 'dark';
     }
 
     public static function assertSkin(string $skin): void
@@ -51,10 +92,7 @@ final class ThemeRegistry
 
     public static function assertMode(string $mode): void
     {
-        /** @var list<string> $modes */
-        $modes = config('themes.modes', ['light', 'dark']);
-
-        if (! in_array($mode, $modes, true)) {
+        if (! in_array($mode, self::modes(), true)) {
             throw new InvalidArgumentException("Unknown theme mode [{$mode}].");
         }
     }

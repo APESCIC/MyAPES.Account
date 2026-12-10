@@ -102,6 +102,8 @@ return [
         'mode' => 'Colour mode',
         'mode_light' => 'Light',
         'mode_dark' => 'Dark',
+        'mode_system' => 'System',
+        'toggle_mode' => 'Switch light or dark mode',
         'calm' => 'Calm mode',
     ],
 

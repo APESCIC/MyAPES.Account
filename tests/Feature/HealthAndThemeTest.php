@@ -100,6 +100,7 @@ class HealthAndThemeTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-skin="glassy"', false);
+        $response->assertSee('data-appearance-mode="system"', false);
         $response->assertSee('data-theme="light"', false);
         $response->assertSee("localStorage.removeItem('myapes-appearance')", false);
         $response->assertSee("localStorage.removeItem('myapes-theme')", false);

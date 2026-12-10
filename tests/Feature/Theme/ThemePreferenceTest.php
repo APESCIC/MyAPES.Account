@@ -28,7 +28,7 @@ class ThemePreferenceTest extends TestCase
         $appearance = app(ThemePreference::class)->resolve($user);
 
         $this->assertSame('glassy', $appearance['skin']);
-        $this->assertSame('light', $appearance['mode']);
+        $this->assertSame('system', $appearance['mode']);
         $this->assertFalse($appearance['calm']);
     }
 
@@ -57,6 +57,7 @@ class ThemePreferenceTest extends TestCase
             ->assertOk()
             ->assertSee('data-appearance-source="server"', false)
             ->assertSee('data-skin="jungle"', false)
+            ->assertSee('data-appearance-mode="dark"', false)
             ->assertSee('data-theme="dark"', false)
             ->assertSee('data-calm="true"', false)
             ->assertSee("root.dataset.appearanceSource === 'server'", false);
@@ -84,7 +85,7 @@ class ThemePreferenceTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('data-skin="glassy"', false)
-            ->assertSee('data-theme="light"', false)
+            ->assertSee('data-appearance-mode="system"', false)
             ->assertDontSee('data-appearance-source="server"', false)
             ->assertSee("localStorage.removeItem('myapes-appearance')", false)
             ->assertSee("localStorage.removeItem('myapes-theme')", false);
