@@ -248,7 +248,7 @@ final class MyAccountMenuBuilder
         ];
 
         foreach ($adminPanel->groups as $group) {
-            if ($group->key === 'support' || $group->isEmpty()) {
+            if ($group->key === 'support' || $group->key === 'overview' || $group->isEmpty()) {
                 continue;
             }
 

@@ -216,32 +216,36 @@ final readonly class WorkspaceMenu
             ];
         }
 
-        foreach ($this->panels as $panel) {
-            foreach ($panel->groups as $group) {
-                foreach ($group->items as $item) {
-                    $commands[] = [
-                        'id' => $panel->key.':'.$item->key,
-                        'label' => $this->paletteNavLabel($group->heading, $item->label),
-                        'section' => $panel->label.' · '.$group->heading,
-                        'url' => $item->url,
-                        'icon' => $item->icon,
-                        'keywords' => implode(' ', [$panel->label, $group->heading, ...$item->keywords]),
-                    ];
+        // Signed-in palette follows the four top menus (#1057). Drawer panels stay
+        // for guests / legacy breadcrumbs only when no top megas are present.
+        if ($this->topItems !== []) {
+            foreach ($this->topItems as $top) {
+                foreach ($top->groups as $group) {
+                    foreach ($group->items as $item) {
+                        $commands[] = [
+                            'id' => 'top:'.$item->key,
+                            'label' => $this->paletteNavLabel($top->label, $item->label),
+                            'section' => $top->label.' · '.$group->heading,
+                            'url' => $item->url,
+                            'icon' => $item->icon,
+                            'keywords' => implode(' ', [$top->label, $group->heading, ...$item->keywords]),
+                        ];
+                    }
                 }
             }
-        }
-
-        foreach ($this->topItems as $top) {
-            foreach ($top->groups as $group) {
-                foreach ($group->items as $item) {
-                    $commands[] = [
-                        'id' => 'top:'.$item->key,
-                        'label' => $this->paletteNavLabel($top->label, $item->label),
-                        'section' => $top->label.' · '.$group->heading,
-                        'url' => $item->url,
-                        'icon' => $item->icon,
-                        'keywords' => implode(' ', [$top->label, $group->heading, ...$item->keywords]),
-                    ];
+        } else {
+            foreach ($this->panels as $panel) {
+                foreach ($panel->groups as $group) {
+                    foreach ($group->items as $item) {
+                        $commands[] = [
+                            'id' => $panel->key.':'.$item->key,
+                            'label' => $this->paletteNavLabel($group->heading, $item->label),
+                            'section' => $panel->label.' · '.$group->heading,
+                            'url' => $item->url,
+                            'icon' => $item->icon,
+                            'keywords' => implode(' ', [$panel->label, $group->heading, ...$item->keywords]),
+                        ];
+                    }
                 }
             }
         }
