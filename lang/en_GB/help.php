@@ -60,7 +60,7 @@ return [
         ],
         'services' => [
             'heading' => 'Services and tools',
-            'body' => 'Each service (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic) has its own home in the menu. The tools under it, such as Tickets, Cases, Pet Profiles, Consultations and Recruitment, depend on the access your administrator gave your team.',
+            'body' => 'The top bar lists APES CIC, APES Shelter and Rescue, APES Pet Care and My Account. Inside each organisation menu, For you is for your own records; Staff tools appear when your role allows them. Shared staff tools and Admin live under My Account.',
             'missing' => 'If a tool you need is missing, ask an administrator to check what your team can use.',
         ],
         'pets' => [

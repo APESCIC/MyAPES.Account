@@ -8,7 +8,7 @@
 ## Moving around the app
 
 - **Signed out:** use the links across the top of the page (Open a ticket, Bookings, Help, Public Login).
-- **Signed in:** each APES module has a **mega menu** in the top app bar; open your **avatar** for **Account**, theme and Sign out. Staff and administrators with both areas see a **Staff | Admin** switch in the bar.
+- **Signed in:** the top app bar lists **APES CIC**, **APES Shelter and Rescue**, **APES Pet Care** and **My Account**. Organisation menus group links as For you, then Staff, then Admin when you have them. Open your **avatar** for shortcuts, Appearance (including System colour mode) and Sign out. Staff tools and Admin live under My Account.
 - **Search:** press **Ctrl K** (⌘K on Mac) or use **Search** in the top bar to jump anywhere, run quick actions, or (for staff with permission) find **People**.
 - **Phone or narrow window:** use the **menu** button for the same links in a drawer.
 
