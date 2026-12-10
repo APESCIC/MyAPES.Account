@@ -7,12 +7,14 @@ use App\Core\Access\GroupAccessMatrix;
 use App\Core\Accounts\AccountClassifier;
 use App\Core\Accounts\User;
 use App\Core\Extensions\Modules\ModulePackageRegistry;
+use App\Core\Extensions\Navigation\StaffPluginNavigationRegistry;
 use App\Core\Extensions\Plugins\PluginManifest;
 use App\Core\Extensions\Plugins\PluginMenuAction;
 use App\Core\Extensions\Plugins\PluginRegistry;
 use App\Modules\SubCoreDefinition;
 use App\Modules\SubCoreNavigation;
 use App\Services\ModuleCatalogueProjection;
+use App\Services\ModuleSettingsService;
 use App\Services\ServiceEntitlement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,8 @@ final class ModuleMegaMenuBuilder
         private readonly ServiceEntitlement $entitlement,
         private readonly GroupAccessMatrix $groupAccess,
         private readonly AccountClassifier $accounts,
+        private readonly StaffPluginNavigationRegistry $staffPlugins,
+        private readonly ModuleSettingsService $moduleSettings,
         private readonly Request $request,
     ) {}
 
@@ -145,6 +149,10 @@ final class ModuleMegaMenuBuilder
             )
             : [];
 
+        if ($includeStaff) {
+            $staff = $this->mergeStaffPluginItems($user, $subCore, $prefix, $staff);
+        }
+
         // Org-specific Admin groups are filled by later work (#1054); omit when empty.
         $admin = [];
 
@@ -253,7 +261,17 @@ final class ModuleMegaMenuBuilder
         $visible = [];
 
         foreach ($actions as $action) {
-            if (! $this->canUse($user, $instanceKey, $action->requiredAbility)) {
+            if (! $this->canUse($user, $instanceKey, $action->requiredAbility, $audience)) {
+                continue;
+            }
+
+            // Public Open roles tracks the board toggle (#1053).
+            if ($action->routeName === 'recruitment.index'
+                && ! $this->moduleSettings->recruitmentPublicBoardEnabled()) {
+                continue;
+            }
+
+            if ($action->visibleWhen !== null && ! ($action->visibleWhen)($user)) {
                 continue;
             }
 
@@ -263,8 +281,62 @@ final class ModuleMegaMenuBuilder
         return $visible;
     }
 
-    private function canUse(User $user, string $instanceKey, ?string $requiredAbility): bool
-    {
+    /**
+     * Staff-plugin primary destinations (e.g. Recruitment manage) land in the
+     * organisation Staff group alongside menuActions (#1053 / #1059).
+     *
+     * @param  list<NavItem>  $items
+     * @return list<NavItem>
+     */
+    private function mergeStaffPluginItems(
+        User $user,
+        SubCoreDefinition $subCore,
+        string $prefix,
+        array $items,
+    ): array {
+        foreach ($this->staffPlugins->enabledItems() as $staffItem) {
+            $url = $staffItem->homeUrlFor($user);
+            if ($url === null) {
+                continue;
+            }
+
+            $patterns = $staffItem->routePatterns();
+            $itemPrefix = str($patterns[0] ?? '')->before('.')->toString();
+            if ($itemPrefix !== $prefix) {
+                continue;
+            }
+
+            $key = 'staff-plugin.'.str($staffItem->homeRouteName)->beforeLast('.')->replace('.', '-');
+            foreach ($items as $existing) {
+                if ($existing->url === $url || $existing->key === $key) {
+                    continue 2;
+                }
+            }
+
+            $items[] = new NavItem(
+                $key,
+                $staffItem->label,
+                $url,
+                $staffItem->icon,
+                $patterns,
+                [$staffItem->label, $subCore->name],
+            );
+        }
+
+        usort(
+            $items,
+            static fn (NavItem $left, NavItem $right): int => $left->label <=> $right->label,
+        );
+
+        return $items;
+    }
+
+    private function canUse(
+        User $user,
+        string $instanceKey,
+        ?string $requiredAbility,
+        string $audience,
+    ): bool {
         [$subCore, $module] = explode(':', $instanceKey, 2);
 
         if ($this->groupAccess->denies($user, $subCore, $module)) {
@@ -273,6 +345,12 @@ final class ModuleMegaMenuBuilder
 
         if ($requiredAbility !== null) {
             return $this->permissions->can($user, "{$subCore}.{$module}.{$requiredAbility}");
+        }
+
+        // Ungated public actions (e.g. Recruitment Open roles) stay visible to
+        // any signed-in user who can see the organisation menu (#1053).
+        if ($audience === PluginMenuAction::AUDIENCE_PUBLIC) {
+            return true;
         }
 
         return $this->permissions->can($user, "{$subCore}.{$module}.view-all")

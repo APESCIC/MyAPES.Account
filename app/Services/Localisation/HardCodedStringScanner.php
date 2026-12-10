@@ -215,6 +215,10 @@ class HardCodedStringScanner
         $stripped = preg_replace('/\{\{\{?.+?\}?\}\}/s', '', $stripped) ?? $stripped;
         $stripped = preg_replace('/\{!!.+?!!\}/s', '', $stripped) ?? $stripped;
 
+        // Remove @php bodies before bare @directive stripping so `=>` inside
+        // PHP arrays is not mistaken for HTML text nodes (#1059 / #1060).
+        $stripped = preg_replace('/@php\b.*?@endphp\b/s', '', $stripped) ?? $stripped;
+
         // Remove @directives including parenthetical forms (may span lines).
         $stripped = preg_replace('/@[a-zA-Z_][\w]*(?:\s*\((?:[^()]+|\([^()]*\))*\))?/s', '', $stripped) ?? $stripped;
 
@@ -236,6 +240,7 @@ class HardCodedStringScanner
 
         foreach ([
             '@endif', '@endcan', '@else', '@can', '@if', '@foreach', '@forelse',
+            '@php', '@endphp',
             'routeIs', 'request(', 'aria-current', '{{', '}}', '{!!', '!!}',
             '}})', ') }}"', "') }", '===', '!==', '&&', '||',
         ] as $needle) {

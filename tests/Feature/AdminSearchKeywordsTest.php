@@ -95,7 +95,8 @@ class AdminSearchKeywordsTest extends TestCase
             ->assertOk()
             ->assertSee('data-workspace-palette-index', false)
             ->assertSee(__('workspace.palette.placeholder'), false)
-            ->assertSee('"id":"admin:admin.access"', false)
+            // Four-menu palette uses top:admin.* ids for Admin destinations (#1057 / #1059).
+            ->assertSee('"id":"top:admin.access"', false)
             ->assertSee('"id":"search:plugin.recruitment"', false)
             ->assertSee('jobs', false);
 
@@ -103,7 +104,7 @@ class AdminSearchKeywordsTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('data-workspace-palette-index', false)
-            ->assertDontSee('"id":"admin:admin.access"', false)
+            ->assertDontSee('"id":"top:admin.access"', false)
             ->assertDontSee('"id":"search:plugin.recruitment"', false);
     }
 
