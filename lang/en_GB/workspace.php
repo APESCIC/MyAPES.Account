@@ -17,6 +17,10 @@ return [
 
     'groups' => [
         'overview' => 'Overview',
+        'for_you' => 'For you',
+        'staff' => 'Staff',
+        'staff_tools' => 'Staff tools',
+        'org_admin' => 'Admin',
         'tools' => 'Tools',
         'support' => 'Support',
         'services' => 'Services',
@@ -43,6 +47,10 @@ return [
         'mega_menu' => ':module menu',
         'forms' => 'Forms',
         'recruitment' => 'Recruitment',
+        'my_account' => 'My Account',
+        'my_account_description' => 'Your account, staff tools and Admin',
+        'notifications' => 'Notifications',
+        'admin_home' => 'Admin home',
         'short' => [
             'apes-cic' => 'CIC',
             'shelter-rescue' => 'Shelter',
