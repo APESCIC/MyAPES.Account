@@ -48,6 +48,11 @@ return [
         'home' => 'Home',
         'notifications' => 'Notifications',
         'admin_home' => 'Admin home',
+        'org' => [
+            'apes-cic' => 'APES CIC',
+            'shelter-rescue' => 'APES Shelter and Rescue',
+            'pet-care-clinic' => 'APES Pet Care',
+        ],
         'short' => [
             'apes-cic' => 'CIC',
             'shelter-rescue' => 'Shelter',
@@ -66,7 +71,7 @@ return [
 
     'mega' => [
         'view' => 'View :plugin',
-        'create' => 'Create a :plugin',
+        'create' => 'New :plugin',
         'open' => 'Open :label',
         'book_appointment' => 'Book an appointment',
     ],

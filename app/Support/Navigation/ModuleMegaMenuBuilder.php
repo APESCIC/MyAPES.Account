@@ -163,15 +163,17 @@ final class ModuleMegaMenuBuilder
             return null;
         }
 
+        $orgLabel = $this->organisationLabel($subCore->key, $subCore->name);
+
         $top = new MegaMenuTopItem(
             'module.'.$subCore->key,
-            $subCore->name,
+            $orgLabel,
             $subCore->icon,
             route($subCore->routeName),
             $groups,
             [$subCore->routeName, $prefix.'.*'],
             $subCore->description,
-            $subCore->name,
+            $orgLabel,
         );
 
         return $top->isEmpty() ? null : $top;
@@ -328,6 +330,16 @@ final class ModuleMegaMenuBuilder
         }
 
         return $unique;
+    }
+
+    private function organisationLabel(string $key, string $fallback): string
+    {
+        return match ($key) {
+            'apes-cic' => __('workspace.nav.org.apes-cic'),
+            'shelter-rescue' => __('workspace.nav.org.shelter-rescue'),
+            'pet-care-clinic' => __('workspace.nav.org.pet-care-clinic'),
+            default => $fallback,
+        };
     }
 
     private function actionLabel(PluginMenuAction $action, PluginManifest $plugin): string
