@@ -120,4 +120,16 @@ class TopAppMenuChromeTest extends TestCase
             $html,
         );
     }
+
+    public function test_service_user_menu_always_exposes_account_sign_out(): void
+    {
+        $user = User::factory()->protectedRole('service-user')->create();
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('action="'.route('auth.logout').'"', false)
+            ->assertSeeText(__('workspace.dock.sign_out'))
+            ->assertSee('data-theme-switcher', false);
+    }
 }
