@@ -45,6 +45,7 @@ return [
         'forms' => 'Forms',
         'my_account' => 'My Account',
         'my_account_description' => 'Your account, staff tools and Admin',
+        'home' => 'Home',
         'notifications' => 'Notifications',
         'admin_home' => 'Admin home',
         'short' => [

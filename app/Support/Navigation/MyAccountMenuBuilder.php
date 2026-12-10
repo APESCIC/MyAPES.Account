@@ -63,7 +63,7 @@ final class MyAccountMenuBuilder
         $items = [
             new NavItem(
                 'account.home',
-                __('public.chrome.app.blade.dashboard'),
+                __('workspace.nav.home'),
                 route('dashboard'),
                 'layout-dashboard',
                 ['dashboard'],
