@@ -39,9 +39,10 @@ final readonly class MegaMenuTopItem
     {
         if (str_starts_with($this->key, 'module.')) {
             $slug = substr($this->key, strlen('module.'));
-            $translation = __('workspace.nav.short.'.$slug);
+            $key = "workspace.nav.short.{$slug}";
+            $translation = __($key);
 
-            if ($translation !== 'workspace.nav.short.'.$slug) {
+            if ($translation !== $key) {
                 return $translation;
             }
         }
