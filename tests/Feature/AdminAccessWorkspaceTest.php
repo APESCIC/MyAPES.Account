@@ -146,7 +146,7 @@ class AdminAccessWorkspaceTest extends TestCase
         $this->actingAs($superAdmin)
             ->get(route('admin.access.job-roles.show', $role))
             ->assertOk()
-            ->assertSee('Admin overview')
+            ->assertSee(__('admin.control_centre.title'), false)
             ->assertSee('View accounts')
             ->assertSee('Advanced permissions')
             ->assertSee('Update role')

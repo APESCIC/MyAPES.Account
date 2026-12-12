@@ -147,7 +147,7 @@ class AdminShellNavigationTest extends TestCase
             ->followingRedirects()
             ->get('/superadmin')
             ->assertOk()
-            ->assertSee('Admin overview')
+            ->assertSee(__('admin.control_centre.title'), false)
             ->assertSee('data-kpi="enabled-modules"', false);
     }
 

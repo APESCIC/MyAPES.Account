@@ -14,8 +14,14 @@ return [
     'modules' => 'Modules',
     'plugin' => 'Plugin|Plugins',
     'plugins' => 'Plugins',
+    'extension' => 'Extension|Extensions',
+    'extensions' => 'Extensions',
+    'addon' => 'Add-on|Add-ons',
+    'addons' => 'Add-ons',
     'plugin_enablement' => 'Plugin enablement',
     'plugin_settings' => 'Plugin settings',
+    'control_centre' => 'Control centre',
+    'catalogue' => 'Catalogue',
 
     'admin' => 'Admin',
 

@@ -96,4 +96,39 @@ class StructureArchitectureRuleFixturesTest extends TestCase
         $this->assertNotSame([], $violations);
         $this->assertStringContainsString('Modules\\ShelterRescue', $violations[0]);
     }
+
+    public function test_extension_import_of_module_is_caught(): void
+    {
+        $scanner = new ArchitectureDependencyScanner;
+        $violations = $scanner->findIllegalExtensionImports(
+            'recruitment',
+            "<?php\nnamespace Plugins\\Recruitment\\PluginExtensions;\nuse Modules\\ApesCic\\ApesCicServiceProvider;\n",
+        );
+
+        $this->assertNotSame([], $violations);
+        $this->assertStringContainsString('must not import a module', $violations[0]);
+    }
+
+    public function test_extension_import_of_second_plugin_is_caught(): void
+    {
+        $scanner = new ArchitectureDependencyScanner;
+        $violations = $scanner->findIllegalExtensionImports(
+            'recruitment',
+            "<?php\nnamespace Plugins\\Recruitment\\PluginExtensions;\nuse Plugins\\Tickets\\TicketsServiceProvider;\n",
+        );
+
+        $this->assertNotSame([], $violations);
+        $this->assertStringContainsString('must not import a second plugin', $violations[0]);
+    }
+
+    public function test_extension_import_of_host_plugin_is_allowed(): void
+    {
+        $scanner = new ArchitectureDependencyScanner;
+        $violations = $scanner->findIllegalExtensionImports(
+            'recruitment',
+            "<?php\nnamespace Plugins\\Recruitment\\PluginExtensions;\nuse Plugins\\Recruitment\\Models\\RecruitmentRole;\nuse App\\Core\\PluginExtensions\\PluginExtensionDefinition;\n",
+        );
+
+        $this->assertSame([], $violations);
+    }
 }

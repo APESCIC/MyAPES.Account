@@ -117,8 +117,8 @@ return [
         'eyebrow' => 'Admin guide',
         'intro' => 'Where to find the Admin area tools and what to check first. You only see the parts your access allows. Technical topics (plugins, modules, directory sync, OIDC, API, webhooks and the access matrix) live here rather than in the Staff guide.',
         'overview' => [
-            'heading' => 'Admin overview',
-            'body' => 'Overview shows account, service and plugin numbers at a glance. Switch to it with the Staff | Admin control at the top of the menu.',
+            'heading' => 'Control centre',
+            'body' => 'Control centre shows account, service and plugin numbers at a glance, plus health for mail, sign-in and packages. Switch to it with the Staff | Admin control at the top of the menu.',
             'alerts' => 'The Plugin alerts count only includes plugins that need action, such as one whose code is not in this release. Plugin notes list states that need nothing doing. Each row says why and links to the fix in Plugins.',
         ],
         'people' => [
@@ -133,8 +133,8 @@ return [
             'headers' => 'The app also sends security headers and enforces a Content Security Policy, so the browser blocks scripts and frames from sites the app does not trust. Every blocked item is logged.',
         ],
         'modules' => [
-            'heading' => 'Modules, plugins and versions',
-            'body' => 'Modules are the services (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic). Plugins add features to a module. Turning a plugin off hides it without deleting its records.',
+            'heading' => 'Modules, plugins, catalogue and versions',
+            'body' => 'Modules are the services (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic). Plugins add features to a module. Turning a plugin off hides it without deleting its records. The Catalogue lists Core, Modules, Plugins, Extensions and Add-ons. An Add-on is an installable integration (for example TinyMCE), not a Plugin.',
             'versions' => 'Versions shows the installed version of each module and plugin and its history of changes.',
         ],
         'communication' => [

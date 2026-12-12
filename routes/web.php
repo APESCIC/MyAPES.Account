@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountPrivacyController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
+use App\Http\Controllers\Admin\AdminAddonController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
@@ -26,7 +27,9 @@ use App\Http\Controllers\Admin\AdminKeysAndSecretsController;
 use App\Http\Controllers\Admin\AdminLocalRepliesController;
 use App\Http\Controllers\Admin\AdminMaintenanceController;
 use App\Http\Controllers\Admin\AdminManagedListController;
+use App\Http\Controllers\Admin\AdminCatalogueController;
 use App\Http\Controllers\Admin\AdminModuleController;
+use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Controllers\Admin\AdminOrganisationModuleController;
 use App\Http\Controllers\Admin\AdminPushNotificationsController;
 use App\Http\Controllers\Admin\AdminSecurityController;
@@ -930,6 +933,15 @@ Route::middleware([
                 ->middleware('can:admin.users.manage')
                 ->name('users.resend-verification');
 
+            Route::get('/catalogue', [AdminCatalogueController::class, 'show'])
+                ->middleware('can:admin.modules.view')
+                ->name('catalogue.show');
+
+            Route::get('/plugins/{plugin}', [AdminPluginController::class, 'show'])
+                ->middleware('can:admin.modules.view')
+                ->where('plugin', '[a-z0-9-]+')
+                ->name('plugins.show');
+
             Route::get('/organisation-modules', [AdminOrganisationModuleController::class, 'index'])
                 ->middleware('can:admin.modules.view')
                 ->name('organisation-modules.index');
@@ -949,6 +961,12 @@ Route::middleware([
             Route::put('/modules/{subCoreKey}/{moduleKey}/settings', [AdminModuleController::class, 'updateSettings'])
                 ->middleware('can:admin.modules.manage')
                 ->name('modules.settings.update');
+            Route::post('/addons/{addon}/enable', [AdminAddonController::class, 'enable'])
+                ->middleware('can:admin.addons.manage')
+                ->name('addons.enable');
+            Route::post('/addons/{addon}/disable', [AdminAddonController::class, 'disable'])
+                ->middleware('can:admin.addons.manage')
+                ->name('addons.disable');
             Route::get('/versions', AdminVersionController::class)
                 ->middleware('can:admin.modules.view')
                 ->name('versions.index');

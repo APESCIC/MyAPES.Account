@@ -113,6 +113,8 @@ class AdminAnalyticsAggregator
         $installations = ModuleInstallation::query()->get();
         $maintenance = $this->maintenance->status();
         $currentWindow = $maintenance['current'];
+        $alerts = $this->moduleAlerts();
+        $moduleAlertsAction = array_values(array_filter($alerts, static fn (array $alert): bool => $alert['severity'] === 'action'));
 
         return [
             'range' => $range,
@@ -139,10 +141,79 @@ class AdminAnalyticsAggregator
                 'active' => $maintenance['active'],
                 'message' => is_object($currentWindow) ? (string) $currentWindow->message : null,
             ],
-            'module_alerts' => $alerts = $this->moduleAlerts(),
-            'module_alerts_action' => array_values(array_filter($alerts, static fn (array $alert): bool => $alert['severity'] === 'action')),
+            'module_alerts' => $alerts,
+            'module_alerts_action' => $moduleAlertsAction,
             'module_alerts_info' => array_values(array_filter($alerts, static fn (array $alert): bool => $alert['severity'] !== 'action')),
+            'control_centre' => $this->controlCentreHealth($maintenance['active'], $moduleAlertsAction),
             'privileged_events' => $this->privilegedEvents(),
+        ];
+    }
+
+    /**
+     * Health strip for the Admin control centre (#1093).
+     *
+     * @param  list<array{key: string, label: string, kind: string, severity: string, reason: string, fix_url: string, fix_label: string}>  $moduleAlertsAction
+     *
+     * @return array{
+     *     items: list<array{
+     *         id: string,
+     *         label: string,
+     *         status: 'ok'|'attention'|'unknown',
+     *         status_label: string,
+     *         url: string
+     *     }>
+     * }
+     */
+    public function controlCentreHealth(bool $maintenanceActive, array $moduleAlertsAction = []): array
+    {
+        $packagesStatus = $moduleAlertsAction === [] ? 'ok' : 'attention';
+        $mailStatus = $maintenanceActive ? 'attention' : 'ok';
+
+        $catalogueUrl = \Illuminate\Support\Facades\Route::has('admin.catalogue.show')
+            ? route('admin.catalogue.show', ['tab' => 'modules'])
+            : route('admin.organisation-modules.index');
+
+        return [
+            'items' => [
+                $this->controlCentreItem(
+                    'mail',
+                    __('admin.control_centre.mail'),
+                    $mailStatus,
+                    route('admin.emails.import.index'),
+                ),
+                $this->controlCentreItem(
+                    'sign_in',
+                    __('admin.control_centre.sign_in'),
+                    'ok',
+                    route('admin.security.sign-in-policy'),
+                ),
+                $this->controlCentreItem(
+                    'packages',
+                    __('admin.control_centre.packages'),
+                    $packagesStatus,
+                    $catalogueUrl,
+                ),
+            ],
+        ];
+    }
+
+    /**
+     * @return array{id: string, label: string, status: 'ok'|'attention'|'unknown', status_label: string, url: string}
+     */
+    private function controlCentreItem(string $id, string $label, string $status, string $url): array
+    {
+        $statusLabel = match ($status) {
+            'attention' => __('admin.control_centre.status_attention'),
+            'unknown' => __('admin.control_centre.status_unknown'),
+            default => __('admin.control_centre.status_ok'),
+        };
+
+        return [
+            'id' => $id,
+            'label' => $label,
+            'status' => $status,
+            'status_label' => $statusLabel,
+            'url' => $url,
         ];
     }
 

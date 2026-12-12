@@ -43,7 +43,7 @@ class AdminAnalyticsDashboardTest extends TestCase
         $superAdminResponse = $this->actingAs($admin)
             ->get(route('admin.index'))
             ->assertOk()
-            ->assertSee('Admin overview')
+            ->assertSee(__('admin.control_centre.title'), false)
             ->assertSee('data-kpi="median-closure"', false)
             ->assertSee('data-kpi="enabled-modules"', false)
             ->assertSee('data-kpi="module-alerts"', false)

@@ -136,6 +136,16 @@ final class PermissionDescriptions
             'description' => 'Install, enable, or disable first-party plugins and their navigation.',
             'group' => 'Platform',
         ],
+        'admin.addons.view' => [
+            'title' => 'View add-ons',
+            'description' => 'See installable integrations on the Admin catalogue Add-ons tab.',
+            'group' => 'Platform',
+        ],
+        'admin.addons.manage' => [
+            'title' => 'Manage add-ons',
+            'description' => 'Enable or disable installable integrations from the Admin catalogue.',
+            'group' => 'Platform',
+        ],
         'admin.maintenance.manage' => [
             'title' => 'Manage maintenance mode',
             'description' => 'Activate or deactivate application maintenance mode.',

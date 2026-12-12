@@ -1,6 +1,6 @@
 # Product terminology glossary
 
-Single source for **UI wording** in MyAPES Account. Architecture layer names stay in [architecture.md](architecture.md) and [ADR 0001](adr/0001-core-modules-plugins.md); keep the same words in both places.
+Single source for **UI wording** in MyAPES Account. Architecture layer names stay in [architecture.md](architecture.md), [ADR 0001](adr/0001-core-modules-plugins.md) and [ADR 0002](adr/0002-extensions-and-addons.md); keep the same words in both places.
 
 Locale and key conventions: [localisation.md](localisation.md). Canonical labels live in `lang/en_GB/terms.php`. Deprecated synonyms for CI lint ([#276](https://github.com/APESCIC/MyAPES-Account/issues/276)) live in `config/glossary.php`.
 
@@ -17,9 +17,13 @@ Locale and key conventions: [localisation.md](localisation.md). Canonical labels
 | MyAPES Account | This application — the one product name (chrome, emails, page titles, public notices, docs). Every page title ends “\| MyAPES Account”. | Brand, titles, emails, footer, docs. | MyAPES Core (retired in 0.45.0; historic release notes only); “the Core app” as a display name. | `terms.app_name` |
 | Core | Always-on platform layer (auth, accounts, profiles, access, Admin shell, …). | Rarely as a standalone nav label; say Admin, Access, etc. for screens. | Calling an organisation area or plugin “Core”. | `terms.core` |
 | Module | Organisation area package (`modules/<slug>`). | Admin → **Modules** (enable areas). Area hubs use the area’s public name. | sub-core; service area / Service (when it means the area); calling a feature a module in UI. | `terms.module` / `terms.modules` |
-| Plugin | Reusable feature package (`plugins/<slug>`), enabled per module. | Admin → **Plugins**; empty states (“Plugins will appear here…”). | module / module type (when it means a feature); “add-on” as the primary label. | `terms.plugin` / `terms.plugins` |
+| Plugin | Reusable feature package (`plugins/<slug>`), enabled per module. | Admin → **Plugins**; empty states (“Plugins will appear here…”). | module / module type (when it means a feature); using “add-on” to mean a Plugin. | `terms.plugin` / `terms.plugins` |
+| Extension | Feature hosted by exactly one plugin (`App\Core\PluginExtensions`). | Admin → **Catalogue** → Extensions; plugin detail. | Calling a Plugin or Add-on an Extension. | `terms.extension` / `terms.extensions` |
+| Add-on | Installable integration (settings and health; `App\Core\Addons`). | Admin → **Catalogue** → Add-ons; Integrations settings stay for keys. | Using “add-on” as the primary label for a Plugin. | `terms.addon` / `terms.addons` |
 | Plugin enablement | One module with one plugin switched on (e.g. `apes-cic:recruitment`). | Settings and enablement copy: “enabled for this module”. | module instance (in UI). | `terms.plugin_enablement` |
 | Plugin settings | Per-enablement settings edited from Admin → Plugins. | **Settings** link / **Plugin settings** page titles. | module settings (in UI). | `terms.plugin_settings` |
+| Control centre | Admin overview for health and essential options. | Admin home (`/admin`) title and chrome. | A second admin home URL. | `terms.control_centre` |
+| Catalogue | Five-tab list of Core, Modules, Plugins, Extensions and Add-ons. | Admin → **Catalogue**. | Replacing Admin → Modules or Admin → Plugins. | `terms.catalogue` |
 | Admin | Unified staff administration shell after v0.35. | Primary nav **Admin**; page titles under `/admin`. | Super Admin as a nav door or page-family label. | `terms.admin` |
 
 ## Account types

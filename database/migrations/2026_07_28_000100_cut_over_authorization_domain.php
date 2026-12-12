@@ -54,6 +54,8 @@ return new class extends Migration
         'admin.permissions.view',
         'admin.modules.view',
         'admin.modules.manage',
+        'admin.addons.view',
+        'admin.addons.manage',
         'admin.analytics.view',
         'admin.maintenance.manage',
         'admin.emails.view',

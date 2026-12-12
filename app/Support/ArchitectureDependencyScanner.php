@@ -123,6 +123,52 @@ final class ArchitectureDependencyScanner
             }
         }
 
+        foreach ($this->pluginSlugs($root) as $slug) {
+            $studly = $this->studly($slug);
+            $extensionRoot = $root.'/plugins/'.$slug.'/src/PluginExtensions';
+            if (! is_dir($extensionRoot)) {
+                continue;
+            }
+
+            foreach ($this->phpFiles($extensionRoot) as $file) {
+                foreach ($this->findIllegalExtensionImports($slug, (string) file_get_contents($file)) as $message) {
+                    $violations[] = $this->msg($root, $file, $message);
+                }
+            }
+
+            // Same-plugin PluginExtensions namespace is allowed; treat as public for host plugin.
+            unset($studly);
+        }
+
+        return $violations;
+    }
+
+    /**
+     * Extensions may only import Core and their host plugin (ADR 0002 / #1092).
+     *
+     * @return list<string>
+     */
+    public function findIllegalExtensionImports(string $hostPluginSlug, string $source): array
+    {
+        $violations = [];
+        $hostStudly = $this->studly($hostPluginSlug);
+
+        foreach ($this->namespacesFromSource($source) as $imported) {
+            if (str_starts_with($imported, 'Modules\\')) {
+                $violations[] = "Extension hosted by [{$hostPluginSlug}] must not import a module [{$imported}].";
+
+                continue;
+            }
+
+            if (! preg_match('/^Plugins\\\\([A-Za-z0-9_]+)(?:\\\\|$)/', $imported, $matches)) {
+                continue;
+            }
+
+            if ($matches[1] !== $hostStudly) {
+                $violations[] = "Extension hosted by [{$hostPluginSlug}] must not import a second plugin [{$imported}].";
+            }
+        }
+
         return $violations;
     }
 
@@ -337,7 +383,9 @@ final class ArchitectureDependencyScanner
             || str_starts_with($remainder, 'Models\\')
             || $remainder === 'Models'
             || str_starts_with($remainder, 'Support\\')
-            || $remainder === 'Support';
+            || $remainder === 'Support'
+            || str_starts_with($remainder, 'PluginExtensions\\')
+            || $remainder === 'PluginExtensions';
     }
 
     private function slugFromStudly(string $studly, string $root): ?string

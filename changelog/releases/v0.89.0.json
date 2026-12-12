@@ -1,0 +1,53 @@
+{
+    "version": "0.89.0",
+    "date": "2026-12-12",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Platform catalogue: Extensions, Add-ons and Control centre",
+    "summary": "Admins get a Control centre and a five-tab Catalogue for Core, Modules, Plugins, Extensions and Add-ons, with clear definitions so Add-on means an installable integration rather than a Plugin.",
+    "changes": [
+        "Defined Extensions and Add-ons in ADR 0002 and updated the architecture glossary and Admin help so Plugins are not labelled as add-ons.",
+        "Registered Add-ons (wrapping existing Integrations) and plugin-hosted Extensions, including a Recruitment Forms extension listed as not shipped until v0.90.0.",
+        "Extended the Admin overview into a Control centre with mail, sign-in and package health, and added a Catalogue page plus plugin detail views.",
+        "Added admin.addons.view and admin.addons.manage permissions with audited enablement that never records secrets."
+    ],
+    "affected_areas": [
+        "Admin Control centre",
+        "Admin Catalogue",
+        "Admin Plugins",
+        "Integrations and Add-ons",
+        "Architecture and glossary",
+        "Admin help and wiki"
+    ],
+    "categories": [
+        "added"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new backwards-compatible Control centre, Catalogue and Extension/Add-on registries without changing live settings keys or Module/Plugin enablement model.",
+    "validation": [
+        "PHPUnit: AddonAndExtensionRegistryTest, AddonPermissionAuditTest, ControlCentreCatalogueTest, PlatformCatalogueCoverageTest, TerminologyGlossaryTest, architecture fixtures.",
+        "php artisan lang:check --fail-on-missing.",
+        "Herd preview of Control centre, Catalogue tabs and Recruitment plugin detail."
+    ],
+    "known_limitations": [
+        "No product Extension ships in this release; Forms builders for Recruitment and Tickets wait until v0.90.0.",
+        "Admin Modules and Admin Plugins pages remain; the Catalogue links to them rather than replacing them."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.88.0). Additive permissions and settings keys for add-on enablement can remain; disable new catalogue routes by redeploying the prior build.",
+    "provenance": "Milestone v0.89.0 / Epic #1090 / PR #1138.",
+    "references": [
+        {
+            "label": "Issue #1090",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1090"
+        },
+        {
+            "label": "Pull request #1138",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1138"
+        }
+    ],
+    "slug": "release-v0-89-0",
+    "previous_version": "0.88.0"
+}

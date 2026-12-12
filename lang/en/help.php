@@ -75,10 +75,10 @@ return [
             'end' => 'Once the caller is verified you can update their details and add a call log. Press End call when you finish; the verification also ends on its own after 60 minutes.',
         ],
         'clients' => [
-            'heading' => 'Creating a public client account',
-            'body' => 'Staff, volunteers and students with the Create public client accounts permission can open Clients and create a local public account for someone who phones in. This never creates a Staff Account.',
-            'pin' => 'You must set a 4–8 digit phone verification PIN. It is shown once after you save — write it down for the caller, then it disappears. The PIN is stored hashed and is never emailed, logged or printed again.',
-            'email' => 'Email is optional. If you enter an email and tick the set-password option, the person gets a one-time link that expires after 72 hours. That email never includes the PIN or a password.',
+            'heading' => 'Clients and the Public Account workspace',
+            'body' => 'Open Clients for a directory of Public Accounts and Public Profiles. Tabs filter by All, With account, Profile only and Invited; each row shows a text badge. Open a person for Overview (including PIN check and call log), Account Management, Account Profile Management, Records and Activity. Ctrl K also searches People when you have permission.',
+            'pin' => 'When you Add a client you must set a 4–8 digit phone verification PIN. It is shown once after you save — write it down for the caller, then it disappears. The PIN is stored hashed and is never emailed, logged or printed again.',
+            'email' => 'Email is optional when creating a client. If you enter an email and tick the set-password option, the person gets a one-time link that expires after 72 hours. That email never includes the PIN or a password.',
             'consent' => 'Tick staff-assisted consent to record that you created the account with the person\'s agreement. The audit log stores who created it and whether the email was sent, without the PIN or password.',
             'guest_tickets' => 'Guest open-a-ticket (v0.82.0) can create invited Public Accounts. If someone uses an email that already has an account, a draft ticket waits up to 7 days for the holder to confirm. Filter Public Accounts by Unclaimed invited (30+ days) for invited accounts that never signed in — tickets stay on the account. Partial profile matches from guest submissions appear in the same match-suggestion review queue as registration matching.',
         ],
@@ -92,7 +92,7 @@ return [
         ],
         'search' => [
             'heading' => 'Search and quick actions',
-            'body' => 'Press Ctrl K (or use Search at the top of the page) to jump to any page you can open, or to create a ticket, case or record.',
+            'body' => 'Press Ctrl K (or use Search at the top of the page) to jump to any page you can open, run quick actions, or find People (Public Accounts and Public Profiles) when you have staff.clients.search.',
         ],
         'account' => [
             'heading' => 'Your account',
@@ -102,6 +102,14 @@ return [
             'heading' => 'When something goes wrong',
             'body' => 'If the software looks broken, use Report a problem from the Display and help menu. For anything about a person or a record, follow your service procedure first.',
         ],
+        'forms' => [
+            'heading' => 'Managing forms',
+            'body' => 'If you hold Manage forms, open Forms from the staff menu or from Admin. This is where you look after the forms people fill in, including a form shown on another APES website.',
+            'embed' => 'Open the form and choose Embedding. Turn on Make embeddable, then list each website that may show the form under Allowed websites. One https address per line, with no wildcards or paths. Save embedding. You can pause embedding later: the form hides on every website, and the websites and the code stay as they are.',
+            'steps' => 'Give the embed code to the person who edits the website. They paste it on the page. Before it goes live, open Live preview on the Embedding tab and check the form together. Nothing typed in that preview is saved or sent. If their page stays blank, add their website address and save again.',
+            'limits' => 'You can change the copy’s name, wording, privacy text and the spam checks that are not kept for administrators. Deleting a copy, rotating the embed key and the reCAPTCHA score stay with an administrator. Rotating the key means every website must paste the new code.',
+            'ask' => 'If you need to change a form but do not see Forms, ask an administrator to grant Manage forms on your job role.',
+        ],
     ],
 
     'admin' => [
@@ -109,19 +117,36 @@ return [
         'eyebrow' => 'Admin guide',
         'intro' => 'Where to find the Admin area tools and what to check first. You only see the parts your access allows. Technical topics (plugins, modules, directory sync, OIDC, API, webhooks and the access matrix) live here rather than in the Staff guide.',
         'overview' => [
-            'heading' => 'Admin overview',
-            'body' => 'Overview shows account, service and plugin numbers at a glance. Switch to it with the Staff | Admin control at the top of the menu.',
+            'heading' => 'Control centre',
+            'body' => 'Control centre shows account, service and plugin numbers at a glance, plus health for mail, sign-in and packages. Switch to it with the Staff | Admin control at the top of the menu.',
             'alerts' => 'The Plugin alerts count only includes plugins that need action, such as one whose code is not in this release. Plugin notes list states that need nothing doing. Each row says why and links to the fix in Plugins.',
         ],
         'people' => [
-            'heading' => 'People and access',
-            'body' => 'Public Accounts and Staff Accounts list every account by type. Open an account to check its profile and roles.',
+            'heading' => 'People',
+            'body' => 'Public Accounts lists signed-in public accounts. Public Profiles lists profile-only people (no login yet). Staff Accounts lists staff-side accounts. Open a person to check their profile and roles.',
+        ],
+        'security' => [
+            'heading' => 'Security',
+            'body' => 'Security Overview shows two-factor, passkey, suspension and recent security event counts. The audit log lets you filter and export security events (secrets are never shown).',
             'access' => 'Access holds groups, roles and permissions. Give access to a group rather than one person, so that everyone doing the same job sees the same things. The access matrix and directory / OIDC group mappings are managed here.',
+            'keys' => 'Keys and secrets is where operators enter live secrets such as the communications mailbox password. Changing a key may clear related subscriptions. Sign-in policy sets temporary-password lifetime, telephone PIN length bounds and whether staff must use two-factor authentication.',
+            'headers' => 'The app also sends security headers and enforces a Content Security Policy, so the browser blocks scripts and frames from sites the app does not trust. Every blocked item is logged.',
         ],
         'modules' => [
-            'heading' => 'Modules, plugins and versions',
-            'body' => 'Modules are the services (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic). Plugins add features to a module. Turning a plugin off hides it without deleting its records. API clients and webhooks are also managed from Admin.',
+            'heading' => 'Modules, plugins, catalogue and versions',
+            'body' => 'Modules are the services (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic). Plugins add features to a module. Turning a plugin off hides it without deleting its records. The Catalogue lists Core, Modules, Plugins, Extensions and Add-ons. An Add-on is an installable integration (for example TinyMCE), not a Plugin.',
             'versions' => 'Versions shows the installed version of each module and plugin and its history of changes.',
+        ],
+        'communication' => [
+            'heading' => 'Communication',
+            'body' => 'Email Templates lists every message the app sends. You can change the subject and body, use the merge fields shown on the page, preview the result and reset to the standard text at any time.',
+            'import' => 'Email import shows the reply mailbox connection, its step-by-step test, import status and readiness checklist.',
+            'replies' => 'System emails come from a no-reply address. Ticket and case emails include a Log in to reply link, so replies stay in the app.',
+        ],
+        'system' => [
+            'heading' => 'System',
+            'body' => 'Settings holds General, Integrations, Push notifications, API clients, Webhooks and API docs. Maintenance stays under System. Forms, including embedding a form on another website, are their own section. API clients and webhooks are also linked from Security for convenience.',
+            'maintenance' => 'Maintenance mode blocks public accounts and ordinary staff and pauses queued jobs. Health checks, staff sign-in and the Maintenance page stay available, so you can end it again once you have checked the app.',
         ],
         'lists' => [
             'heading' => 'Managed lists and ticket settings',
@@ -131,19 +156,12 @@ return [
             'heading' => 'Recruitment forms',
             'body' => 'Each role in Recruitment has its own application questions. Add short or long answer questions on the role page and move them into the order applicants should see.',
         ],
-        'emails' => [
-            'heading' => 'Email Templates',
-            'body' => 'Email Templates lists every message the app sends. You can change the subject and body, use the merge fields shown on the page, preview the result and reset to the standard text at any time.',
-            'replies' => 'System emails come from a no-reply address. Ticket and case emails include a Log in to reply link, so replies stay in the app.',
-        ],
-        'maintenance' => [
-            'heading' => 'Maintenance',
-            'body' => 'Maintenance mode blocks public accounts and ordinary staff and pauses queued jobs. Health checks, staff sign-in and the Maintenance page stay available, so you can end it again once you have checked the app.',
-        ],
-        'security' => [
-            'heading' => 'Security settings',
-            'body' => 'The app sends security headers and enforces a Content Security Policy, so the browser blocks scripts and frames from sites the app does not trust. Every blocked item is logged. Setting CSP_ENFORCE=false switches back to report-only while you investigate.',
-            'editor' => 'The description editor needs its API key in the app environment. Without the key, description fields fall back to a plain text box.',
+        'forms' => [
+            'heading' => 'Forms',
+            'grant' => 'Grant Manage forms on a job role under Admin → Security → Access, then assign that role to staff who should maintain forms without full administrator access.',
+            'holder' => 'Holders open Admin → Forms (or Forms in the staff menu). They can copy embed ticket forms, change status, wording, privacy text and allowed websites. Deleting copies, rotating keys and spam score thresholds stay with administrators.',
+            'embedding_heading' => 'Embedding a form',
+            'embedding' => 'On an embeddable form, open the Embedding tab. Make embeddable lets the allowed websites show the form. Allowed websites is one https address per line, with no wildcards or paths, up to 20. Save embedding stores that list. Pause embedding hides the form on every website and keeps the list and the code. Embed code has a script snippet and an iframe fallback, each with a copy button. Theme inside the embed is Glassy, in light, dark, or match the visitor’s device. The preview updates before you save. Live preview offers Desktop, Mobile and Open sample page. Nothing typed in the preview is saved or sent. Only an administrator sees Rotate key. Rotating the key stops the old code from working, so every website must paste the new code.',
         ],
     ],
 ];
