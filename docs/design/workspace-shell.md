@@ -47,10 +47,20 @@ The older page variables (`--ink`, `--surface`, `--brand-teal`, `--clay` and so 
 
 ## Layout
 
+### Breakpoints (v0.88.0 / #1061)
+
+One documented cut, used in CSS (`resources/css/workspace.css`) and tests (`App\Support\Navigation\WorkspaceBreakpoints`). There is no unofficial third menu cut; the `40rem` search-label rule is label density only.
+
+| Chrome | CSS | Pixels | Pattern |
+| --- | --- | --- | --- |
+| Mobile | below `48rem` | below 768 px (QA at 390 px) | Phone bottom tab bar + sheet (#1063) |
+| Tablet | `48rem` to under `64rem` | 768 px to under 1024 px (QA at 768 px) | Collapsible icon rail (#1068) |
+| Desktop | `64rem` and above | 1024 px and above (QA at 1280 px) | Four-menu mega top bar (#1064) |
+
 - **All breakpoints:** a full-width glass **app bar** (`data-workspace-app-bar`) sits above the content column. It carries the brand, navigation, Ctrl K search, notifications and the signed-in **user menu** (avatar). There is no Staff | Admin switch in the bar (#1045).
 - **Signed out:** plain text links in the app bar (Open a ticket, Bookings, Help, Public Login, Register) plus Log in / Register buttons at the right.
-- **Signed in:** four top-level **mega menus** (`data-workspace-mega`), in order: **APES CIC**, **APES Shelter and Rescue**, **APES Pet Care**, **My Account** (#1051). Inside each organisation menu, groups appear as **For you** (client), then **Staff** (permission-filtered), then **Admin** (org-specific when present); empty groups are omitted. **My Account** holds account items, then **Staff tools** (shared client search, messages, report a problem), then the **global Admin** area (Decision 13). A compact sun/moon control in the app bar flips resolved light/dark; the avatar menu hosts the Intranet-style Appearance panel (Colour mode including System, Glassy/Jungle, Calm). On `admin.*` routes the bar switches to Admin section megas (People, Modules, System). Separate mobile and tablet chrome is v0.88.0.
-- **Below 64rem:** the same tree is copied into a left drawer (`data-workspace-drawer`) opened from the menu button (`data-workspace-menu-open`). Drawer markup reuses the rail styles for density and accordion grouping.
+- **Signed in:** four top-level **mega menus** (`data-workspace-mega`), in order: **APES CIC**, **APES Shelter and Rescue**, **APES Pet Care**, **My Account** (#1051). Inside each organisation menu, groups appear as **For you** (client), then **Staff** (permission-filtered), then **Admin** (org-specific when present); empty groups are omitted. **My Account** holds account items, then **Staff tools** (shared client search, messages, report a problem), then the **global Admin** area (Decision 13). A compact sun/moon control in the app bar flips resolved light/dark; the avatar menu hosts the Intranet-style Appearance panel (Colour mode including System, Glassy/Jungle, Calm). On `admin.*` routes the bar switches to Admin section megas (People, Modules, System). Mobile and tablet chrome replace the shared drawer below `64rem` (v0.88.0).
+- **Below 64rem (until mobile/tablet chrome lands):** the same tree is copied into a left drawer (`data-workspace-drawer`) opened from the menu button (`data-workspace-menu-open`). Drawer markup reuses the rail styles for density and accordion grouping.
 - **Content header:** breadcrumb and optional H1 from `@section('page_title')`. Search / Ctrl K stays in the app bar.
 - **Auth pages:** `public.login`, `public.register`, `staff.login`, password and two-factor pages add `is-auth-page` to the body. The page card is centred under the horizontal logo.
 

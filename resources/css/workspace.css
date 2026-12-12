@@ -76,6 +76,9 @@
     --sg-blur-rail: 24px;
     --sg-rail-width: 14.75rem;
     --sg-rail-inset: 1rem;
+    /* Chrome cuts (#1061); match WorkspaceBreakpoints. */
+    --sg-bp-tablet: 48rem;
+    --sg-bp-desktop: 64rem;
 
     position: relative;
     isolation: isolate;
@@ -683,7 +686,19 @@
     font-weight: 600;
 }
 
-/* Top app bar (#886) and mobile drawer (#894). */
+/*
+ * Workspace chrome breakpoints (#1061 / v0.88.0). Keep in sync with
+ * App\Support\Navigation\WorkspaceBreakpoints and docs/design/workspace-shell.md.
+ *
+ *   mobile  — below 48rem / 768 px  (phone tab bar + sheet)
+ *   tablet  — 48rem to under 64rem  (collapsible icon rail)
+ *   desktop — 64rem / 1024 px and above (mega top bar)
+ *
+ * There is no third menu cut. Rules at 40rem only adjust search-label density.
+ * Tokens: --sg-bp-tablet / --sg-bp-desktop on .workspace-shell.
+ */
+
+/* Top app bar (#886) and mobile drawer (#894); device chrome in v0.88.0. */
 .sg-app-bar {
     position: sticky;
     top: var(--sg-rail-inset);
