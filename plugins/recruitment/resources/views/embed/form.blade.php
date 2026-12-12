@@ -6,14 +6,14 @@
     $shownConfirmation = $confirmationText ?? null;
     $questions = $role?->questions ?? collect();
 @endphp
-<x-recruitment::embed.layout :parent-origin="$parentOrigin" :theme-skin="$themeSkin" :theme-mode="$themeMode" :title="$form->name">
+<x-recruitment::embed.layout :parent-origin="$parentOrigin" :theme-skin="$themeSkin" :theme-mode="$themeMode" :title="__('recruitment::embed.title')">
     @if ($preview)
         <p role="status" data-embed-preview-banner>{{ __('recruitment::embed.preview_banner') }}</p>
         @if (filled($shownConfirmation))
             <p data-preview-confirmation>{{ $shownConfirmation }}</p>
         @endif
     @endif
-    <h1>{{ $form->name }}</h1>
+    <h1>{{ __('recruitment::embed.title') }}</h1>
     @if ($role)
         <p class="muted">{{ $role->title }}</p>
     @endif

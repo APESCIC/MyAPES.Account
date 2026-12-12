@@ -27,18 +27,18 @@ Machine JSON (gitignored under storage): `storage/app/lang-inventory.json`.
 | --- | ---: |
 | [Public](#public-268) | 0 |
 | [APES CIC staff](#apes-cic-staff-269) | 0 |
-| [Admin shell](#admin-shell-270) | 0 |
+| [Admin shell](#admin-shell-270) | 1 |
 | [Auth / emails / notifications / flash / validation](#auth-emails-flash-validation-271) | 0 |
 | [Plugin: Cases](#plugin-cases) | 0 |
 | [Plugin: Tickets](#plugin-tickets) | 0 |
-| [Plugin: Recruitment](#plugin-recruitment) | 0 |
+| [Plugin: Recruitment](#plugin-recruitment) | 5 |
 | [Plugin: Consultations](#plugin-consultations) | 0 |
 | [Plugin: Pet Profiles](#plugin-pet-profiles) | 0 |
 | [Other / unclassified](#other-unclassified) | 0 |
-| **All (inventory)** | **0** |
-| Allow-listed (omitted below) | 118 |
+| **All (inventory)** | **6** |
+| Allow-listed (omitted below) | 87 |
 
-_Generated at 2026-11-29T07:46:45+00:00_
+_Generated at 2026-12-12T15:20:22+00:00_
 
 <a id="public-268"></a>
 
@@ -62,7 +62,11 @@ _No hard-coded findings in this area (or all allow-listed)._
 
 Path anchor for children: `docs/i18n-inventory.md#admin-shell-270` — extraction [#270](https://github.com/APESCIC/MyAPES-Account/issues/270).
 
-_No hard-coded findings in this area (or all allow-listed)._
+| File | Line | Kind | Snippet | Suggested key | Target |
+| --- | ---: | --- | --- | --- | --- |
+| `resources/views/admin/forms/partials/create-volunteer-form.blade.php` | 5 | `blade.text` | isEmpty()) | `admin.create-volunteer-form.is_empty` | `lang/en_GB/admin.php` |
+
+**Section total:** 1
 
 <a id="auth-emails-flash-validation-271"></a>
 
@@ -94,7 +98,15 @@ _No hard-coded findings in this area (or all allow-listed)._
 
 Path anchor for children: `docs/i18n-inventory.md#plugin-recruitment` — extraction [#268](https://github.com/APESCIC/MyAPES-Account/issues/268).
 
-_No hard-coded findings in this area (or all allow-listed)._
+| File | Line | Kind | Snippet | Suggested key | Target |
+| --- | ---: | --- | --- | --- | --- |
+| `plugins/recruitment/resources/views/embed/denied.blade.php` | 1 | `blade.attribute.title` | $form->name | `recruitment::ui.denied.form_name` | `plugins/recruitment/lang/en_GB/ui.php` |
+| `plugins/recruitment/resources/views/embed/form.blade.php` | 9 | `blade.attribute.title` | $form->name | `recruitment::ui.form.form_name` | `plugins/recruitment/lang/en_GB/ui.php` |
+| `plugins/recruitment/resources/views/embed/inactive.blade.php` | 1 | `blade.attribute.title` | $form->name | `recruitment::ui.inactive.form_name` | `plugins/recruitment/lang/en_GB/ui.php` |
+| `plugins/recruitment/resources/views/embed/preview-received.blade.php` | 1 | `blade.attribute.title` | $form->name | `recruitment::ui.preview-received.form_name` | `plugins/recruitment/lang/en_GB/ui.php` |
+| `plugins/recruitment/resources/views/embed/success.blade.php` | 1 | `blade.attribute.title` | $form->name | `recruitment::ui.success.form_name` | `plugins/recruitment/lang/en_GB/ui.php` |
+
+**Section total:** 5
 
 <a id="plugin-consultations"></a>
 
