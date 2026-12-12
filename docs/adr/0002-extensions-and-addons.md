@@ -26,7 +26,7 @@ A feature package hosted by exactly one plugin. It depends on Core contracts and
 
 PHP lives under `App\Core\PluginExtensions` for contracts and the registry (not under `App\Core\Extensions`). Host implementations live in the host plugin, for example `Plugins\Recruitment\PluginExtensions\…`.
 
-No product Extension ships until v0.90.0. Admin catalogue and plugin detail may list planned extensions as not shipped.
+Form-set Extensions (`kind` = `form-set`) ship product forms from v0.90.0 (`recruitment.forms`, `tickets.forms`). Admin catalogue and plugin detail may still list planned extensions as not shipped.
 
 ### Add-on
 
@@ -71,6 +71,6 @@ Rejected (epic out of scope): do not replace Admin → Modules or Admin → Plug
 
 - Docs, glossary, CI synonym checks, and new code use Extension and Add-on as defined here.
 - Registries, Control centre, and catalogue land in the rest of v0.89.0 (#1092–#1098).
-- Form-builder Extensions ship in v0.90.0; this version only defines the layer and may show honest empty or “not shipped” UI.
+- Form-set Extensions (`form-set` kind) ship in v0.90.0 as product Extensions on Recruitment and Tickets; earlier milestones only defined the layer and may have shown honest empty or “not shipped” UI.
 - Stored settings keys, permission strings, and Integrations URLs are preserved unless a later issue renames them explicitly.
 - Architecture tests gain rules that an Extension must not import a second plugin or a module (#1092 / #1097).

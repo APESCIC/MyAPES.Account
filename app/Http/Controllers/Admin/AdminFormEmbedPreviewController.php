@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Core\Embed\Contracts\EmbeddableForm;
 use App\Core\Embed\EmbedPreviewToken;
 use App\Core\Embed\Middleware\ApplyEmbedFrameAncestors;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubSettingsService;
 use App\Support\Theme\EmbedTheme;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -27,7 +29,7 @@ class AdminFormEmbedPreviewController extends Controller
         abort_if($definition === null || ! $definition->embeddable, 404);
 
         $embed = $this->settings->embedForm($form);
-        abort_if($embed === null, 404);
+        abort_unless($embed instanceof Model && $embed instanceof EmbeddableForm, 404);
 
         $request->attributes->set(ApplyEmbedFrameAncestors::REQUEST_KEY, ["'self'"]);
 
@@ -46,8 +48,8 @@ class AdminFormEmbedPreviewController extends Controller
         $confirmation = $this->text($request, 'confirmation_text', $embed->confirmation_text, 2000);
         $consent = $this->text($request, 'consent_text', $embed->consent_text, 5000);
 
-        $token = EmbedPreviewToken::mint($embed->public_key);
-        $iframeSrc = route('embed.forms.preview', ['publicKey' => $embed->public_key]).'?'.http_build_query([
+        $token = EmbedPreviewToken::mint($embed->getPublicKey());
+        $iframeSrc = route('embed.forms.preview', ['publicKey' => $embed->getPublicKey()]).'?'.http_build_query([
             'preview_token' => $token,
             'theme_skin' => $skin,
             'theme_mode' => $mode,

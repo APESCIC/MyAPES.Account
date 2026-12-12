@@ -3,6 +3,8 @@
 namespace Plugins\Recruitment;
 
 use App\Core\Accounts\ClientRecords\ClientRecordType;
+use App\Core\Embed\CompositeEmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormRepository;
 use App\Core\Extensions\Navigation\PublicNavigationItem;
 use App\Core\Extensions\Navigation\PublicNavigationRegistry;
 use App\Core\Extensions\Navigation\StaffPluginNavigationItem;
@@ -17,7 +19,12 @@ use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
 use App\Core\PluginExtensions\PluginExtensionRegistry;
+use Illuminate\Support\Facades\View;
+use Plugins\Recruitment\Embed\RecruitmentEmbedFormLocator;
+use Plugins\Recruitment\Embed\RecruitmentFormRepository;
+use Plugins\Recruitment\Forms\RecruitmentFormDetailsProvider;
 use Plugins\Recruitment\Forms\RecruitmentJobApplicationFormDetailsProvider;
+use Plugins\Recruitment\Models\RecruitmentForm;
 use Plugins\Recruitment\PluginExtensions\CatalogueFixtureExtension;
 use Plugins\Recruitment\PluginExtensions\RecruitmentFormsExtension;
 use App\Core\Mail\MailCategory;
@@ -38,6 +45,14 @@ use Plugins\Recruitment\Search\ApplicationsRecordSearchProvider;
 
 class RecruitmentServiceProvider extends PluginServiceProvider
 {
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(RecruitmentEmbedFormLocator::class);
+        $this->app->singleton(RecruitmentFormRepository::class);
+    }
+
     public function boot(): void
     {
         parent::boot();
@@ -58,9 +73,28 @@ class RecruitmentServiceProvider extends PluginServiceProvider
             $this->registerForms($this->app->make(FormRegistry::class));
         });
 
+        $this->app->make(CompositeEmbedFormLocator::class)
+            ->register($this->app->make(RecruitmentEmbedFormLocator::class));
+        $this->app->make(CompositeEmbedFormRepository::class)
+            ->register($this->app->make(RecruitmentFormRepository::class));
+
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(RecruitmentJobApplicationFormDetailsProvider::class));
+            $registry->register(app(RecruitmentFormDetailsProvider::class));
         });
+
+        View::composer(
+            ['admin.forms.index', 'admin.plugins.forms'],
+            function (\Illuminate\View\View $view): void {
+                $plugin = request()->route('plugin');
+                $type = request()->query('type');
+                $show = $plugin === 'recruitment' || $type === 'recruitment';
+                $view->with('showCreateVolunteerForm', $show);
+                $view->with('openVolunteerRoles', $show
+                    ? RecruitmentRole::query()->open()->where('category', 'volunteer')->orderBy('title')->get(['id', 'title'])
+                    : collect());
+            },
+        );
 
         $this->app->afterResolving(PluginExtensionRegistry::class, static function (PluginExtensionRegistry $registry): void {
             $registry->register(
@@ -85,6 +119,33 @@ class RecruitmentServiceProvider extends PluginServiceProvider
                 ->where('created_at', '>=', now()->subDays(30))
                 ->count(),
         ));
+
+        $registry->contribute(static function (): array {
+            return RecruitmentForm::query()
+                ->with('recruitmentRole')
+                ->orderBy('name')
+                ->get()
+                ->map(static function (RecruitmentForm $form): FormDefinition {
+                    $formId = $form->id;
+
+                    return new FormDefinition(
+                        key: 'recruitment.form.'.$formId,
+                        name: $form->name,
+                        type: FormDefinition::TYPE_RECRUITMENT,
+                        ownerModule: 'apes-cic',
+                        ownerPlugin: 'recruitment',
+                        publicUrl: $form->publicUrl(),
+                        status: $form->status,
+                        submissionsUrl: route('apes-cic.recruitment.applications.index'),
+                        embeddable: true,
+                        submissionsCount: static fn (): int => RecruitmentApplication::query()
+                            ->where('recruitment_form_id', $formId)
+                            ->where('created_at', '>=', now()->subDays(30))
+                            ->count(),
+                    );
+                })
+                ->all();
+        });
     }
 
     protected function clientRecords(): array

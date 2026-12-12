@@ -11,6 +11,7 @@ use App\Core\Embed\EmbedSubmitToken;
 use App\Core\Embed\Middleware\ApplyEmbedFrameAncestors;
 use App\Core\Embed\OriginNormaliser;
 use App\Core\Embed\Support\EmbedParentOrigin;
+use App\Core\Extensions\Models\ModuleInstallation;
 use App\Http\Controllers\Controller;
 use App\Rules\NotStaffEmail;
 use App\Services\AuditLogger;
@@ -390,6 +391,15 @@ class EmbedTicketController extends Controller
 
     private function resolveForm(string $publicKey): TicketEmbedForm
     {
+        // Form-set Extensions (#1100): host plugin disabled everywhere → 404 (pause stays per-form status).
+        abort_unless(
+            ModuleInstallation::query()
+                ->where('module_key', 'tickets')
+                ->where('enabled', true)
+                ->exists(),
+            404,
+        );
+
         return TicketEmbedForm::query()->where('public_key', $publicKey)->firstOrFail();
     }
 

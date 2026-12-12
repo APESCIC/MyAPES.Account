@@ -14,6 +14,7 @@ use InvalidArgumentException;
 
 #[Fillable([
     'recruitment_role_id',
+    'recruitment_form_id',
     'user_id',
     'status',
     'statement',
@@ -115,6 +116,11 @@ class RecruitmentApplication extends Model
     public function recruitmentRole(): BelongsTo
     {
         return $this->belongsTo(RecruitmentRole::class, 'recruitment_role_id');
+    }
+
+    public function recruitmentForm(): BelongsTo
+    {
+        return $this->belongsTo(RecruitmentForm::class);
     }
 
     public function user(): BelongsTo

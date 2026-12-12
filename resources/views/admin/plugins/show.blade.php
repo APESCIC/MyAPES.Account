@@ -5,6 +5,8 @@
 @section('content')
     @php
         $pluginDef = $plugin['definition'];
+        $hasShippedFormSet = $hasShippedFormSet ?? false;
+        $formSetKind = \App\Core\PluginExtensions\PluginExtensionDefinition::KIND_FORM_SET;
         $alertLabels = [
             'disabled' => __('admin.overview.alert.disabled'),
             'incompatible' => __('admin.overview.alert.incompatible'),
@@ -29,6 +31,12 @@
             <a href="{{ route('admin.catalogue.show', ['tab' => 'plugins']) }}">{{ __('admin.catalogue.title') }}</a>
             {{ __('admin.plugins.action_separator') }}
             <a href="{{ route('admin.modules.index') }}#plugin-{{ $pluginDef->key }}">{{ __('admin.catalogue.open_plugins') }}</a>
+            @if ($hasShippedFormSet)
+                @can('forms.manage')
+                    {{ __('admin.plugins.action_separator') }}
+                    <a href="{{ route('admin.plugins.forms.index', $pluginDef->key) }}" data-plugin-manage-forms>{{ __('admin.plugins.manage_forms') }}</a>
+                @endcan
+            @endif
         </p>
     </header>
 
@@ -95,6 +103,7 @@
                     <tr>
                         <th scope="col">{{ __('admin.catalogue.extension_name') }}</th>
                         <th scope="col">{{ __('admin.catalogue.extension_status') }}</th>
+                        <th scope="col">{{ __('admin.plugins.extension_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -114,6 +123,13 @@
                                 {{ __('admin.catalogue.not_shipped_until', ['version' => $extension->notShippedUntil]) }}
                             @else
                                 {{ __('admin.catalogue.extension_planned') }}
+                            @endif
+                        </td>
+                        <td>
+                            @if ($extension->kind === $formSetKind && $extension->shipped)
+                                @can('forms.manage')
+                                    <a href="{{ route('admin.plugins.forms.index', $pluginDef->key) }}" data-extension-manage-forms="{{ $extension->key }}">{{ __('admin.plugins.manage_forms') }}</a>
+                                @endcan
                             @endif
                         </td>
                     </tr>

@@ -55,3 +55,5 @@
         'ticketServiceOptions' => $ticketServiceOptions ?? [],
     ])
 @endif
+
+@include('admin.forms.partials.recruitment-form-manage')

@@ -35,6 +35,12 @@ The labels below are the ones on the screen.
 
 **Submissions** on the same form can be filtered by **Website**.
 
+## Pause and a plugin that is turned off
+
+**Pause embedding** hides one form on every website and keeps the websites and the code. Turning the Tickets or Recruitment plugin off everywhere is different: that plugin’s forms leave the list, and their public and embed addresses show as not found. Ask an administrator if a form disappears from Admin → Forms entirely.
+
+These pages never include embed secrets. **Rotate key** is for administrators, on the Embedding tab. Copy the new code from the screen.
+
 ## For website editors
 
 1. Paste the code onto the page where the form should appear. Use the script when the site can run it, or the iframe when it cannot.

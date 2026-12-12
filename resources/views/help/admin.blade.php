@@ -66,6 +66,9 @@
 
         <section id="forms">
             <h2>{{ __('help.admin.forms.heading') }}</h2>
+            <p>{{ __('help.admin.forms.hub') }}</p>
+            <p>{{ __('help.admin.forms.extensions') }}</p>
+            <p>{{ __('help.admin.forms.host') }}</p>
             <p>{{ __('help.admin.forms.grant') }}</p>
             <p>{{ __('help.admin.forms.holder') }}</p>
             <h3 id="embedding">{{ __('help.admin.forms.embedding_heading') }}</h3>

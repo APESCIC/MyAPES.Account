@@ -34,6 +34,8 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'field border on field surface', 'foreground' => '#5a8589', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
                     ['label' => 'table heading muted on field', 'foreground' => '#40676a', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'help hint muted on base', 'foreground' => '#40676a', 'background' => '#d2f4fa', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'heading on form panel', 'foreground' => '#12262c', 'background' => '#d2f4fa', 'background_rgba' => 'rgba(255, 255, 255, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'help on form panel', 'foreground' => '#40676a', 'background' => '#d2f4fa', 'background_rgba' => 'rgba(255, 255, 255, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
             'glassy-dark' => [
@@ -52,6 +54,8 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'placeholder on field surface', 'foreground' => '#a9cbd0', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'field border on field surface', 'foreground' => '#7aa8ae', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
                     ['label' => 'calm label on menu panel', 'foreground' => '#e3f6f9', 'background' => '#0e1e23', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'heading on form panel', 'foreground' => '#e3f6f9', 'background' => '#0b1a1f', 'background_rgba' => 'rgba(18, 38, 44, 0.55)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'help on form panel', 'foreground' => '#a9cbd0', 'background' => '#0b1a1f', 'background_rgba' => 'rgba(18, 38, 44, 0.55)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
             'jungle-light' => [
@@ -70,6 +74,8 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'ink on field surface', 'foreground' => '#142218', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'placeholder on field surface', 'foreground' => '#4a6350', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'field border on field surface', 'foreground' => '#4a7a58', 'background' => '#ffffff', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
+                    ['label' => 'heading on form panel', 'foreground' => '#142218', 'background' => '#eaf5e6', 'background_rgba' => 'rgba(255, 255, 255, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'help on form panel', 'foreground' => '#4a6350', 'background' => '#eaf5e6', 'background_rgba' => 'rgba(255, 255, 255, 0.45)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
             'jungle-dark' => [
@@ -88,6 +94,8 @@ class ThemeContrastTest extends TestCase
                     ['label' => 'placeholder on field surface', 'foreground' => '#a8c4b0', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                     ['label' => 'field border on field surface', 'foreground' => '#6fa882', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_LARGE_OR_UI],
                     ['label' => 'calm label on menu panel', 'foreground' => '#eaf5e6', 'background' => '#0c1610', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'heading on form panel', 'foreground' => '#eaf5e6', 'background' => '#0c1610', 'background_rgba' => 'rgba(12, 22, 16, 0.58)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
+                    ['label' => 'help on form panel', 'foreground' => '#a8c4b0', 'background' => '#0c1610', 'background_rgba' => 'rgba(12, 22, 16, 0.58)', 'minimum' => ThemeContrast::AA_NORMAL_TEXT],
                 ],
             ],
         ];
@@ -142,6 +150,38 @@ class ThemeContrastTest extends TestCase
                 "{$variable} should remain {$hex} in workspace.css (Soft glass regression).",
             );
         }
+    }
+
+    public function test_plugin_form_surfaces_use_aa_body_placeholder_heading_and_help_tokens(): void
+    {
+        $appCss = (string) file_get_contents(base_path('resources/css/app.css'));
+
+        $this->assertMatchesRegularExpression(
+            '/h1,\s*h2,\s*h3\s*\{[^}]*color:\s*var\(--ink\)/s',
+            $appCss,
+            'Headings must use the ink token (#1105).',
+        );
+        $this->assertMatchesRegularExpression(
+            '/\.muted\s*\{[^}]*color:\s*var\(--muted\)/s',
+            $appCss,
+            'Help text must use the muted token (#1105).',
+        );
+        $this->assertMatchesRegularExpression(
+            '/input::placeholder,\s*textarea::placeholder\s*\{[^}]*color:\s*var\(--sg-field-placeholder,\s*var\(--color-sg-muted\)\)/s',
+            $appCss,
+            'Placeholders must use the field placeholder token (#1105).',
+        );
+        $this->assertMatchesRegularExpression(
+            '/\[data-recruitment-embed\]\s*\{[^}]*--sg-field-placeholder:\s*var\(--color-sg-muted\);[^}]*background:\s*var\(--color-sg-base\);[^}]*color:\s*var\(--color-sg-ink\)/s',
+            $appCss,
+            'Recruitment embeds must paint body text and placeholders with the AA theme tokens (#1105).',
+        );
+        $this->assertStringContainsString('--sg-field-surface: #0e1e23;', $appCss);
+        $this->assertStringContainsString('--sg-field-surface: #0c1610;', $appCss);
+        $this->assertStringContainsString('--sg-line-strong: #5a8589;', $appCss);
+        $this->assertStringContainsString('--sg-line-strong: #7aa8ae;', $appCss);
+        $this->assertStringContainsString('--sg-line-strong: #4a7a58;', $appCss);
+        $this->assertStringContainsString('--sg-line-strong: #6fa882;', $appCss);
     }
 
     public function test_contrast_ratio_orders_lighter_and_darker_correctly(): void

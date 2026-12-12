@@ -36,9 +36,9 @@ Machine JSON (gitignored under storage): `storage/app/lang-inventory.json`.
 | [Plugin: Pet Profiles](#plugin-pet-profiles) | 0 |
 | [Other / unclassified](#other-unclassified) | 0 |
 | **All (inventory)** | **0** |
-| Allow-listed (omitted below) | 118 |
+| Allow-listed (omitted below) | 88 |
 
-_Generated at 2026-11-29T07:46:45+00:00_
+_Generated at 2026-12-12T15:36:47+00:00_
 
 <a id="public-268"></a>
 

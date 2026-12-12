@@ -3,6 +3,10 @@
 namespace App\Core\Providers;
 
 use App\Core\Accounts\ClientRecords\ClientRecordRegistry;
+use App\Core\Embed\CompositeEmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormRepository;
+use App\Core\Embed\Contracts\EmbedFormLocator;
+use App\Core\Embed\Contracts\EmbedFormRepository;
 use App\Core\Attachments\Scanning\ClamdScanner;
 use App\Core\Attachments\Scanning\DisabledScanner;
 use App\Core\Attachments\Scanning\FakeScanner;
@@ -41,6 +45,10 @@ class CoreServiceProvider extends ServiceProvider
             $registry->defineEnablementSettings();
         });
         $this->app->singleton(PluginExtensionRegistry::class);
+        $this->app->singleton(CompositeEmbedFormRepository::class);
+        $this->app->singleton(EmbedFormRepository::class, static fn ($app): EmbedFormRepository => $app->make(CompositeEmbedFormRepository::class));
+        $this->app->singleton(CompositeEmbedFormLocator::class);
+        $this->app->singleton(EmbedFormLocator::class, static fn ($app): EmbedFormLocator => $app->make(CompositeEmbedFormLocator::class));
         $this->app->singleton(RecordSearchRegistry::class);
         $this->app->singleton(RecordSearch::class);
         $this->app->afterResolving(
