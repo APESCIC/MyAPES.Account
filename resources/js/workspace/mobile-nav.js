@@ -105,7 +105,7 @@ export const initWorkspaceMobileNav = ({ icons, createElement, onOpen } = {}) =>
             onClose: () => close(),
             initialFocus: '[data-workspace-mobile-close]',
             fallbackFocus: trigger,
-            inert: [page],
+            inert: [page, tabs],
         });
     };
 

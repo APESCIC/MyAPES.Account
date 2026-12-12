@@ -18,6 +18,7 @@
                 data-workspace-mobile-tab="{{ $top->key }}"
                 aria-controls="{{ $panelId }}"
                 aria-expanded="false"
+                aria-haspopup="dialog"
                 aria-label="{{ __('workspace.mobile.open_menu', ['menu' => $top->title()]) }}"
                 @if($activeKey === $top->key) data-active="true" @endif
             >
