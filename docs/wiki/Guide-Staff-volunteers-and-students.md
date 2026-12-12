@@ -45,7 +45,13 @@ See [[Push notifications|Push-notifications]] for unblock steps and what appears
 
 ## Managing forms
 
-If you hold **Manage forms**, open **Forms** from the staff menu or from Admin. Open a form and choose **Embedding** when that form can appear on another APES website.
+If you hold **Manage forms**, you can open forms in two places. **Forms** in the staff menu, or **Admin → Forms**, is the full list. On Recruitment or Tickets, **Manage forms** shows only the forms for that plugin. They are the same forms, not a second copy.
+
+Recruitment and Tickets each include a forms extension (a form-set Extension). Use it for that plugin’s forms, such as a volunteer application or a guest ticket form on another APES website. Public registration and external booking stay on the full Forms list. They are not part of a plugin.
+
+Pause applies to one form. It hides that form and keeps its websites and wording. Turning the plugin off hides every form that belongs to it, and those addresses then show a page not found. That is not the same as pausing a form.
+
+Open a form and choose **Embedding** when that form can appear on another APES website.
 
 Turn on **Make embeddable** and list each website under **Allowed websites** (one https address per line, no wildcards). **Save embedding**. **Pause embedding** hides the form everywhere and keeps the websites and the code.
 
