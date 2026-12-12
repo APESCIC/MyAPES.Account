@@ -432,6 +432,8 @@ return [
         'confirm_reset_defaults' => 'Confirm reset to defaults',
         'actor' => 'Actor',
         'first_party_capability_registry' => 'First-party capability registry',
+        'version_suffix' => '· v:version',
+        'action_separator' => '·',
         'admin_plugins' => 'Admin plugins',
         'each_plugin_lists_version_compatible_modules_dependencies_an' => 'Each plugin lists version, compatible modules, dependencies, and per-module enablement toggles. Settings links stay on each enablement.',
         'plugin_compatibility_and_lifecycle_registry' => 'Plugin compatibility and lifecycle registry',

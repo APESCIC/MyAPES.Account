@@ -19,7 +19,7 @@
             <h1>{{ $pluginDef->name }}</h1>
             <p class="muted">
                 <code>{{ $pluginDef->key }}</code>
-                · v{{ $plugin['manifest_version'] }}
+                {{ __('admin.plugins.version_suffix', ['version' => $plugin['manifest_version']]) }}
             </p>
             @if($pluginDef->description)
                 <p>{{ $pluginDef->description }}</p>
@@ -27,7 +27,7 @@
         </div>
         <p class="actions">
             <a href="{{ route('admin.catalogue.show', ['tab' => 'plugins']) }}">{{ __('admin.catalogue.title') }}</a>
-            ·
+            {{ __('admin.plugins.action_separator') }}
             <a href="{{ route('admin.modules.index') }}#plugin-{{ $pluginDef->key }}">{{ __('admin.catalogue.open_plugins') }}</a>
         </p>
     </header>
