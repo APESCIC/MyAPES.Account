@@ -76,6 +76,9 @@
     --sg-blur-rail: 24px;
     --sg-rail-width: 14.75rem;
     --sg-rail-inset: 1rem;
+    /* Chrome cuts (#1061); match WorkspaceBreakpoints. */
+    --sg-bp-tablet: 48rem;
+    --sg-bp-desktop: 64rem;
 
     position: relative;
     isolation: isolate;
@@ -683,7 +686,19 @@
     font-weight: 600;
 }
 
-/* Top app bar (#886) and mobile drawer (#894). */
+/*
+ * Workspace chrome breakpoints (#1061 / v0.88.0). Keep in sync with
+ * App\Support\Navigation\WorkspaceBreakpoints and docs/design/workspace-shell.md.
+ *
+ *   mobile  — below 48rem / 768 px  (phone tab bar + sheet)
+ *   tablet  — 48rem to under 64rem  (collapsible icon rail)
+ *   desktop — 64rem / 1024 px and above (mega top bar)
+ *
+ * There is no third menu cut. Rules at 40rem only adjust search-label density.
+ * Tokens: --sg-bp-tablet / --sg-bp-desktop on .workspace-shell.
+ */
+
+/* Top app bar (#886) and mobile drawer (#894); device chrome in v0.88.0. */
 .sg-app-bar {
     position: sticky;
     top: var(--sg-rail-inset);
@@ -1316,6 +1331,277 @@ html[data-theme='light'] [data-appearance-icon-dark] {
 @media (min-width: 64rem) {
     .sg-overlay[data-workspace-drawer] {
         display: none;
+    }
+}
+
+/*
+ * Device chrome (#1063 mobile tabs + sheet, #1068 tablet rail).
+ * Signed-in users hide the hamburger; guests keep the drawer below 64rem.
+ */
+.workspace-shell[data-workspace-signed-in] .sg-app-bar__menu {
+    display: none;
+}
+
+.sg-mobile-tabs {
+    display: none;
+}
+
+.sg-mobile-sheet-overlay {
+    display: none;
+}
+
+.sg-tablet-rail {
+    display: none;
+}
+
+@media (max-width: 47.99rem) {
+    .sg-mobile-tabs {
+        position: fixed;
+        inset-inline: 0;
+        bottom: 0;
+        z-index: 40;
+        display: flex;
+        align-items: stretch;
+        justify-content: space-around;
+        gap: 0.25rem;
+        min-height: calc(2.75rem + env(safe-area-inset-bottom, 0px));
+        padding: 0.35rem 0.5rem calc(0.35rem + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid var(--sg-line);
+        background: var(--sg-surface-strong);
+        backdrop-filter: blur(var(--sg-blur-rail));
+        -webkit-backdrop-filter: blur(var(--sg-blur-rail));
+        box-shadow: var(--shadow-sg-rail);
+    }
+
+    .sg-mobile-tabs__tab {
+        display: flex;
+        flex: 1 1 0;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        min-width: 0;
+        min-height: 2.75rem;
+        padding: 0.25rem 0.2rem;
+        border: 0;
+        border-radius: var(--radius-sg-field);
+        background: transparent;
+        color: var(--color-sg-muted);
+        font: inherit;
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1.1;
+        cursor: pointer;
+    }
+
+    .sg-mobile-tabs__tab[data-active='true'],
+    .sg-mobile-tabs__tab[aria-expanded='true'] {
+        color: var(--color-sg-teal);
+        background: var(--sg-hover);
+    }
+
+    .sg-mobile-tabs__tab i {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .sg-mobile-tabs__label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .workspace-shell:has([data-workspace-mobile-tabs]) .sg-content {
+        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .sg-mobile-sheet-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        background: var(--sg-overlay);
+    }
+
+    .sg-mobile-sheet-overlay[hidden] {
+        display: none;
+    }
+
+    .sg-mobile-sheet {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        max-height: min(85vh, 40rem);
+        border-radius: var(--radius-sg-card) var(--radius-sg-card) 0 0;
+        background: var(--sg-drawer-surface);
+        box-shadow: var(--shadow-sg-dialog);
+        transform: translateY(100%);
+        transition: transform 200ms ease;
+    }
+
+    .sg-mobile-sheet-overlay[data-motion][data-state='open'] .sg-mobile-sheet:not([hidden]) {
+        transform: none;
+    }
+
+    .sg-mobile-sheet__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--sg-line);
+    }
+
+    .sg-mobile-sheet__title {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--color-sg-ink);
+    }
+
+    .sg-mobile-sheet__body {
+        overflow: auto;
+        padding: 0.75rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+
+    .sg-mobile-sheet__group + .sg-mobile-sheet__group {
+        margin-top: 0.75rem;
+    }
+
+    .sg-mobile-sheet .sg-nav-link {
+        min-height: 2.75rem;
+    }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+    .sg-page {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+
+    .sg-tablet-rail {
+        position: sticky;
+        top: var(--sg-rail-inset);
+        z-index: 25;
+        display: flex;
+        flex-direction: column;
+        flex: 0 0 auto;
+        width: 14.5rem;
+        max-height: calc(100vh - (var(--sg-rail-inset) * 2));
+        margin: var(--sg-rail-inset) 0 var(--sg-rail-inset) var(--sg-rail-inset);
+        padding: 0.5rem;
+        border: 1px solid var(--sg-edge);
+        border-radius: var(--radius-sg-rail);
+        background: var(--sg-rail-surface);
+        backdrop-filter: blur(var(--sg-blur-rail));
+        -webkit-backdrop-filter: blur(var(--sg-blur-rail));
+        box-shadow: var(--shadow-sg-rail);
+        overflow: auto;
+    }
+
+    .sg-tablet-rail[data-collapsed='true'] {
+        width: 4.25rem;
+    }
+
+    .sg-tablet-rail[hidden] {
+        display: none;
+    }
+
+    .sg-tablet-rail__toolbar {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 0.35rem;
+    }
+
+    .sg-tablet-rail__icons {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .sg-tablet-rail__icon {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        width: 100%;
+        min-height: 2.75rem;
+        padding: 0.4rem 0.55rem;
+        border: 0;
+        border-radius: var(--radius-sg-field);
+        background: transparent;
+        color: var(--color-sg-muted);
+        font: inherit;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+    }
+
+    .sg-tablet-rail__icon[data-active='true'],
+    .sg-tablet-rail__icon[aria-expanded='true'] {
+        color: var(--color-sg-ink);
+        background: var(--sg-active-surface);
+        box-shadow: var(--shadow-sg-active);
+    }
+
+    .sg-tablet-rail__icon i {
+        flex-shrink: 0;
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .sg-tablet-rail[data-collapsed='true'] .sg-tablet-rail__short,
+    .sg-tablet-rail[data-collapsed='true'] .sg-tablet-rail__panels {
+        display: none;
+    }
+
+    .sg-tablet-rail__panels {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--sg-line);
+    }
+
+    .sg-tablet-rail__heading {
+        margin: 0 0 0.5rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--color-sg-ink);
+    }
+
+    .sg-tablet-rail .sg-nav-link {
+        min-height: 2.75rem;
+    }
+
+    .sg-main-column {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+@media (min-width: 64rem) {
+    /* Desktop (#1064): mega top bar only; hide phone and tablet chrome. */
+    .sg-mobile-tabs,
+    .sg-mobile-sheet-overlay,
+    .sg-tablet-rail {
+        display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sg-mobile-sheet {
+        transition: none;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .sg-mobile-tabs,
+    .sg-tablet-rail {
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: var(--sg-drawer-surface);
     }
 }
 

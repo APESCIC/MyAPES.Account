@@ -10,7 +10,9 @@
 - **Signed out:** use the links across the top of the page (Open a ticket, Bookings, Help, Public Login).
 - **Signed in:** the top app bar lists **APES CIC**, **APES Shelter and Rescue**, **APES Pet Care** and **My Account**. Organisation menus group links as For you, then Staff, then Admin when you have them. Open your **avatar** for shortcuts, Appearance (including System colour mode) and Sign out. Staff tools and Admin live under My Account.
 - **Search:** press **Ctrl K** (⌘K on Mac) or use **Search** in the top bar to jump anywhere, run quick actions, or (for staff with permission) find **People**.
-- **Phone or narrow window:** use the **menu** button for the same links in a drawer.
+- **Phone:** use the **bottom tabs** (CIC, Shelter, Pet Care, Account). Tap a tab to open that menu’s groups in a sheet.
+- **Tablet:** use the **icon rail** on the left; expand it to see the groups under each menu.
+- **Guests on a narrow window:** use the **menu** button for a drawer of the public links.
 
 ## Appearance
 

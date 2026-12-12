@@ -73,10 +73,11 @@
 </head>
 @php($isAuthPage = request()->routeIs('public.login', 'public.register', 'public.register.profile-match', 'staff.login', 'password.request', 'password.reset', 'password.confirm', 'password.forced-change.*', 'two-factor.login', 'verification.notice', 'qa.index'))
 @php($showPushSoftPrompt = auth()->check() && (request()->routeIs('dashboard') || request()->routeIs('*.tickets.show')))
-<body @class(['workspace-shell', 'is-auth-page' => $isAuthPage, 'has-mascot-dock' => $mascotTip]) @auth data-push-register data-push-sw-url="{{ route('push.service-worker') }}" data-push-destroy-url="{{ route('push.subscriptions.destroy') }}" @endauth>
+<body @class(['workspace-shell', 'is-auth-page' => $isAuthPage, 'has-mascot-dock' => $mascotTip]) @auth data-workspace-signed-in data-push-register data-push-sw-url="{{ route('push.service-worker') }}" data-push-destroy-url="{{ route('push.subscriptions.destroy') }}" @endauth>
 <a class="skip-link" href="#main-content">{{ __('public.chrome.app.blade.skip_to_main_content') }}</a>
 
 <div class="sg-page" data-workspace-page>
+    <x-workspace.tablet-rail :menu="$workspaceMenu" />
     <div class="sg-main-column">
         <x-workspace.app-bar :menu="$workspaceMenu" />
         <div class="sg-content">
@@ -191,6 +192,7 @@
 </div>
 
 <x-workspace.drawer />
+<x-workspace.mobile-nav :menu="$workspaceMenu" />
 <x-workspace.command-palette :menu="$workspaceMenu" />
 @auth
     @if(request()->routeIs('dashboard'))

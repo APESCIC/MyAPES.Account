@@ -60,7 +60,8 @@ return [
         'short' => [
             'apes-cic' => 'CIC',
             'shelter-rescue' => 'Shelter',
-            'pet-care-clinic' => 'Clinic',
+            'pet-care-clinic' => 'Pet Care',
+            'my_account' => 'Account',
         ],
     ],
 
@@ -84,6 +85,15 @@ return [
         'open' => 'Open workspace navigation',
         'close' => 'Close workspace navigation',
         'search' => 'Search pages and actions',
+        'tabs' => 'Main menus',
+        'sheet_close' => 'Close menu',
+        'open_menu' => 'Open :menu menu',
+    ],
+
+    'tablet' => [
+        'rail' => 'Main menus',
+        'expand' => 'Expand menu rail',
+        'collapse' => 'Collapse menu rail',
     ],
 
     'header' => [
