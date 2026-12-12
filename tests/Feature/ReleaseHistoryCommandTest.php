@@ -323,12 +323,12 @@ class ReleaseHistoryCommandTest extends TestCase
         );
         $currentText = strtolower(json_encode($current, JSON_THROW_ON_ERROR));
         foreach ([
-            'mobile',
-            'tablet',
-            'bottom tab',
-            'icon rail',
-            'pull request #1137',
-            'issue #1049',
+            'control centre',
+            'catalogue',
+            'extensions',
+            'add-ons',
+            'pull request #1138',
+            'issue #1090',
         ] as $requiredReleaseText) {
             $this->assertStringContainsString($requiredReleaseText, $currentText);
         }
