@@ -37,6 +37,8 @@ import {
     Menu,
     MessagesSquare,
     Moon,
+    PanelLeftClose,
+    PanelLeftOpen,
     PawPrint,
     Plus,
     Puzzle,
@@ -67,6 +69,8 @@ import { initClientsDirectory } from './workspace/clients-directory.js';
 import { initCommandPalette } from './workspace/command-palette.js';
 import { initWorkspaceDrawer } from './workspace/drawer.js';
 import { initWorkspaceMegaMenu, initWorkspaceUserMenu } from './workspace/mega-menu.js';
+import { initWorkspaceMobileNav } from './workspace/mobile-nav.js';
+import { initWorkspaceTabletRail } from './workspace/tablet-rail.js';
 import { initFileUploads } from './workspace/file-upload.js';
 import { initFormActions } from './workspace/form-actions.js';
 import { initGuidedTour } from './workspace/guided-tour.js';
@@ -113,6 +117,8 @@ const icons = {
     Menu,
     MessagesSquare,
     Moon,
+    PanelLeftClose,
+    PanelLeftOpen,
     PawPrint,
     Plus,
     Puzzle,
@@ -152,12 +158,21 @@ initRichTextEditors();
 const drawer = initWorkspaceDrawer({
     onOpen: () => applyAppearance(readAppearanceFromDocument()),
 });
+const mobileNav = initWorkspaceMobileNav({
+    icons,
+    createElement,
+    onOpen: () => applyAppearance(readAppearanceFromDocument()),
+});
+initWorkspaceTabletRail({ icons, createElement });
 initWorkspaceMegaMenu();
 initWorkspaceUserMenu();
 initCommandPalette({
     icons,
     createElement,
-    beforeOpen: () => drawer.close({ restoreFocus: false }),
+    beforeOpen: () => {
+        drawer.close({ restoreFocus: false });
+        mobileNav.close({ restoreFocus: false });
+    },
 });
 initClientsDirectory();
 initGuidedTour();

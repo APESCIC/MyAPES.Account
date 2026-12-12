@@ -64,7 +64,8 @@ export const initWorkspaceDrawer = ({ onOpen } = {}) => {
     };
 
     const open = () => {
-        if (release !== null || desktop.matches) {
+        // Signed-in mobile/tablet chrome replaces the drawer (#1063 / #1068).
+        if (release !== null || desktop.matches || document.body.hasAttribute('data-workspace-signed-in')) {
             return;
         }
 

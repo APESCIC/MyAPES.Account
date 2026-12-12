@@ -33,6 +33,27 @@ final readonly class MegaMenuTopItem
     }
 
     /**
+     * Compact tab / rail label for phone and tablet chrome (#1063).
+     */
+    public function shortLabel(): string
+    {
+        if (str_starts_with($this->key, 'module.')) {
+            $slug = substr($this->key, strlen('module.'));
+            $translation = __('workspace.nav.short.'.$slug);
+
+            if ($translation !== 'workspace.nav.short.'.$slug) {
+                return $translation;
+            }
+        }
+
+        if ($this->key === 'account.my') {
+            return __('workspace.nav.short.my_account');
+        }
+
+        return $this->label;
+    }
+
+    /**
      * @return list<NavItem>
      */
     public function items(): array

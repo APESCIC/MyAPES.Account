@@ -40,7 +40,7 @@
         <x-workspace.panel-switch :menu="$menu" class="sg-app-bar__switch" />
     @endif
 
-    <nav class="sg-app-bar__nav" aria-label="{{ __('workspace.nav.top_bar') }}" data-workspace-app-nav>
+    <nav class="sg-app-bar__nav" aria-label="{{ __('workspace.nav.top_bar') }}" data-workspace-app-nav data-workspace-chrome="desktop">
         @if($menu->user === null)
             <ul class="sg-app-bar__links">
                 @foreach($menu->simpleLinks as $link)
