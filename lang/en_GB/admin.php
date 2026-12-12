@@ -1869,8 +1869,6 @@ return [
             'plugins' => [
                 'plugins',
                 'modules',
-                'add-ons',
-                'addons',
                 'features',
                 'registry',
                 'plugin settings',
@@ -1882,6 +1880,16 @@ return [
                 'shipped',
                 'code not shipped',
                 'incompatible',
+            ],
+            'catalogue' => [
+                'catalogue',
+                'control centre',
+                'extensions',
+                'add-ons',
+                'addons',
+                'integrations',
+                'core',
+                'packages',
             ],
             'emails' => [
                 'emails',

@@ -5,12 +5,12 @@
 **Audience:** admins  
 **Purpose:** Admin menu sections — People, Security, Modules, Communication and System.
 
-## Menu sections (v0.80.0)
+## Menu sections (v0.89.0)
 
-- **Overview** — account, service and plugin numbers.
+- **Control centre** — account, service and plugin numbers, plus health for mail, sign-in and packages (same `/admin` URL as the former Overview).
 - **People** — Public Accounts, Public Profiles (profile-only), Staff Accounts. Access moved out of People into Security. Public Profiles include **Match suggestions** for partial registration matches, plus link/unlink on the hub (v0.81.0). See [[Profile matching and account linking|Profile-matching-and-account-linking]].
 - **Security** — Overview (2FA / passkey / suspension counts and recent events), Audit log (filter and export), Access (groups, roles, permissions), Keys and secrets, Sign-in policy. Links to API clients and Webhooks (those pages stay under Settings).
-- **Modules** — Modules, Plugins, Versions.
+- **Modules** — Modules, Plugins, Catalogue (Core, Modules, Plugins, Extensions, Add-ons), Versions. An **Add-on** is an installable integration, not a Plugin. Extensions hosted by a plugin (for example Recruitment forms) ship from v0.90.0.
 - **Communication** — Email Templates, Email import.
 - **Forms** — every in-app and embed form in one list ([[Forms]]).
 - **System** — Settings (General, Integrations, Push, API clients, Webhooks, API docs — no Keys tab), Maintenance.

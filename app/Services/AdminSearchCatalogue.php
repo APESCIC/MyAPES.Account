@@ -208,7 +208,7 @@ final class AdminSearchCatalogue
                 'label' => __('admin.nav.catalogue'),
                 'description' => __('admin.catalogue.intro'),
                 'url' => route('admin.catalogue.show'),
-                'keywords_key' => 'admin.search.keywords.plugins',
+                'keywords_key' => 'admin.search.keywords.catalogue',
                 'abilities' => ['admin.modules.view'],
             ],
             [
