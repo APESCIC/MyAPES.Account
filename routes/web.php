@@ -9,6 +9,7 @@ use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminAddonController;
 use App\Http\Controllers\Admin\AdminApiClientController;
+use App\Http\Controllers\Admin\AdminCatalogueController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
 use App\Http\Controllers\Admin\AdminFormEmbeddingController;
@@ -27,10 +28,9 @@ use App\Http\Controllers\Admin\AdminKeysAndSecretsController;
 use App\Http\Controllers\Admin\AdminLocalRepliesController;
 use App\Http\Controllers\Admin\AdminMaintenanceController;
 use App\Http\Controllers\Admin\AdminManagedListController;
-use App\Http\Controllers\Admin\AdminCatalogueController;
 use App\Http\Controllers\Admin\AdminModuleController;
-use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Controllers\Admin\AdminOrganisationModuleController;
+use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Controllers\Admin\AdminPushNotificationsController;
 use App\Http\Controllers\Admin\AdminSecurityController;
 use App\Http\Controllers\Admin\AdminSettingsController;
@@ -937,6 +937,10 @@ Route::middleware([
                 ->middleware('can:admin.modules.view')
                 ->name('catalogue.show');
 
+            Route::get('/plugins/{plugin}/forms', [AdminPluginController::class, 'forms'])
+                ->middleware('can:forms.manage')
+                ->where('plugin', '[a-z0-9-]+')
+                ->name('plugins.forms.index');
             Route::get('/plugins/{plugin}', [AdminPluginController::class, 'show'])
                 ->middleware('can:admin.modules.view')
                 ->where('plugin', '[a-z0-9-]+')

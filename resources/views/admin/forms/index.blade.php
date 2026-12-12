@@ -56,56 +56,7 @@
 
     <section class="panel" aria-labelledby="forms-results-heading">
         <h2 id="forms-results-heading">{{ __('admin.forms.results') }}</h2>
-        @if ($forms->isEmpty())
-            <p class="muted">{{ __('admin.forms.empty') }}</p>
-        @else
-            <table class="data-table" data-forms-table>
-                <thead>
-                    <tr>
-                        <th scope="col">{{ __('admin.forms.columns.form') }}</th>
-                        <th scope="col">{{ __('admin.forms.columns.type') }}</th>
-                        <th scope="col">{{ __('admin.forms.columns.owner') }}</th>
-                        <th scope="col">{{ __('admin.forms.columns.status') }}</th>
-                        <th scope="col">{{ __('admin.forms.columns.embedding') }}</th>
-                        <th scope="col">{{ __('admin.forms.columns.submissions') }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($forms as $form)
-                        @php
-                            $owner = $form->ownerModule ?? $form->ownerPlugin ?? __('admin.forms.owner_core');
-                            $count = $form->submissionsInLast30Days();
-                            $embeddingLabel = $form->external
-                                ? __('admin.forms.embedding.external')
-                                : ($form->embeddable ? __('admin.forms.embedding.yes') : __('admin.forms.embedding.no'));
-                        @endphp
-                        <tr>
-                            <td>
-                                <a href="{{ route('admin.forms.show', $form->key) }}">{{ $form->name }}</a>
-                                @if ($form->publicUrl)
-                                    <div class="muted"><a href="{{ $form->publicUrl }}" target="_blank" rel="noopener">{{ $form->publicUrl }}</a></div>
-                                @endif
-                            </td>
-                            <td>{{ __("admin.forms.types.{$form->type}") }}</td>
-                            <td>{{ $owner }}</td>
-                            <td>{{ __("admin.forms.statuses.{$form->status}") }}</td>
-                            <td>{{ $embeddingLabel }}</td>
-                            <td>
-                                @if ($form->external)
-                                    —
-                                @elseif ($form->submissionsUrl !== null && $count !== null)
-                                    <a href="{{ $form->submissionsUrl }}">{{ $count }}</a>
-                                @elseif ($count !== null)
-                                    {{ $count }}
-                                @else
-                                    —
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        @endif
+        @include('admin.forms.partials.table', ['forms' => $forms, 'showOwner' => true])
     </section>
     </div>
 @endsection

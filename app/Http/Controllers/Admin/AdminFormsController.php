@@ -7,6 +7,7 @@ use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubAuthorization;
 use App\Services\Admin\FormHubHistoryService;
+use App\Services\Admin\FormHubListService;
 use App\Services\Admin\FormHubPresenter;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -22,6 +23,7 @@ class AdminFormsController extends Controller
 {
     public function __construct(
         private readonly FormHubAuthorization $formsAccess,
+        private readonly FormHubListService $list,
     ) {}
 
     public function index(Request $request, FormRegistry $registry): View
@@ -34,55 +36,7 @@ class AdminFormsController extends Controller
             'embedding' => ['nullable', 'string', 'in:yes,no,external'],
         ]);
 
-        $canSeeDrafts = $this->formsAccess->canUseFullFormsAdmin($request->user());
-
-        $forms = collect($registry->all())
-            ->filter(static function (FormDefinition $form) use ($filters, $canSeeDrafts): bool {
-                if ($form->status === FormDefinition::STATUS_DRAFT && ! $canSeeDrafts) {
-                    return false;
-                }
-                $q = trim((string) ($filters['q'] ?? ''));
-                if ($q !== '' && ! str_contains(mb_strtolower($form->name), mb_strtolower($q))
-                    && ! str_contains(mb_strtolower($form->key), mb_strtolower($q))) {
-                    return false;
-                }
-
-                if (($filters['type'] ?? '') !== '' && $form->type !== $filters['type']) {
-                    return false;
-                }
-
-                if (($filters['module'] ?? '') !== '') {
-                    $owner = $form->ownerModule ?? $form->ownerPlugin ?? 'core';
-                    if ($owner !== $filters['module']) {
-                        return false;
-                    }
-                }
-
-                if (($filters['status'] ?? '') !== '' && $form->status !== $filters['status']) {
-                    return false;
-                }
-
-                $embedding = $filters['embedding'] ?? '';
-                if ($embedding === 'yes' && ! $form->embeddable) {
-                    return false;
-                }
-                if ($embedding === 'no' && ($form->embeddable || $form->external)) {
-                    return false;
-                }
-                if ($embedding === 'external' && ! $form->external) {
-                    return false;
-                }
-
-                return true;
-            })
-            ->values();
-
-        $modules = collect($registry->all())
-            ->map(static fn (FormDefinition $form): string => $form->ownerModule ?? $form->ownerPlugin ?? 'core')
-            ->unique()
-            ->sort()
-            ->values()
-            ->all();
+        $forms = $this->list->filtered($registry, $request->user(), $filters);
 
         return view('admin.forms.index', [
             'forms' => $forms,
@@ -104,7 +58,7 @@ class AdminFormsController extends Controller
                 FormDefinition::STATUS_PAUSED,
                 FormDefinition::STATUS_DRAFT,
             ],
-            'modules' => $modules,
+            'modules' => $this->list->ownerLabels($registry),
         ]);
     }
 
