@@ -16,7 +16,10 @@ use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
+use App\Core\PluginExtensions\PluginExtensionRegistry;
 use Plugins\Recruitment\Forms\RecruitmentJobApplicationFormDetailsProvider;
+use Plugins\Recruitment\PluginExtensions\CatalogueFixtureExtension;
+use Plugins\Recruitment\PluginExtensions\RecruitmentFormsExtension;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
 use App\Core\Search\RecordSearchRegistry;
@@ -57,6 +60,13 @@ class RecruitmentServiceProvider extends PluginServiceProvider
 
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(RecruitmentJobApplicationFormDetailsProvider::class));
+        });
+
+        $this->app->afterResolving(PluginExtensionRegistry::class, static function (PluginExtensionRegistry $registry): void {
+            $registry->register(
+                CatalogueFixtureExtension::definition(),
+                RecruitmentFormsExtension::definition(),
+            );
         });
     }
 

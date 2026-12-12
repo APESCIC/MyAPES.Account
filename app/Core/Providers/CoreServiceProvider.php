@@ -12,8 +12,10 @@ use App\Core\Forms\CoreFormRegistrations;
 use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
 use App\Core\Forms\Providers\CoreRegisterFormDetailsProvider;
+use App\Core\Addons\AddonRegistry;
 use App\Core\Integrations\CoreIntegrations;
 use App\Core\Integrations\IntegrationRegistry;
+use App\Core\PluginExtensions\PluginExtensionRegistry;
 use App\Core\Search\Providers\UsersRecordSearchProvider;
 use App\Core\Search\RecordSearch;
 use App\Core\Search\RecordSearchRegistry;
@@ -34,6 +36,11 @@ class CoreServiceProvider extends ServiceProvider
         });
         $this->app->singleton(IntegrationRegistry::class);
         $this->app->afterResolving(IntegrationRegistry::class, static fn (IntegrationRegistry $registry) => $registry->register(...CoreIntegrations::all()));
+        $this->app->singleton(AddonRegistry::class);
+        $this->app->afterResolving(AddonRegistry::class, static function (AddonRegistry $registry): void {
+            $registry->defineEnablementSettings();
+        });
+        $this->app->singleton(PluginExtensionRegistry::class);
         $this->app->singleton(RecordSearchRegistry::class);
         $this->app->singleton(RecordSearch::class);
         $this->app->afterResolving(
