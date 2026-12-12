@@ -1,0 +1,55 @@
+{
+    "version": "0.88.0",
+    "date": "2026-12-12",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Separate mobile and tablet menus",
+    "summary": "Phones, tablets and desktops each get navigation chrome that fits the device, while keeping the same four menus and destinations as v0.87.0.",
+    "changes": [
+        "Documented chrome breakpoints: mobile below 48rem, tablet from 48rem to under 64rem, desktop from 64rem.",
+        "Phones show a bottom tab bar for APES CIC, Shelter, Pet Care and Account, with a sheet for each menu’s groups.",
+        "Tablets show a collapsible icon rail of the four menus; expand and collapse lasts for the session.",
+        "Desktop keeps the four-menu mega top bar from the same registry, with no hamburger.",
+        "Focus trap, Escape, named icon controls, and reduced motion or transparency match the existing drawer and palette.",
+        "PHPUnit asserts the three chrome cuts; shell docs, wiki and Help describe tabs, rail and desktop bar."
+    ],
+    "affected_areas": [
+        "Signed-in phone bottom tabs and menu sheet",
+        "Signed-in tablet icon rail",
+        "Desktop top app bar",
+        "Workspace shell CSS and breakpoints",
+        "Workspace shell docs, wiki User guides and Help"
+    ],
+    "categories": [
+        "added",
+        "changed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new backwards-compatible mobile and tablet navigation chrome without changing destinations or permissions.",
+    "validation": [
+        "PHPUnit WorkspaceDeviceChromeTest and WorkspaceShellTest on the milestone branch",
+        "Herd QA at https://myapes-account.test for Public Account, Staff and Administrator at 390, 768 and 1280 px",
+        "Keyboard-only Staff checks at 390 and 768 px",
+        "composer milestone:bump -- v0.88.0 --check and myapes:changelog-validate"
+    ],
+    "known_limitations": [
+        "Guests on narrow screens still use the drawer for public links; device chrome is for signed-in four-menu navigation."
+    ],
+    "rollback": "Redeploy the previous release tag v0.87.0. No database migrations in this release.",
+    "provenance": "Milestone v0.88.0 / epic #1049; leaves #1061, #1063, #1068, #1064, #1066, #1065, #1067; merge PR #1137.",
+    "references": [
+        {
+            "label": "Issue #1049",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1049"
+        },
+        {
+            "label": "Pull request #1137",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1137"
+        }
+    ],
+    "slug": "release-v0-88-0",
+    "previous_version": "0.87.0"
+}
