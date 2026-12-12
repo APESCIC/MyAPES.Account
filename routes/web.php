@@ -7,6 +7,7 @@ use App\Http\Controllers\AccountPrivacyController;
 use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\AccountSettingsController;
 use App\Http\Controllers\Admin\AdminAccessController;
+use App\Http\Controllers\Admin\AdminAddonController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
@@ -949,6 +950,12 @@ Route::middleware([
             Route::put('/modules/{subCoreKey}/{moduleKey}/settings', [AdminModuleController::class, 'updateSettings'])
                 ->middleware('can:admin.modules.manage')
                 ->name('modules.settings.update');
+            Route::post('/addons/{addon}/enable', [AdminAddonController::class, 'enable'])
+                ->middleware('can:admin.addons.manage')
+                ->name('addons.enable');
+            Route::post('/addons/{addon}/disable', [AdminAddonController::class, 'disable'])
+                ->middleware('can:admin.addons.manage')
+                ->name('addons.disable');
             Route::get('/versions', AdminVersionController::class)
                 ->middleware('can:admin.modules.view')
                 ->name('versions.index');
