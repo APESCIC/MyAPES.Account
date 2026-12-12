@@ -51,34 +51,36 @@
         </p>
 
         @if($showTechnicalExtras && isset($dashboard['control_centre']['items']))
-            <div class="panel panel-flat" role="region" aria-labelledby="control-centre-health-heading">
-                <h2 id="control-centre-health-heading">{{ __('admin.control_centre.health_heading') }}</h2>
-                <table data-table="control-centre-health">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ __('admin.control_centre.health_heading') }}</th>
-                            <th scope="col">{{ __('admin.control_centre.status_column') }}</th>
-                            <th scope="col"></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    @foreach($dashboard['control_centre']['items'] as $item)
-                        @php
-                            $healthLink = match ($item['id']) {
-                                'mail' => __('admin.control_centre.link_mail'),
-                                'sign_in' => __('admin.control_centre.link_sign_in'),
-                                'packages' => __('admin.control_centre.link_packages'),
-                                default => __('admin.catalogue.open_settings'),
-                            };
-                        @endphp
-                        <tr data-health-item="{{ $item['id'] }}" data-health-status="{{ $item['status'] }}">
-                            <th scope="row">{{ $item['label'] }}</th>
-                            <td>{{ $item['status_label'] }}</td>
-                            <td class="actions"><a href="{{ $item['url'] }}">{{ $healthLink }}</a></td>
-                        </tr>
-                    @endforeach
-                    </tbody>
-                </table>
+            <div class="stack">
+                <div class="panel panel-flat" role="region" aria-labelledby="control-centre-health-heading">
+                    <h2 id="control-centre-health-heading">{{ __('admin.control_centre.health_heading') }}</h2>
+                    <table data-table="control-centre-health">
+                        <thead>
+                            <tr>
+                                <th scope="col">{{ __('admin.control_centre.health_heading') }}</th>
+                                <th scope="col">{{ __('admin.control_centre.status_column') }}</th>
+                                <th scope="col"></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($dashboard['control_centre']['items'] as $item)
+                            @php
+                                $healthLink = match ($item['id']) {
+                                    'mail' => __('admin.control_centre.link_mail'),
+                                    'sign_in' => __('admin.control_centre.link_sign_in'),
+                                    'packages' => __('admin.control_centre.link_packages'),
+                                    default => __('admin.catalogue.open_settings'),
+                                };
+                            @endphp
+                            <tr data-health-item="{{ $item['id'] }}" data-health-status="{{ $item['status'] }}">
+                                <th scope="row">{{ $item['label'] }}</th>
+                                <td>{{ $item['status_label'] }}</td>
+                                <td class="actions"><a href="{{ $item['url'] }}">{{ $healthLink }}</a></td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
         @endif
 
@@ -88,7 +90,7 @@
                 @foreach($ranges as $option)
                     <label>
                         <input type="radio" name="range" value="{{ $option }}" @checked($range === $option) data-auto-submit>
-                        Last {{ $option }} days
+                        {{ __('admin.overview.last_n_days', ['count' => $option]) }}
                     </label>
                 @endforeach
                 <button type="submit">{{ __('admin.overview.update_range') }}</button>

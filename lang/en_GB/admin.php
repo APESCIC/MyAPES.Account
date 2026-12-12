@@ -175,6 +175,7 @@ return [
         'manage_staff' => 'Manage staff accounts',
         'unassigned' => 'Unassigned',
         'last_days' => 'Last days',
+        'last_n_days' => 'Last :count days',
         'suspended' => 'Suspended',
         'accounts' => 'Accounts',
         'created' => 'Created',
