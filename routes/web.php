@@ -27,7 +27,9 @@ use App\Http\Controllers\Admin\AdminKeysAndSecretsController;
 use App\Http\Controllers\Admin\AdminLocalRepliesController;
 use App\Http\Controllers\Admin\AdminMaintenanceController;
 use App\Http\Controllers\Admin\AdminManagedListController;
+use App\Http\Controllers\Admin\AdminCatalogueController;
 use App\Http\Controllers\Admin\AdminModuleController;
+use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Controllers\Admin\AdminOrganisationModuleController;
 use App\Http\Controllers\Admin\AdminPushNotificationsController;
 use App\Http\Controllers\Admin\AdminSecurityController;
@@ -930,6 +932,15 @@ Route::middleware([
             Route::post('/users/{user}/resend-verification', [AdminEmailController::class, 'resendVerification'])
                 ->middleware('can:admin.users.manage')
                 ->name('users.resend-verification');
+
+            Route::get('/catalogue', [AdminCatalogueController::class, 'show'])
+                ->middleware('can:admin.modules.view')
+                ->name('catalogue.show');
+
+            Route::get('/plugins/{plugin}', [AdminPluginController::class, 'show'])
+                ->middleware('can:admin.modules.view')
+                ->where('plugin', '[a-z0-9-]+')
+                ->name('plugins.show');
 
             Route::get('/organisation-modules', [AdminOrganisationModuleController::class, 'index'])
                 ->middleware('can:admin.modules.view')

@@ -204,6 +204,14 @@ final class AdminSearchCatalogue
                 'abilities' => ['admin.modules.view'],
             ],
             [
+                'id' => 'admin.catalogue',
+                'label' => __('admin.nav.catalogue'),
+                'description' => __('admin.catalogue.intro'),
+                'url' => route('admin.catalogue.show'),
+                'keywords_key' => 'admin.search.keywords.plugins',
+                'abilities' => ['admin.modules.view'],
+            ],
+            [
                 'id' => 'admin.plugins',
                 'label' => __('admin.nav.plugins'),
                 'description' => __('admin.search.sections.plugins'),

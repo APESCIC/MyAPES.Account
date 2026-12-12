@@ -470,7 +470,7 @@ final class WorkspaceNavigation
 
         $definitions = [
             'overview' => [
-                ['admin.overview', __('admin.nav.overview'), route('admin.index'), 'layout-dashboard', ['admin.analytics.view'], ['admin.index']],
+                ['admin.overview', __('admin.nav.control_centre'), route('admin.index'), 'layout-dashboard', ['admin.analytics.view'], ['admin.index']],
             ],
             'people' => [
                 ['admin.users', __('terms.public_accounts'), route('admin.public-accounts.index'), 'user-round', ['admin.users.view'], ['admin.public-accounts.*', 'admin.users.*']],
@@ -486,6 +486,7 @@ final class WorkspaceNavigation
             ],
             'modules' => [
                 ['admin.modules', __('admin.nav.modules'), route('admin.organisation-modules.index'), 'building-2', ['admin.modules.view'], ['admin.organisation-modules.*']],
+                ['admin.catalogue', __('admin.nav.catalogue'), route('admin.catalogue.show'), 'library', ['admin.modules.view'], ['admin.catalogue.*']],
                 ['admin.plugins', __('admin.nav.plugins'), route('admin.modules.index'), 'puzzle', ['admin.modules.view'], ['admin.modules.*']],
                 ['admin.versions', __('admin.nav.versions'), route('admin.versions.index'), 'scroll-text', ['admin.modules.view'], ['admin.versions.*']],
             ],
