@@ -20,6 +20,12 @@ class TerminologyGlossaryTest extends TestCase
         $this->assertNull(config('glossary.canonical.platform_name'));
         $this->assertSame('Plugin', trans_choice('terms.plugin', 1));
         $this->assertSame('Plugins', trans_choice('terms.plugin', 2));
+        $this->assertSame('Extension', trans_choice('terms.extension', 1));
+        $this->assertSame('Extensions', trans_choice('terms.extension', 2));
+        $this->assertSame('Add-on', trans_choice('terms.addon', 1));
+        $this->assertSame('Add-ons', trans_choice('terms.addon', 2));
+        $this->assertSame('Control centre', __('terms.control_centre'));
+        $this->assertSame('Catalogue', __('terms.catalogue'));
         $this->assertSame('Public Account', trans_choice('terms.public_account', 1));
         $this->assertSame('Public Accounts', trans_choice('terms.public_account', 2));
         $this->assertSame('Staff Account', trans_choice('terms.staff_account', 1));
@@ -119,6 +125,30 @@ class TerminologyGlossaryTest extends TestCase
 
         $this->assertSame('terms.app_name', config('glossary.canonical.app_name'));
         $this->assertSame('terms.recruitment_role', config('glossary.canonical.recruitment_role'));
+        $this->assertSame('terms.extension', config('glossary.canonical.extension'));
+        $this->assertSame('terms.addon', config('glossary.canonical.addon'));
+        $this->assertSame('terms.control_centre', config('glossary.canonical.control_centre'));
+        $this->assertSame('terms.catalogue', config('glossary.canonical.catalogue'));
+        $this->assertContains('add-on as plugin', $patterns);
+    }
+
+    public function test_architecture_and_glossary_agree_on_five_layers(): void
+    {
+        $architecture = file_get_contents(base_path('docs/architecture.md'));
+        $glossary = file_get_contents(base_path('docs/glossary.md'));
+        $adr = file_get_contents(base_path('docs/adr/0002-extensions-and-addons.md'));
+
+        $this->assertIsString($architecture);
+        $this->assertIsString($glossary);
+        $this->assertIsString($adr);
+        $this->assertStringContainsString('Core > Modules > Plugins > Extensions > Add-ons', $architecture);
+        $this->assertStringContainsString('ADR 0002', $architecture);
+        $this->assertStringContainsString('App\\Core\\PluginExtensions', $architecture);
+        $this->assertStringContainsString('App\\Core\\Addons', $architecture);
+        $this->assertStringContainsString('| Extension |', $glossary);
+        $this->assertStringContainsString('| Add-on |', $glossary);
+        $this->assertStringContainsString('Do nothing', $adr);
+        $this->assertStringContainsString('Alternatives considered', $adr);
     }
 
     public function test_admin_primary_nav_already_avoids_super_admin_door(): void

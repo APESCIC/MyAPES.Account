@@ -1,10 +1,10 @@
 # Architecture
 
-MyAPES Account is three layers: **Core > Modules > Plugins**.
+MyAPES Account is five layers: **Core > Modules > Plugins > Extensions > Add-ons**.
 
-The decision, the alternatives, and the migration strategy are in [ADR 0001](adr/0001-core-modules-plugins.md). This page is the map later work builds against. The file-by-file inventory is [architecture-inventory.md](architecture-inventory.md) ([#280](https://github.com/APESCIC/MyAPES-Account/issues/280)).
+The three foundation layers are in [ADR 0001](adr/0001-core-modules-plugins.md). Extensions and Add-ons are in [ADR 0002](adr/0002-extensions-and-addons.md). This page is the map later work builds against. The file-by-file inventory is [architecture-inventory.md](architecture-inventory.md) ([#280](https://github.com/APESCIC/MyAPES-Account/issues/280)).
 
-Nothing in those docs moves code. Routes, permissions, migrations, and URLs stay as they are until a later child of [#278](https://github.com/APESCIC/MyAPES-Account/issues/278) says otherwise.
+Routes, permissions, migrations, and URLs stay as they are until a later child says otherwise. Add-on settings keep today’s `integration_{key}` groups.
 
 ## Layers
 
@@ -47,6 +47,14 @@ Reusable features. A module enables a plugin; the plugin does not belong to one 
 | Consultations | `consultations` | Pet Care Clinic only. Depends on Pet Profiles. |
 | Pet Profiles | `pet-profiles` | Pet Care Clinic and Shelter and Rescue. URL segment is `/pets`. |
 
+### Extensions
+
+Features hosted by exactly one plugin. Contracts and the registry live in `App\Core\PluginExtensions` (not `App\Core\Extensions`, which is the module/plugin platform package machinery). Host code lives under the host plugin, for example `Plugins\Recruitment\PluginExtensions\…`. An extension must not import a second plugin or a module. When the host plugin is disabled everywhere, its extensions are hidden. No product Extension ships until v0.90.0 (per-plugin forms); Admin may list planned ones as not shipped.
+
+### Add-ons
+
+Installable integrations (settings, health tester, enablement). Contracts and the registry live in `App\Core\Addons`. Today’s Integrations (`IntegrationRegistry`, TinyMCE, reCAPTCHA) are the first Add-ons. Stored settings keys and Admin Integrations URLs stay. Add-ons are not Plugins.
+
 ## Dependency rules
 
 [#294](https://github.com/APESCIC/MyAPES-Account/issues/294) enforces these in CI via `tests/Architecture/StructureArchitectureHardFailTest` (hard-fail). Fixture proofs live in `StructureArchitectureRuleFixturesTest`. Scanner: `App\Support\ArchitectureDependencyScanner` (hand-rolled PHPUnit — no Pest/`phpat`).
@@ -57,6 +65,8 @@ Reusable features. A module enables a plugin; the plugin does not belong to one 
 4. A module does not import another module.
 5. A plugin receives the current module as context (slug, route prefix, settings). It does not hard-code a module slug to reach that module's internals.
 6. Legacy feature controller folders (`app/Http/Controllers/{ApesCic,Shelter,PetCare}`) and `app/Modules/{Activity,Analytics,Attention,Detectors,Summaries}` stay empty of PHP.
+7. An Extension depends on Core and its host plugin only. It must not import a second plugin or a module ([ADR 0002](adr/0002-extensions-and-addons.md)).
+8. An Add-on depends on Core only. It must not import a Module, Plugin, or Extension namespace.
 
 See [docs/developer-guide.md](developer-guide.md) for `make:module` / `make:plugin`.
 
@@ -80,9 +90,13 @@ UI wording lives in [glossary.md](glossary.md) and `lang/en_GB/terms.php` ([#267
 | --- | --- | --- |
 | Core | The platform layer above | — |
 | Module | An organisation area | sub-core, service area, Service (when it means the area) |
-| Plugin | A reusable feature | module, module type (when it means a feature) |
+| Plugin | A reusable feature | module, module type (when it means a feature); “add-on” when it means a Plugin |
+| Extension | Feature hosted by one plugin | Calling a Plugin or Add-on an Extension |
+| Add-on | Installable integration | Using “add-on” as the primary label for a Plugin |
 | Plugin enablement | One module with one plugin switched on | module instance |
 | Plugin settings | Per-enablement settings edited from Admin → Plugins | module settings |
+| Control centre | Admin overview at `/admin` | A second admin home |
+| Catalogue | Five-tab package list (Core … Add-ons) | Replacing Modules or Plugins indexes |
 
 Do not call an Access job role, or Spatie's `Role`, a recruitment role. Do not call a recruitment vacancy a job role. `RecruitmentRole` is the vacancy.
 

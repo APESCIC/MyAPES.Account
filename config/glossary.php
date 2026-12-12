@@ -20,6 +20,10 @@ return [
         'core' => 'terms.core',
         'module' => 'terms.module',
         'plugin' => 'terms.plugin',
+        'extension' => 'terms.extension',
+        'addon' => 'terms.addon',
+        'control_centre' => 'terms.control_centre',
+        'catalogue' => 'terms.catalogue',
         'admin' => 'terms.admin',
         'public_account' => 'terms.public_account',
         'staff_account' => 'terms.staff_account',
@@ -93,6 +97,12 @@ return [
             'canonical' => 'Plugin',
             'contexts' => ['nav', 'public_ui', 'admin_ui'],
             'notes' => 'Reusable feature is Plugin.',
+        ],
+        [
+            'pattern' => 'add-on as plugin',
+            'canonical' => 'Plugin',
+            'contexts' => ['nav', 'public_ui', 'admin_ui', 'docs'],
+            'notes' => 'v0.89.0 (ADR 0002): Add-on means an installable integration, not a Plugin. Do not label Plugins as add-ons.',
         ],
         [
             'pattern' => 'module instance',
