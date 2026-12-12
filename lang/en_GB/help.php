@@ -60,7 +60,7 @@ return [
         ],
         'services' => [
             'heading' => 'Services and tools',
-            'body' => 'The top bar lists APES CIC, APES Shelter and Rescue, APES Pet Care and My Account. Inside each organisation menu, For you is for your own records; Staff tools appear when your role allows them. Shared staff tools and Admin live under My Account.',
+            'body' => 'On a large screen the top bar lists APES CIC, APES Shelter and Rescue, APES Pet Care and My Account. On a phone, those four menus are bottom tabs with a sheet for each menu’s groups. On a tablet, they sit in a collapsible icon rail. Inside each organisation menu, For you is for your own records; Staff tools appear when your role allows them. Shared staff tools and Admin live under My Account.',
             'missing' => 'If a tool you need is missing, ask an administrator to check what your team can use.',
         ],
         'pets' => [

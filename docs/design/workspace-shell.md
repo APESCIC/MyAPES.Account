@@ -2,7 +2,7 @@
 
 Theme skins (Glassy and Jungle), light and dark mode, Calm mode and critter cast usage: [brand-guide-themes.md](brand-guide-themes.md).
 
-The workspace shell (0.44.0 epic #382, top app menu in 0.74.0 epic #885) is the frame around every page: a glass **top app bar** with module mega menus, a content header with a breadcrumb and search, and a Ctrl K command palette. It copies the APES Newsroom admin menu (`/admin/moderation`, `APESCIC/APES.Newsroom` main @2e5693c) in MyAPES logo colours. The old left rail and `aside#site-sidebar` are retired; small screens use an off-canvas **menu drawer** cloned from the same navigation tree.
+The workspace shell (0.44.0 epic #382, top app menu in 0.74.0 epic #885, device chrome in 0.88.0 epic #1049) is the frame around every page: a glass **top app bar**, device-specific menus for phone and tablet, a content header with a breadcrumb and search, and a Ctrl K command palette. It copies the APES Newsroom admin menu (`/admin/moderation`, `APESCIC/APES.Newsroom` main @2e5693c) in MyAPES logo colours. The old left rail and `aside#site-sidebar` are retired.
 
 Built in Blade, Tailwind v4, plain JavaScript and Lucide. Newsroom is React; we copied the approach, not the code.
 
@@ -13,10 +13,10 @@ Built in Blade, Tailwind v4, plain JavaScript and Lucide. Newsroom is React; we 
 | Tokens and shell styles | `resources/css/workspace.css` (imported by `app.css`) |
 | Page-level variables mapped onto the tokens | `:root` block at the top of `resources/css/app.css` |
 | Layout | `resources/views/layouts/app.blade.php` |
-| Shell components | `resources/views/components/workspace/` (`app-bar`, `mega-menu`, `panel-switch`, `user-menu`, `drawer`, `drawer-nav`, `page-header`, `command-palette`; legacy `rail`/`nav` for drawer markup only) |
+| Shell components | `resources/views/components/workspace/` (`app-bar`, `mega-menu`, `mobile-nav`, `tablet-rail`, `panel-switch`, `user-menu`, `drawer`, `drawer-nav`, `page-header`, `command-palette`; legacy `rail`/`nav` for guest drawer markup only) |
 | Shared components | `resources/views/components/` (`card`, `button`, `field`, `badge`, `alert`) |
-| Navigation builder | `app/Support/Navigation/` (`WorkspaceNavigation`, `WorkspaceMenu`, `NavPanel`, `NavGroup`, `NavItem`, `QuickAction`, `MegaMenuTopItem`) |
-| Scripts | `resources/js/workspace/` (`dialog-focus.js`, `drawer.js`, `mega-menu.js`, `command-palette.js`, `guided-tour.js`) |
+| Navigation builder | `app/Support/Navigation/` (`WorkspaceNavigation`, `WorkspaceMenu`, `WorkspaceBreakpoints`, `NavPanel`, `NavGroup`, `NavItem`, `QuickAction`, `MegaMenuTopItem`) |
+| Scripts | `resources/js/workspace/` (`dialog-focus.js`, `drawer.js`, `mobile-nav.js`, `tablet-rail.js`, `mega-menu.js`, `command-palette.js`, `guided-tour.js`) |
 | Strings | `lang/en/workspace.php`, `lang/en_GB/workspace.php` |
 
 ## Tokens
@@ -59,8 +59,11 @@ One documented cut, used in CSS (`resources/css/workspace.css`) and tests (`App\
 
 - **All breakpoints:** a full-width glass **app bar** (`data-workspace-app-bar`) sits above the content column. It carries the brand, navigation, Ctrl K search, notifications and the signed-in **user menu** (avatar). There is no Staff | Admin switch in the bar (#1045).
 - **Signed out:** plain text links in the app bar (Open a ticket, Bookings, Help, Public Login, Register) plus Log in / Register buttons at the right.
-- **Signed in:** four top-level **mega menus** (`data-workspace-mega`), in order: **APES CIC**, **APES Shelter and Rescue**, **APES Pet Care**, **My Account** (#1051). Inside each organisation menu, groups appear as **For you** (client), then **Staff** (permission-filtered), then **Admin** (org-specific when present); empty groups are omitted. **My Account** holds account items, then **Staff tools** (shared client search, messages, report a problem), then the **global Admin** area (Decision 13). A compact sun/moon control in the app bar flips resolved light/dark; the avatar menu hosts the Intranet-style Appearance panel (Colour mode including System, Glassy/Jungle, Calm). On `admin.*` routes the bar switches to Admin section megas (People, Modules, System). Mobile and tablet chrome replace the shared drawer below `64rem` (v0.88.0).
-- **Below 64rem (until mobile/tablet chrome lands):** the same tree is copied into a left drawer (`data-workspace-drawer`) opened from the menu button (`data-workspace-menu-open`). Drawer markup reuses the rail styles for density and accordion grouping.
+- **Signed in:** four top-level menus from one registry (`$menu->topItems`), in order: **APES CIC**, **APES Shelter and Rescue**, **APES Pet Care**, **My Account** (#1051). Inside each organisation menu, groups appear as **For you** (client), then **Staff** (permission-filtered), then **Admin** (org-specific when present); empty groups are omitted. **My Account** holds account items, then **Staff tools**, then the **global Admin** area (Decision 13). A compact sun/moon control in the app bar flips resolved light/dark; the avatar menu hosts the Appearance panel. On `admin.*` routes the bar switches to Admin section megas (People, Modules, System).
+- **Phone (below 48rem):** bottom tab bar (`data-workspace-mobile-tabs`) with short labels, plus a sheet for the open menu’s groups (`data-workspace-mobile-sheet`). Focus is trapped in the sheet; Escape closes it. No hamburger for signed-in users.
+- **Tablet (48rem to under 64rem):** collapsible icon rail (`data-workspace-tablet-rail`) of the four menus; expand/collapse persists for the session. No dead hamburger beside a mega row.
+- **Desktop (64rem and above):** four mega triggers (`data-workspace-mega`) with full names; hamburger and device chrome are hidden.
+- **Guests below 64rem:** keep the off-canvas drawer (`data-workspace-drawer`) opened from the menu button.
 - **Content header:** breadcrumb and optional H1 from `@section('page_title')`. Search / Ctrl K stays in the app bar.
 - **Auth pages:** `public.login`, `public.register`, `staff.login`, password and two-factor pages add `is-auth-page` to the body. The page card is centred under the horizontal logo.
 
@@ -120,7 +123,7 @@ Other classes: `.sg-card`, `.sg-icon-btn`, `.sg-tabs` / `.sg-tab` (or `.admin-na
   - The app bar exposes `aria-label="App menu"` for top navigation; each mega menu panel is labelled with the module name.
 - **Current state:** exactly one nav link has `aria-current="page"`, and so does the last breadcrumb.
 - **Icons:** all have `aria-hidden="true"`, and icon-only buttons have names.
-- **Drawer and palette:** focus moves in, Tab is trapped, Escape closes, the page behind is `inert` with `aria-hidden` and scrolling is locked, and focus returns on close.
+- **Drawer, mobile sheet and palette:** focus moves in, Tab is trapped, Escape closes, the page behind is `inert` with `aria-hidden` and scrolling is locked, and focus returns on close. Collapsed tablet rail icons and phone tabs are named controls.
 - **Media fallbacks:**
   - `prefers-reduced-transparency` swaps in near-opaque surfaces and removes `backdrop-filter`.
   - `prefers-reduced-motion` turns off the drawer slide and the fades.
