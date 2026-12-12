@@ -27,7 +27,7 @@
                         ? __('admin.forms.embedding.external')
                         : ($form->embeddable ? __('admin.forms.embedding.yes') : __('admin.forms.embedding.no'));
                 @endphp
-                <tr>
+                <tr data-form-key="{{ $form->key }}">
                     <td>
                         <a href="{{ route('admin.forms.show', $form->key) }}">{{ $form->name }}</a>
                         @if ($form->publicUrl)

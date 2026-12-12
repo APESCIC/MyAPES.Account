@@ -28,7 +28,7 @@
         <select id="forms-module" name="module">
             <option value="">{{ __('admin.forms.filters.any') }}</option>
             @foreach ($modules as $module)
-                <option value="{{ $module }}" @selected($filters['module'] === $module)>{{ $module }}</option>
+                <option value="{{ $module }}" @selected($filters['module'] === $module)>{{ $module === 'core' ? __('admin.forms.owner_core') : $module }}</option>
             @endforeach
         </select>
 

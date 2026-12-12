@@ -6,7 +6,10 @@ use App\Core\Accounts\User;
 use Illuminate\Support\Carbon;
 
 /**
- * Core-owned public forms for the Forms hub (#989).
+ * Core-owned public forms for the Forms hub (#989, #1104).
+ *
+ * Registration is a Core account form. Bookings is external. Neither is a
+ * plugin form-set extension.
  */
 final class CoreFormRegistrations
 {
