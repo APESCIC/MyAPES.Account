@@ -54,7 +54,7 @@
                 </div>
             @elseif($canApply)
                 <p class="muted">{{ __('recruitment::public.show.blade.each_person_may_apply_once_per_role_tell_us_briefly_why') }}</p>
-            <form method="post" action="{{ route('recruitment.apply', $role) }}">
+            <form method="post" action="{{ route('recruitment.apply', $role) }}" class="stacked-form">
             @csrf
             <x-bot-protection form="recruitment" />
                     <label for="application_statement">{{ __('recruitment::public.show.blade.why_are_you_interested') }}</label>

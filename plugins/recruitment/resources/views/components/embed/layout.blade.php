@@ -39,7 +39,7 @@
     @stack('head')
 </head>
 <body class="sg-embed-ticket" data-myapes-embed-root data-recruitment-embed @isset($parentOrigin) data-parent-origin="{{ $parentOrigin }}" @endisset>
-    <main class="sg-embed-ticket__main">
+    <main class="sg-embed-ticket__main sg-content">
         {{ $slot }}
     </main>
     @stack('scripts')

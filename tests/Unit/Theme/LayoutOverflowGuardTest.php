@@ -174,6 +174,11 @@ class LayoutOverflowGuardTest extends TestCase
         } else {
             $this->assertStringContainsString('@media (min-width: 80rem)', $workspaceCss);
             $this->assertStringContainsString('--sg-content-gutter: 1.5rem;', $workspaceCss);
+            $this->assertMatchesRegularExpression(
+                '/@media \(min-width: 80rem\)\s*\{[^}]*\[data-recruitment-embed\]\s*\{[^}]*--sg-content-gutter:\s*1\.5rem/s',
+                $workspaceCss,
+                'Recruitment embeds must use the 24px gutter from 1280px (#1105).',
+            );
         }
 
         if ($width <= 640) {
@@ -203,5 +208,75 @@ class LayoutOverflowGuardTest extends TestCase
             \Illuminate\Support\Facades\Route::has($routeName),
             "Route [{$routeName}] must exist for the #1088 layout matrix.",
         );
+    }
+
+    public function test_plugin_form_surfaces_stay_full_width_without_nested_scroll(): void
+    {
+        $appCss = (string) file_get_contents(base_path('resources/css/app.css'));
+        $workspaceCss = (string) file_get_contents(base_path('resources/css/workspace.css'));
+
+        $this->assertMatchesRegularExpression(
+            '/\[data-forms-hub\],\s*\[data-forms-hub\] \.panel,\s*\[data-forms-hub\] table,\s*\[data-create-volunteer-form\]\s*\{[^}]*max-width:\s*none;[^}]*overflow:\s*visible/s',
+            $appCss,
+            'Plugin form lists must not cap width or scroll inside the card (#1105).',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\[data-recruitment-embed\]\.sg-embed-ticket,\s*\[data-recruitment-embed\] \.sg-embed-ticket__main\s*\{[^}]*max-width:\s*none;[^}]*overflow:\s*visible/s',
+            $appCss,
+            'Recruitment embeds must not keep the 40rem ticket cap (#1105).',
+        );
+
+        $this->assertMatchesRegularExpression(
+            '/\[data-recruitment-embed\] \.sg-content\s*\{[^}]*padding:\s*1rem var\(--sg-content-gutter,\s*1rem\);[^}]*overflow:\s*visible/s',
+            $appCss,
+            'Recruitment embeds must use the content gutter and must not scroll inside (#1105).',
+        );
+
+        $this->assertStringContainsString('[data-recruitment-embed]', $workspaceCss);
+
+        $blades = [
+            'resources/views/admin/plugins/forms.blade.php',
+            'resources/views/admin/forms/partials/create-volunteer-form.blade.php',
+            'resources/views/admin/forms/partials/recruitment-form-manage.blade.php',
+            'plugins/recruitment/resources/views/components/embed/layout.blade.php',
+            'plugins/recruitment/resources/views/embed/form.blade.php',
+            'plugins/recruitment/resources/views/embed/success.blade.php',
+            'plugins/recruitment/resources/views/embed/denied.blade.php',
+            'plugins/recruitment/resources/views/embed/inactive.blade.php',
+            'plugins/recruitment/resources/views/embed/preview-received.blade.php',
+            'plugins/recruitment/resources/views/public/show.blade.php',
+        ];
+
+        foreach ($blades as $blade) {
+            $html = (string) file_get_contents(base_path($blade));
+
+            $this->assertDoesNotMatchRegularExpression(
+                '/overflow(?:-x|-y)?:\s*(auto|scroll)/i',
+                $html,
+                "{$blade} must not add an inner scrollbar (#1105).",
+            );
+            $this->assertDoesNotMatchRegularExpression(
+                '/max-width:\s*(40rem|70rem|48rem|28rem)/i',
+                $html,
+                "{$blade} must not cap content width (#1105).",
+            );
+        }
+
+        $pluginForms = (string) file_get_contents(base_path('resources/views/admin/plugins/forms.blade.php'));
+        $this->assertStringContainsString("@extends('layouts.app')", $pluginForms);
+        $this->assertStringContainsString('data-forms-hub', $pluginForms);
+        $this->assertStringContainsString('class="panel"', $pluginForms);
+
+        $embedLayout = (string) file_get_contents(base_path('plugins/recruitment/resources/views/components/embed/layout.blade.php'));
+        $this->assertStringContainsString('data-recruitment-embed', $embedLayout);
+        $this->assertStringContainsString('sg-embed-ticket__main sg-content', $embedLayout);
+
+        $embedForm = (string) file_get_contents(base_path('plugins/recruitment/resources/views/embed/form.blade.php'));
+        $this->assertStringContainsString('class="stacked-form"', $embedForm);
+        $this->assertStringContainsString('class="muted"', $embedForm);
+
+        $publicApply = (string) file_get_contents(base_path('plugins/recruitment/resources/views/public/show.blade.php'));
+        $this->assertStringContainsString('class="stacked-form"', $publicApply);
     }
 }

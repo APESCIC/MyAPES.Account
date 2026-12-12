@@ -39,7 +39,7 @@
     @if ($blocked ?? false)
         <p role="status">{{ __('recruitment::embed.staff_blocked') }}</p>
     @else
-        <form id="embed-form" method="post" action="{{ $storeUrl }}" data-recruitment-embed-form novalidate>
+        <form id="embed-form" method="post" action="{{ $storeUrl }}" class="stacked-form" data-recruitment-embed-form novalidate>
             @if ($preview)
                 @csrf
                 <input type="hidden" name="preview_token" value="{{ $token }}">
@@ -118,7 +118,7 @@
             @endunless
 
             @if ($preview || ($signedIn ?? false))
-                <p>
+                <p class="actions">
                     <button type="submit">{{ __('recruitment::embed.submit') }}</button>
                 </p>
             @else
