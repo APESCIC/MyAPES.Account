@@ -1581,6 +1581,15 @@ html[data-theme='light'] [data-appearance-icon-dark] {
     }
 }
 
+@media (min-width: 64rem) {
+    /* Desktop (#1064): mega top bar only; hide phone and tablet chrome. */
+    .sg-mobile-tabs,
+    .sg-mobile-sheet-overlay,
+    .sg-tablet-rail {
+        display: none !important;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .sg-mobile-sheet {
         transition: none;
