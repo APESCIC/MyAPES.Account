@@ -49,7 +49,9 @@ Reusable features. A module enables a plugin; the plugin does not belong to one 
 
 ### Extensions
 
-Features hosted by exactly one plugin. Contracts and the registry live in `App\Core\PluginExtensions` (not `App\Core\Extensions`, which is the module/plugin platform package machinery). Host code lives under the host plugin, for example `Plugins\Recruitment\PluginExtensions\…`. An extension must not import a second plugin or a module. When the host plugin is disabled everywhere, its extensions are hidden. No product Extension ships until v0.90.0 (per-plugin forms); Admin may list planned ones as not shipped.
+Features hosted by exactly one plugin. Contracts and the registry live in `App\Core\PluginExtensions` (not `App\Core\Extensions`, which is the module/plugin platform package machinery). Host code lives under the host plugin, for example `Plugins\Recruitment\PluginExtensions\…`. An extension must not import a second plugin or a module. When the host plugin is disabled everywhere, its extensions are hidden.
+
+A **form-set** Extension (`PluginExtensionDefinition::KIND_FORM_SET`) contributes `FormDefinition`s via `FormRegistry` (for example `recruitment.forms` and `tickets.forms`, shipped in v0.90.0). When the host plugin is disabled everywhere, those forms are omitted from `FormRegistry` and their public/embed URLs return **404** (not paused). Pause remains a per-form status on an otherwise enabled host. Other Extensions use kind `feature` (the default).
 
 ### Add-ons
 

@@ -20,6 +20,7 @@ use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
+use App\Core\PluginExtensions\PluginExtensionRegistry;
 use App\Core\Push\PushRouteServiceLabelRegistry;
 use App\Core\Search\RecordSearchRegistry;
 use App\Core\Webhooks\WebhookEvents;
@@ -37,6 +38,7 @@ use Plugins\Tickets\Inbound\TicketEmailReplyHandler;
 use Plugins\Tickets\Models\SupportTicket;
 use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\Notifications\TicketUpdatedNotification;
+use Plugins\Tickets\PluginExtensions\TicketsFormsExtension;
 use Plugins\Tickets\Policies\SupportTicketPolicy;
 use Plugins\Tickets\Push\TicketsPushRouteServiceLabels;
 use Plugins\Tickets\Search\TicketsRecordSearchProvider;
@@ -99,6 +101,10 @@ class TicketsServiceProvider extends PluginServiceProvider
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(TicketOpenFormDetailsProvider::class));
             $registry->register(app(TicketEmbedFormDetailsProvider::class));
+        });
+
+        $this->app->afterResolving(PluginExtensionRegistry::class, static function (PluginExtensionRegistry $registry): void {
+            $registry->register(TicketsFormsExtension::definition());
         });
     }
 

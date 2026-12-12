@@ -15,7 +15,7 @@ Short version:
 - **Core**: the shared base of the app (sign-in, people, settings).
 - **Module**: an organisation area: APES CIC, Pet Care Clinic, Shelter and Rescue.
 - **Plugin**: a reusable feature used by modules: tickets, pet profiles, cases, recruitment, consultations.
-- **Extension**: a feature hosted by one plugin (forms builders from v0.90.0; none shipped in v0.89.0).
+- **Extension**: a feature hosted by one plugin (form-set Extensions such as Recruitment and Tickets forms ship in v0.90.0).
 - **Add-on**: an installable integration (for example TinyMCE or reCAPTCHA). Not a Plugin.
 - **Control centre**: the Admin overview at `/admin`.
 - **Catalogue**: the five-tab Admin list of Core, Modules, Plugins, Extensions and Add-ons.

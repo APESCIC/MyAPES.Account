@@ -11,8 +11,10 @@ use App\Core\Integrations\IntegrationRegistry;
 use App\Core\PluginExtensions\PluginExtensionRegistry;
 use App\Core\Settings\AppSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Core\PluginExtensions\PluginExtensionDefinition;
 use Plugins\Recruitment\PluginExtensions\CatalogueFixtureExtension;
 use Plugins\Recruitment\PluginExtensions\RecruitmentFormsExtension;
+use Plugins\Tickets\PluginExtensions\TicketsFormsExtension;
 use Tests\TestCase;
 
 class AddonAndExtensionRegistryTest extends TestCase
@@ -103,10 +105,19 @@ class AddonAndExtensionRegistryTest extends TestCase
 
     public function test_forms_extension_is_marked_not_shipped_until_v090(): void
     {
-        $extension = app(PluginExtensionRegistry::class)->get(RecruitmentFormsExtension::KEY);
+        $extensions = app(PluginExtensionRegistry::class);
 
-        $this->assertFalse($extension->shipped);
-        $this->assertSame('v0.90.0', $extension->notShippedUntil);
+        $recruitment = $extensions->get(RecruitmentFormsExtension::KEY);
+        $this->assertTrue($recruitment->shipped);
+        $this->assertSame(PluginExtensionDefinition::KIND_FORM_SET, $recruitment->kind);
+        $this->assertSame('0.90.0', $recruitment->version);
+        $this->assertNull($recruitment->notShippedUntil);
+
+        $this->assertTrue($extensions->has(TicketsFormsExtension::KEY));
+        $tickets = $extensions->get(TicketsFormsExtension::KEY);
+        $this->assertTrue($tickets->shipped);
+        $this->assertSame(PluginExtensionDefinition::KIND_FORM_SET, $tickets->kind);
+        $this->assertSame('0.90.0', $tickets->version);
     }
 
     public function test_addon_enablement_settings_are_defined_on_app_settings(): void

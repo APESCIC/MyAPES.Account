@@ -2003,7 +2003,7 @@ return [
             'extensions' => 'Extensions',
             'addons' => 'Add-ons',
         ],
-        'extensions_empty' => 'No Extensions are shipped yet. Per-plugin form builders arrive in v0.90.0.',
+        'extensions_empty' => 'No Extensions are listed for this view. Form-set Extensions ship with Recruitment and Tickets forms.',
         'addons' => [
             'enabled' => ':name enabled.',
             'disabled' => ':name disabled.',
