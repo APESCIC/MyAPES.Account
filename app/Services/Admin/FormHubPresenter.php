@@ -8,8 +8,7 @@ use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormHubTab;
 use App\Core\Integrations\CoreIntegrations;
 use App\Core\Integrations\IntegrationRegistry;
-use App\Services\Admin\FormHubSettingsService;
-use Plugins\Tickets\Models\TicketEmbedForm;
+use App\Core\Embed\Contracts\EmbeddableForm;
 
 /**
  * View model for Admin → Forms show (#991).
@@ -102,22 +101,9 @@ final class FormHubPresenter
         ];
     }
 
-    public function embedFormId(FormDefinition $form): ?int
+    public function embedForm(FormDefinition $form): ?EmbeddableForm
     {
-        if (! str_starts_with($form->key, 'tickets.embed.')) {
-            return null;
-        }
-
-        $id = (int) substr($form->key, strlen('tickets.embed.'));
-
-        return $id > 0 ? $id : null;
-    }
-
-    public function embedForm(FormDefinition $form): ?TicketEmbedForm
-    {
-        $id = $this->embedFormId($form);
-
-        return $id === null ? null : TicketEmbedForm::query()->find($id);
+        return $this->settings->embedForm($form->key);
     }
 
     /**
@@ -130,13 +116,22 @@ final class FormHubPresenter
 
     private function botProtectionFormKey(FormDefinition $form): ?string
     {
-        return match ($form->key) {
-            'core.register' => BotProtection::REGISTER,
-            'tickets.open-a-ticket' => BotProtection::TICKET,
-            'recruitment.job-application' => BotProtection::RECRUITMENT,
-            default => str_starts_with($form->key, 'tickets.embed.')
-                ? BotProtection::TICKET_EMBED
-                : null,
-        };
+        if ($form->key === 'core.register') {
+            return BotProtection::REGISTER;
+        }
+
+        if ($form->key === 'tickets.open-a-ticket') {
+            return BotProtection::TICKET;
+        }
+
+        if (str_starts_with($form->key, 'tickets.embed.')) {
+            return BotProtection::TICKET_EMBED;
+        }
+
+        if ($form->key === 'recruitment.job-application' || str_starts_with($form->key, 'recruitment.form.')) {
+            return BotProtection::RECRUITMENT;
+        }
+
+        return null;
     }
 }

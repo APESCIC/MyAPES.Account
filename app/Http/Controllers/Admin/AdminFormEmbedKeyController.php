@@ -8,9 +8,9 @@ use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubAudit;
 use App\Services\Admin\FormHubAuthorization;
 use App\Services\Admin\FormHubSettingsService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Plugins\Tickets\Models\TicketEmbedForm;
 
 /**
  * Rotate an embed public key (#1006). Administrators only.
@@ -31,21 +31,23 @@ class AdminFormEmbedKeyController extends Controller
         abort_if($definition === null || ! $definition->embeddable, 404);
 
         $embed = $this->settings->embedForm($form);
-        abort_if($embed === null, 404);
+        abort_unless($embed instanceof Model && method_exists($embed, 'rotateCredentials'), 404);
 
-        $embed->forceFill([
-            'public_key' => TicketEmbedForm::newPublicKey(),
-            'signing_secret' => TicketEmbedForm::newSigningSecret(),
-        ])->save();
+        $embed->rotateCredentials();
+
+        $context = ['form_key' => $form];
+        if (str_starts_with($form, 'tickets.embed.')) {
+            $context['ticket_embed_form_id'] = $embed->getKey();
+        }
+        if (str_starts_with($form, 'recruitment.form.')) {
+            $context['recruitment_form_id'] = $embed->getKey();
+        }
 
         $this->formAudit->recordChange('admin.forms.embed_key_rotated', $request->user(), [
             'key_rotated' => false,
         ], [
             'key_rotated' => true,
-        ], [
-            'form_key' => $form,
-            'ticket_embed_form_id' => $embed->id,
-        ]);
+        ], $context);
 
         return redirect()
             ->route('admin.forms.show', ['form' => $form, 'tab' => FormHubTab::EMBEDDING])

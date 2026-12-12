@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\AdminFormEmbedPreviewController;
 use App\Http\Controllers\Admin\AdminFormEmbedThemeController;
 use App\Http\Controllers\Admin\AdminFormHubSettingsController;
 use App\Http\Controllers\Admin\AdminFormsController;
+use App\Http\Controllers\Admin\AdminFormRecruitmentFormController;
 use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AdminGroupController;
@@ -837,6 +838,15 @@ Route::middleware([
                 Route::post('/forms/{form}/pause', [AdminFormTicketCopyController::class, 'pause'])
                     ->where('form', 'tickets\.embed\.\d+')
                     ->name('forms.ticket-copy.pause');
+                Route::post('/forms/recruitment', [AdminFormRecruitmentFormController::class, 'store'])
+                    ->middleware('throttle:20,1')
+                    ->name('forms.recruitment.store');
+                Route::post('/forms/{form}/publish', [AdminFormRecruitmentFormController::class, 'publish'])
+                    ->where('form', '(?:recruitment\.form\.\d+|tickets\.embed\.\d+)')
+                    ->name('forms.recruitment.publish');
+                Route::post('/forms/{form}/recruitment-status', [AdminFormRecruitmentFormController::class, 'pause'])
+                    ->where('form', '(?:recruitment\.form\.\d+|tickets\.embed\.\d+)')
+                    ->name('forms.recruitment.pause');
                 Route::delete('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'destroy'])
                     ->where('form', 'tickets\.embed\.\d+')
                     ->name('forms.ticket-copy.destroy');
@@ -847,20 +857,20 @@ Route::middleware([
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.privacy.update');
                 Route::put('/forms/{form}/embedding', [AdminFormEmbeddingController::class, 'update'])
-                    ->where('form', 'tickets\.embed\.\d+')
+                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
                     ->name('forms.embedding.update');
                 Route::post('/forms/{form}/embedding/pause', [AdminFormEmbeddingController::class, 'pause'])
-                    ->where('form', 'tickets\.embed\.\d+')
+                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
                     ->name('forms.embedding.pause');
                 Route::put('/forms/{form}/embedding/theme', [AdminFormEmbedThemeController::class, 'update'])
-                    ->where('form', 'tickets\.embed\.\d+')
+                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
                     ->name('forms.embedding.theme');
                 Route::post('/forms/{form}/embedding/rotate', [AdminFormEmbedKeyController::class, 'rotate'])
-                    ->where('form', 'tickets\.embed\.\d+')
+                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
                     ->middleware('throttle:20,1')
                     ->name('forms.embed-key.rotate');
                 Route::get('/forms/{form}/embed-preview', [AdminFormEmbedPreviewController::class, 'show'])
-                    ->where('form', 'tickets\.embed\.\d+')
+                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
                     ->name('forms.embed-preview');
             });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])

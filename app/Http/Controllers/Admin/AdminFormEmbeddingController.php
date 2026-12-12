@@ -3,14 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Core\Embed\AllowedOriginValidator;
+use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubTab;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubAudit;
 use App\Services\Admin\FormHubSettingsService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Plugins\Tickets\Models\TicketEmbedForm;
 
 /**
  * Make embeddable, allowed websites and pause (#1005).
@@ -41,10 +42,7 @@ class AdminFormEmbeddingController extends Controller
             'allowed_origins' => $origins,
         ])->save();
 
-        $context = [
-            'form_key' => $form,
-            'ticket_embed_form_id' => $embed->id,
-        ];
+        $context = $this->auditContext($form, $embed);
 
         if ($beforeEnabled !== $embed->embeddingIsEnabled()) {
             $this->formAudit->recordChange(
@@ -74,24 +72,27 @@ class AdminFormEmbeddingController extends Controller
     public function pause(Request $request, FormRegistry $registry, string $form): RedirectResponse
     {
         $embed = $this->embedForm($registry, $form);
-        $beforeStatus = $embed->status;
+        abort_unless(in_array($embed->status, [
+            FormDefinition::STATUS_LIVE,
+            FormDefinition::STATUS_PAUSED,
+        ], true), 404);
 
-        $embed->status = $embed->status === TicketEmbedForm::STATUS_LIVE
-            ? TicketEmbedForm::STATUS_PAUSED
-            : TicketEmbedForm::STATUS_LIVE;
-        $embed->syncLegacyActive();
+        $beforeStatus = $embed->status;
+        $embed->status = $embed->status === FormDefinition::STATUS_LIVE
+            ? FormDefinition::STATUS_PAUSED
+            : FormDefinition::STATUS_LIVE;
+        if (method_exists($embed, 'syncLegacyActive')) {
+            $embed->syncLegacyActive();
+        }
         $embed->save();
 
-        $live = $embed->status === TicketEmbedForm::STATUS_LIVE;
+        $live = $embed->status === FormDefinition::STATUS_LIVE;
         $this->formAudit->recordChange(
             $live ? 'admin.forms.embedding_resumed' : 'admin.forms.embedding_paused',
             $request->user(),
             ['status' => $beforeStatus],
             ['status' => $embed->status],
-            [
-                'form_key' => $form,
-                'ticket_embed_form_id' => $embed->id,
-            ],
+            $this->auditContext($form, $embed),
         );
 
         return redirect()
@@ -101,14 +102,31 @@ class AdminFormEmbeddingController extends Controller
                 : 'admin.forms.embedding.paused', ['name' => $embed->name]));
     }
 
-    private function embedForm(FormRegistry $registry, string $form): TicketEmbedForm
+    private function embedForm(FormRegistry $registry, string $form): Model
     {
         $definition = $registry->find($form);
         abort_if($definition === null || ! $definition->embeddable, 404);
 
         $embed = $this->settings->embedForm($form);
-        abort_if($embed === null, 404);
+        abort_unless($embed instanceof Model, 404);
+        abort_unless(method_exists($embed, 'embeddingIsEnabled') && method_exists($embed, 'normalisedOrigins'), 404);
 
         return $embed;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function auditContext(string $form, Model $embed): array
+    {
+        $context = ['form_key' => $form];
+        if (str_starts_with($form, 'tickets.embed.')) {
+            $context['ticket_embed_form_id'] = $embed->getKey();
+        }
+        if (str_starts_with($form, 'recruitment.form.')) {
+            $context['recruitment_form_id'] = $embed->getKey();
+        }
+
+        return $context;
     }
 }

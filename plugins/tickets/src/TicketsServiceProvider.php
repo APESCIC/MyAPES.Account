@@ -4,7 +4,9 @@ namespace Plugins\Tickets;
 
 use App\Core\Accounts\ClientRecords\ClientRecordType;
 use App\Core\Accounts\User;
-use App\Core\Embed\Contracts\EmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormRepository;
+use Plugins\Tickets\Embed\TicketEmbedFormRepository;
 use App\Core\Extensions\Navigation\PublicNavigationItem;
 use App\Core\Extensions\Navigation\PublicNavigationRegistry;
 use App\Core\Extensions\Plugins\PluginAbilityFactory;
@@ -49,7 +51,8 @@ class TicketsServiceProvider extends PluginServiceProvider
     {
         parent::register();
 
-        $this->app->singleton(EmbedFormLocator::class, TicketEmbedFormLocator::class);
+        $this->app->singleton(TicketEmbedFormLocator::class);
+        $this->app->singleton(TicketEmbedFormRepository::class);
     }
 
     public function boot(): void
@@ -97,6 +100,11 @@ class TicketsServiceProvider extends PluginServiceProvider
         $this->app->booted(function (): void {
             $this->registerForms($this->app->make(FormRegistry::class));
         });
+
+        $this->app->make(CompositeEmbedFormLocator::class)
+            ->register($this->app->make(TicketEmbedFormLocator::class));
+        $this->app->make(CompositeEmbedFormRepository::class)
+            ->register($this->app->make(TicketEmbedFormRepository::class));
 
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(TicketOpenFormDetailsProvider::class));

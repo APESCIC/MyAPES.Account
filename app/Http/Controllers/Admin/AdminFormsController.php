@@ -82,7 +82,7 @@ class AdminFormsController extends Controller
         $websiteFilter = trim((string) $request->query('website', ''));
         $submissionWebsites = collect();
         $embedSubmissions = null;
-        if ($embedModel !== null && $activeTab === 'submissions') {
+        if ($embedModel !== null && $activeTab === 'submissions' && str_starts_with($definition->key, 'tickets.embed.')) {
             $base = SupportTicket::query()->where('embed_form_id', $embedModel->id);
             $submissionWebsites = (clone $base)
                 ->whereNotNull('embed_source_website')

@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Plugins\Recruitment\Models\RecruitmentApplication;
+use Plugins\Recruitment\Models\RecruitmentForm;
 use Plugins\Recruitment\Models\RecruitmentRole;
 use Plugins\Recruitment\RecruitmentAudience;
 
@@ -81,6 +82,7 @@ class RecruitmentBoardController extends Controller
             'canApply' => $canApply,
             'publicApplyEnabled' => $publicApplyEnabled,
             'statusLabels' => WorkflowLabels::options('status', RecruitmentApplication::STATUSES),
+            'volunteerForm' => RecruitmentForm::liveForRole($recruitmentRole),
         ]);
     }
 

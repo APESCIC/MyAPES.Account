@@ -54,6 +54,8 @@
         </div>
     </form>
 
+    @include('admin.forms.partials.create-volunteer-form')
+
     <section class="panel" aria-labelledby="forms-results-heading">
         <h2 id="forms-results-heading">{{ __('admin.forms.results') }}</h2>
         @include('admin.forms.partials.table', ['forms' => $forms, 'showOwner' => true])
