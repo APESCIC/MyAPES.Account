@@ -4,9 +4,10 @@ namespace Plugins\Consultations\Dashboard;
 
 use App\Contracts\ModuleAttentionProvider;
 use App\Core\Accounts\User;
-use Plugins\Consultations\Models\PetCareConsultation;
 use App\Modules\ModuleAttentionItem;
 use App\Modules\ModuleInstanceDefinition;
+use App\Support\WorkbenchQueues;
+use Plugins\Consultations\Models\PetCareConsultation;
 
 class ConsultationAttentionProvider implements ModuleAttentionProvider
 {
@@ -15,11 +16,17 @@ class ConsultationAttentionProvider implements ModuleAttentionProvider
         User $user,
         int $limit = 6,
     ): array {
-        return PetCareConsultation::query()
+        $query = PetCareConsultation::query()
             ->forPetCareDomain()
             ->visibleTo($user)
             ->where('status', '<>', 'closed')
-            ->whereNull('closed_at')
+            ->whereNull('closed_at');
+
+        if (WorkbenchQueues::usesAssigneeQueues($user)) {
+            $query->where('assigned_to', $user->id);
+        }
+
+        return $query
             ->with(['petProfile', 'user'])
             ->latest('updated_at')
             ->limit(max(0, $limit))

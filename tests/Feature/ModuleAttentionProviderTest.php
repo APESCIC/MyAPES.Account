@@ -203,13 +203,16 @@ class ModuleAttentionProviderTest extends TestCase
             'subject' => 'Open attention consultation',
             'scheduled_for' => now()->addHours(3),
             'updated_at' => now()->subMinute(),
+            'assigned_to' => $exactStaff->id,
         ]);
         $closedConsultation = $this->consultationFor($owner, $pet, [
             'subject' => 'Closed attention consultation',
             'status' => 'closed',
+            'assigned_to' => $exactStaff->id,
         ]);
         $otherConsultation = $this->consultationFor($otherOwner, $otherPet, [
             'subject' => 'Other owner consultation',
+            'assigned_to' => $exactStaff->id,
         ]);
         $this->removeRolePermission(
             AuthorizationProfile::ROLE_SERVICE_USER,

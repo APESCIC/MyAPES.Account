@@ -4,10 +4,11 @@ namespace Plugins\Cases\Dashboard;
 
 use App\Contracts\ModuleAttentionProvider;
 use App\Core\Accounts\User;
-use Plugins\Cases\Models\ShelterCase;
 use App\Modules\ModuleAttentionItem;
 use App\Modules\ModuleInstanceDefinition;
+use App\Support\WorkbenchQueues;
 use App\Support\WorkflowLabels;
+use Plugins\Cases\Models\ShelterCase;
 use Plugins\PetProfiles\Models\PetProfile;
 
 class CaseAttentionProvider implements ModuleAttentionProvider
@@ -35,6 +36,10 @@ class CaseAttentionProvider implements ModuleAttentionProvider
                         PetProfile::DOMAIN_SHELTER,
                     ),
                 );
+        }
+
+        if (WorkbenchQueues::usesAssigneeQueues($user)) {
+            $query->where('assigned_to', $user->id);
         }
 
         return $query

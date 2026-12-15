@@ -34,6 +34,7 @@ use App\Services\ModuleCatalogueProjection;
 use App\Services\ModuleSettingsService;
 use Illuminate\Support\Facades\Gate;
 use Plugins\Recruitment\Dashboard\RecruitmentActiveRecordDetector;
+use Plugins\Recruitment\Dashboard\RecruitmentApplicationAttentionProvider;
 use Plugins\Recruitment\Models\RecruitmentApplication;
 use Plugins\Recruitment\Models\RecruitmentRole;
 use Plugins\Recruitment\Navigation\RecruitmentPrimaryNav;
@@ -222,6 +223,7 @@ class RecruitmentServiceProvider extends PluginServiceProvider
             translationNamespace: 'recruitment',
             searchKeywordsKey: 'recruitment::plugin.keywords',
             activeRecordDetector: RecruitmentActiveRecordDetector::class,
+            attentionProvider: RecruitmentApplicationAttentionProvider::class,
             migrationsPath: dirname(__DIR__).'/database/migrations',
             publicRouteFiles: [
                 dirname(__DIR__).'/routes/public.php',
