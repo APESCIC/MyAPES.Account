@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Core\Accounts\User;
+use App\Core\Attachments\SupportAttachment;
 use App\Core\Extensions\Plugins\PluginEnablement;
+use App\Services\AuthorizationProfile;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -45,6 +47,7 @@ final class UserRecordsSummary
      *     cases: ?LengthAwarePaginator,
      *     consultations: ?LengthAwarePaginator,
      *     applications: ?LengthAwarePaginator,
+     *     documents: ?LengthAwarePaginator,
      * }
      */
     public function forViewer(User $subject, User $viewer, int $page = 1, array $filters = []): array
@@ -55,6 +58,46 @@ final class UserRecordsSummary
             'cases' => $this->cases($subject, $viewer, $page, $filters),
             'consultations' => $this->consultations($subject, $viewer, $page, $filters),
             'applications' => $this->applications($subject, $viewer, $page, $filters),
+            'documents' => $this->documents($subject, $viewer, $page, $filters),
+        ];
+    }
+
+    /**
+     * Contact preference channels and latest consent events for the person 360 (#1111).
+     *
+     * @return array{
+     *     channels: array<string, bool>,
+     *     changed_at: array<string, ?string>,
+     *     policy_version: ?string,
+     *     confirmed_at: ?string,
+     * }
+     */
+    public function contactConsents(User $subject): array
+    {
+        $subject->loadMissing('contactPreference');
+        $preference = $subject->contactPreference;
+
+        $channels = [];
+        foreach (ContactPreferenceUpdater::CHANNELS as $channel) {
+            $channels[$channel] = (bool) ($preference?->{$channel} ?? false);
+        }
+
+        $latest = $subject->contactConsentEvents()
+            ->selectRaw('channel, max(recorded_at) as changed_at')
+            ->groupBy('channel')
+            ->pluck('changed_at', 'channel');
+
+        return [
+            'channels' => $channels,
+            'changed_at' => collect(ContactPreferenceUpdater::CHANNELS)
+                ->mapWithKeys(static fn (string $channel): array => [
+                    $channel => isset($latest[$channel])
+                        ? (string) $latest[$channel]
+                        : null,
+                ])
+                ->all(),
+            'policy_version' => $preference?->policy_version,
+            'confirmed_at' => $preference?->confirmed_at?->toIso8601String(),
         ];
     }
 
@@ -71,6 +114,7 @@ final class UserRecordsSummary
             'cases' => __('admin.users.hub.records.cases'),
             'consultations' => __('admin.users.hub.records.consultations'),
             'applications' => __('admin.users.hub.records.applications'),
+            'documents' => __('admin.users.hub.records.documents'),
         ] as $key => $label) {
             if (! $this->hasRecordsOfType($key, $subject, $viewer)) {
                 continue;
@@ -94,8 +138,83 @@ final class UserRecordsSummary
             'cases' => $this->caseQuery($subject, $viewer)?->exists() ?? false,
             'consultations' => $this->consultationQuery($subject, $viewer)?->exists() ?? false,
             'applications' => $this->applicationQuery($subject, $viewer)?->exists() ?? false,
+            'documents' => $this->documentQuery($subject, $viewer)?->exists() ?? false,
             default => false,
         };
+    }
+
+    /**
+     * @return Builder<SupportAttachment>|null
+     */
+    private function documentQuery(User $subject, User $viewer): ?Builder
+    {
+        if (! $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_VIEW)
+            && ! $viewer->can('admin.users.view')) {
+            return null;
+        }
+
+        $ticketIds = SupportTicket::query()
+            ->where('user_id', $subject->id)
+            ->pluck('id');
+        $caseIds = ShelterCase::query()
+            ->where('user_id', $subject->id)
+            ->pluck('id');
+
+        return SupportAttachment::query()
+            ->where(function (Builder $query) use ($subject, $ticketIds, $caseIds): void {
+                $query->where('user_id', $subject->id);
+
+                if ($ticketIds->isNotEmpty()) {
+                    $query->orWhere(function (Builder $inner) use ($ticketIds): void {
+                        $inner->where('attachable_type', 'support_ticket')
+                            ->whereIn('attachable_id', $ticketIds);
+                    });
+                }
+
+                if ($caseIds->isNotEmpty()) {
+                    $query->orWhere(function (Builder $inner) use ($caseIds): void {
+                        $inner->where('attachable_type', 'case')
+                            ->whereIn('attachable_id', $caseIds);
+                    });
+                }
+            });
+    }
+
+    /**
+     * Recent documents for the person 360 overview (#1111).
+     */
+    public function recentDocuments(User $subject, User $viewer): ?LengthAwarePaginator
+    {
+        return $this->documents($subject, $viewer, 1, []);
+    }
+
+    /**
+     * @param  array{module?: string, from?: ?Carbon, to?: ?Carbon}  $filters
+     */
+    private function documents(User $subject, User $viewer, int $page, array $filters): ?LengthAwarePaginator
+    {
+        $query = $this->documentQuery($subject, $viewer);
+        if ($query === null) {
+            return null;
+        }
+
+        $this->applyDateFilters($query, $filters);
+
+        return $this->paginateMapped(
+            $query->latest('id'),
+            $page,
+            static function (SupportAttachment $attachment): array {
+                return [
+                    'type' => 'document',
+                    'reference' => '#'.$attachment->id,
+                    'status' => (string) $attachment->kind,
+                    'date' => $attachment->created_at,
+                    'label' => (string) ($attachment->original_name ?: __('admin.users.hub.records.document')),
+                    'url' => $attachment->recordUrl() ?? '#',
+                    'module' => '',
+                ];
+            },
+        );
     }
 
     /**

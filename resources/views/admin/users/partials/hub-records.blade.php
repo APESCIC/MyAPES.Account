@@ -9,6 +9,7 @@
         'cases' => __('admin.users.hub.records.cases'),
         'consultations' => __('admin.users.hub.records.consultations'),
         'applications' => __('admin.users.hub.records.applications'),
+        'documents' => __('admin.users.hub.records.documents'),
     ] as $key => $label)
         <div id="hub-records-{{ $key }}" class="stack-spaced">
             <h3>{{ $label }}</h3>

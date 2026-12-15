@@ -47,6 +47,7 @@
                 @include('callers.partials.verify')
                 @include('callers.partials.details')
                 @include('callers.partials.call-logs')
+                @include('admin.users.partials.hub-360')
                 @include('admin.users.partials.hub-actions')
                 @include('admin.users.partials.hub-notes', [
                     'noteStoreRoute' => 'clients.notes.store',

@@ -81,6 +81,12 @@ trait BuildsUserProfileHub
             'hubModulesInUse' => $isOverview
                 ? $records->modulesInUse($managedUser, $viewer)
                 : [],
+            'hubConsents' => $isOverview
+                ? $records->contactConsents($managedUser)
+                : null,
+            'hubRecentDocuments' => $isOverview
+                ? $records->recentDocuments($managedUser, $viewer)
+                : null,
             'hubActions' => $isOverview
                 ? $actions->forClient($managedUser, $viewer)
                 : [],

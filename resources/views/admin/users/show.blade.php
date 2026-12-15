@@ -42,6 +42,7 @@
         @include('admin.users.partials.hub-temporary-password')
 
         @if($hubTab === 'overview')
+            @include('admin.users.partials.hub-360')
             @include('admin.users.partials.hub-actions')
             @include('admin.users.partials.hub-notes')
             @include('admin.users.partials.hub-admin-tools')

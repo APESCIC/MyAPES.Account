@@ -52,12 +52,16 @@ class UserProfileHubTest extends TestCase
             ->assertSee(__('admin.users.hub.tabs.account_profile'))
             ->assertSee(__('admin.users.hub.tabs.records'))
             ->assertSee(__('admin.users.hub.tabs.activity'))
-            ->assertSee(__('admin.users.hub.admin_tools.heading'));
+            ->assertSee(__('admin.users.hub.admin_tools.heading'))
+            ->assertSee(__('admin.users.hub.person_360.heading'))
+            ->assertSee(__('admin.users.hub.person_360.consents'))
+            ->assertSee(__('admin.users.hub.records.documents'));
 
         $this->actingAs($administrator)
             ->get(route('admin.public-accounts.show', ['user' => $client, 'tab' => 'records']))
             ->assertOk()
-            ->assertSee('Hub ticket');
+            ->assertSee('Hub ticket')
+            ->assertSee(__('admin.users.hub.records.documents'));
     }
 
     public function test_staff_can_view_public_client_but_not_edit_or_see_staff_accounts(): void
