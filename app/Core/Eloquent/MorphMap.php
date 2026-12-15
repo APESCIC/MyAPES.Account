@@ -2,6 +2,7 @@
 
 namespace App\Core\Eloquent;
 
+use App\Core\Accounts\CrmOrganisation;
 use App\Core\Accounts\DirectoryGroup;
 use App\Core\Accounts\DirectoryGroupRoleMapping;
 use App\Core\Accounts\Permission;
@@ -32,6 +33,7 @@ final class MorphMap
     {
         return [
             'user' => User::class,
+            'crm_organisation' => CrmOrganisation::class,
             'user_profile' => UserProfile::class,
             'staff_profile' => StaffProfile::class,
             // String FQCNs keep Core free of plugin package imports (#289 / #290 / #291).

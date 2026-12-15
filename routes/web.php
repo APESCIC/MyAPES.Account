@@ -69,6 +69,7 @@ use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Staff\CallerController;
 use App\Http\Controllers\Staff\ClientController;
+use App\Http\Controllers\Staff\CrmOrganisationController;
 use App\Http\Controllers\Staff\ClientNoteController;
 use App\Http\Controllers\Staff\ClientProfileLinkController;
 use App\Http\Controllers\Staff\ProfileMatchSuggestionController;
@@ -324,10 +325,29 @@ Route::middleware([
             ->middleware(['can:staff.clients.manage', 'throttle:30,1'])
             ->name('reject');
     });
+    Route::prefix('staff/organisations')->name('organisations.')->group(function (): void {
+        Route::get('/', [CrmOrganisationController::class, 'index'])->name('index');
+        Route::get('/create', [CrmOrganisationController::class, 'create'])->name('create');
+        Route::post('/', [CrmOrganisationController::class, 'store'])->middleware('throttle:20,1')->name('store');
+        Route::get('/{organisation}', [CrmOrganisationController::class, 'show'])->whereNumber('organisation')->name('show');
+        Route::post('/{organisation}/people', [CrmOrganisationController::class, 'linkPerson'])
+            ->whereNumber('organisation')
+            ->middleware('throttle:20,1')
+            ->name('people.store');
+    });
+
     Route::prefix('staff/clients')->name('clients.')->group(function (): void {
         Route::get('/', [ClientController::class, 'index'])->name('index');
         Route::post('/', [ClientController::class, 'store'])->middleware('throttle:20,1')->name('store');
         Route::get('/{client}', [ClientController::class, 'show'])->whereNumber('client')->name('show');
+        Route::post('/{client}/organisations', [CrmOrganisationController::class, 'storeForClient'])
+            ->whereNumber('client')
+            ->middleware('throttle:20,1')
+            ->name('organisations.store');
+        Route::post('/{client}/organisations/link', [CrmOrganisationController::class, 'linkFromClient'])
+            ->whereNumber('client')
+            ->middleware('throttle:20,1')
+            ->name('organisations.link');
         Route::post('/{client}/notes', [ClientNoteController::class, 'store'])
             ->whereNumber('client')
             ->middleware('throttle:30,1')

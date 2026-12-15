@@ -44,6 +44,50 @@
         @endif
     </div>
 
+    <div class="stack-spaced" data-hub-organisations>
+        <h3>{{ __('staff.organisations.heading') }}</h3>
+        @if(($hubOrganisations ?? collect())->isEmpty())
+            <p class="muted">{{ __('staff.organisations.none_for_person') }}</p>
+        @else
+            <ul>
+                @foreach($hubOrganisations as $organisation)
+                    <li>
+                        <a href="{{ route('organisations.show', $organisation) }}">{{ $organisation->name }}</a>
+                        <span class="muted"> — {{ $organisation->pivot->relationship }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+
+        @if(($hubCanManageOrganisations ?? false) && isset($client))
+            <form method="post" action="{{ route('clients.organisations.store', $client) }}" class="stack-spaced">
+                @csrf
+                <h4>{{ __('staff.organisations.create_and_link') }}</h4>
+                <div>
+                    <label for="hub-org-name">{{ __('staff.organisations.name') }}</label>
+                    <input id="hub-org-name" name="name" type="text" required maxlength="255">
+                </div>
+                <button type="submit">{{ __('staff.organisations.save') }}</button>
+            </form>
+
+            @if(($hubOrganisationChoices ?? collect())->isNotEmpty())
+                <form method="post" action="{{ route('clients.organisations.link', $client) }}" class="stack-spaced">
+                    @csrf
+                    <h4>{{ __('staff.organisations.link_existing') }}</h4>
+                    <div>
+                        <label for="hub-org-id">{{ __('staff.organisations.heading') }}</label>
+                        <select id="hub-org-id" name="crm_organisation_id" required>
+                            @foreach($hubOrganisationChoices as $choice)
+                                <option value="{{ $choice->id }}">{{ $choice->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <button type="submit">{{ __('staff.organisations.link') }}</button>
+                </form>
+            @endif
+        @endif
+    </div>
+
     <div class="stack-spaced" data-hub-documents>
         <h3>{{ __('admin.users.hub.records.documents') }}</h3>
         @php($docs = $hubRecentDocuments ?? null)
