@@ -953,7 +953,7 @@ class PetCareConsultationWorkflowTest extends TestCase
         $ownerPet = $this->petFor($owner, PetProfile::DOMAIN_PETCARE, 'Provider owner pet');
         $otherPet = $this->petFor($otherOwner, PetProfile::DOMAIN_PETCARE, 'Provider other pet');
         $open = $this->consultationFor($owner, $ownerPet, 'Provider strict open', [
-            'assigned_to' => null,
+            'assigned_to' => $staff->id,
             'created_at' => '2026-08-01 23:30:00',
             'updated_at' => '2026-08-02 08:00:00',
         ]);
@@ -1039,7 +1039,7 @@ class PetCareConsultationWorkflowTest extends TestCase
         $this->assertSame(4, $snapshot->total);
         $this->assertSame(1, $snapshot->open);
         $this->assertSame(0, $snapshot->highOrUrgent);
-        $this->assertSame(1, $snapshot->unassigned);
+        $this->assertSame(0, $snapshot->unassigned);
         $this->assertSame(['2026-08-02' => 4], $snapshot->createdPerDay);
         $this->assertSame(['2026-08-02' => 2], $snapshot->closedPerDay);
         $this->assertSame(75.0, $snapshot->medianClosureMinutes);

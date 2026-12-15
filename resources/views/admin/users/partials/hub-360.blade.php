@@ -46,11 +46,12 @@
 
     <div class="stack-spaced" data-hub-organisations>
         <h3>{{ __('staff.organisations.heading') }}</h3>
-        @if(($hubOrganisations ?? collect())->isEmpty())
+        @php($linkedOrganisations = $hubOrganisations ?? collect())
+        @if(count($linkedOrganisations) === 0)
             <p class="muted">{{ __('staff.organisations.none_for_person') }}</p>
         @else
             <ul>
-                @foreach($hubOrganisations as $organisation)
+                @foreach($linkedOrganisations as $organisation)
                     <li>
                         <a href="{{ route('organisations.show', $organisation) }}">{{ $organisation->name }}</a>
                         <span class="muted"> — {{ $organisation->pivot->relationship }}</span>
@@ -70,14 +71,15 @@
                 <button type="submit">{{ __('staff.organisations.save') }}</button>
             </form>
 
-            @if(($hubOrganisationChoices ?? collect())->isNotEmpty())
+            @php($organisationChoices = $hubOrganisationChoices ?? collect())
+            @if(count($organisationChoices) > 0)
                 <form method="post" action="{{ route('clients.organisations.link', $client) }}" class="stack-spaced">
                     @csrf
                     <h4>{{ __('staff.organisations.link_existing') }}</h4>
                     <div>
                         <label for="hub-org-id">{{ __('staff.organisations.heading') }}</label>
                         <select id="hub-org-id" name="crm_organisation_id" required>
-                            @foreach($hubOrganisationChoices as $choice)
+                            @foreach($organisationChoices as $choice)
                                 <option value="{{ $choice->id }}">{{ $choice->name }}</option>
                             @endforeach
                         </select>

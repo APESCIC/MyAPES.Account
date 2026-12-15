@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Core\Accounts\AccountClassifier;
 use App\Core\Accounts\User;
 
 /**
@@ -14,7 +15,7 @@ final class WorkbenchQueues
      */
     public static function usesAssigneeQueues(User $user): bool
     {
-        return $user->isStaff();
+        return app(AccountClassifier::class)->hasStaffSideRole($user);
     }
 
     /**

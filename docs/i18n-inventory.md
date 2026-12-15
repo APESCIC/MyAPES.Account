@@ -27,7 +27,7 @@ Machine JSON (gitignored under storage): `storage/app/lang-inventory.json`.
 | --- | ---: |
 | [Public](#public-268) | 0 |
 | [APES CIC staff](#apes-cic-staff-269) | 0 |
-| [Admin shell](#admin-shell-270) | 0 |
+| [Admin shell](#admin-shell-270) | 2 |
 | [Auth / emails / notifications / flash / validation](#auth-emails-flash-validation-271) | 0 |
 | [Plugin: Cases](#plugin-cases) | 0 |
 | [Plugin: Tickets](#plugin-tickets) | 0 |
@@ -35,10 +35,10 @@ Machine JSON (gitignored under storage): `storage/app/lang-inventory.json`.
 | [Plugin: Consultations](#plugin-consultations) | 0 |
 | [Plugin: Pet Profiles](#plugin-pet-profiles) | 0 |
 | [Other / unclassified](#other-unclassified) | 0 |
-| **All (inventory)** | **0** |
+| **All (inventory)** | **2** |
 | Allow-listed (omitted below) | 88 |
 
-_Generated at 2026-12-12T15:36:47+00:00_
+_Generated at 2026-12-15T12:46:53+00:00_
 
 <a id="public-268"></a>
 
@@ -62,7 +62,12 @@ _No hard-coded findings in this area (or all allow-listed)._
 
 Path anchor for children: `docs/i18n-inventory.md#admin-shell-270` — extraction [#270](https://github.com/APESCIC/MyAPES-Account/issues/270).
 
-_No hard-coded findings in this area (or all allow-listed)._
+| File | Line | Kind | Snippet | Suggested key | Target |
+| --- | ---: | --- | --- | --- | --- |
+| `resources/views/admin/users/partials/hub-360.blade.php` | 49 | `blade.text` | isEmpty()) | `admin.hub-360.is_empty` | `lang/en_GB/admin.php` |
+| `resources/views/admin/users/partials/hub-360.blade.php` | 73 | `blade.text` | isNotEmpty()) | `admin.hub-360.is_not_empty` | `lang/en_GB/admin.php` |
+
+**Section total:** 2
 
 <a id="auth-emails-flash-validation-271"></a>
 
