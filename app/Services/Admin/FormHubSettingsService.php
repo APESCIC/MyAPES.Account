@@ -2,21 +2,25 @@
 
 namespace App\Services\Admin;
 
+use App\Core\Embed\Contracts\EmbeddableForm;
+use App\Core\Embed\Contracts\EmbedFormRepository;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubSettings;
-use Plugins\Tickets\Models\TicketEmbedForm;
 
 /**
  * Resolves stored per-form hub settings (#994 / #995).
  */
 final class FormHubSettingsService
 {
+    public function __construct(
+        private readonly EmbedFormRepository $forms,
+    ) {}
+
     public function status(string $formKey): string
     {
-        if (str_starts_with($formKey, 'tickets.embed.')) {
-            $embed = $this->embedForm($formKey);
-
-            return $embed?->status ?? FormDefinition::STATUS_LIVE;
+        $embed = $this->embedForm($formKey);
+        if ($embed !== null && isset($embed->status) && is_string($embed->status) && $embed->status !== '') {
+            return $embed->status;
         }
 
         return $this->row($formKey)?->status ?? FormDefinition::STATUS_LIVE;
@@ -35,13 +39,8 @@ final class FormHubSettingsService
         );
     }
 
-    public function embedForm(string $formKey): ?TicketEmbedForm
+    public function embedForm(string $formKey): ?EmbeddableForm
     {
-        if (! str_starts_with($formKey, 'tickets.embed.')) {
-            return null;
-        }
-        $id = (int) substr($formKey, strlen('tickets.embed.'));
-
-        return $id > 0 ? TicketEmbedForm::query()->find($id) : null;
+        return $this->forms->findByFormKey($formKey);
     }
 }

@@ -158,8 +158,8 @@ return [
         ],
         [
             'path' => 'resources/views/admin/forms/',
-            'pattern' => '#^(embeddable \? : \);|enabled_services \?\? array_keys\(\$ticketServiceOptions\);|isNotEmpty\(\)\)|key\);|allowed_origins \?\? \[\]\)\);|embedMode\(\)\); \$skins = \\\\App\\\\Support\\\\Theme\\\\EmbedTheme::skins\(\); \$modes = \\\\App\\\\Support\\\\Theme\\\\EmbedTheme::modes\(\);)$#',
-            'reason' => 'Forms hub Blade @php and control-flow fragments mis-read as UI copy (#1001, #1016).',
+            'pattern' => '#^(embeddable \? : \);|enabled_services \?\? array_keys\(\$ticketServiceOptions\);|isNotEmpty\(\)\)|isEmpty\(\)\)|key\);|allowed_origins \?\? \[\]\)\);|embedMode\(\)\); \$skins = \\\\App\\\\Support\\\\Theme\\\\EmbedTheme::skins\(\); \$modes = \\\\App\\\\Support\\\\Theme\\\\EmbedTheme::modes\(\);)$#',
+            'reason' => 'Forms hub Blade @php and control-flow fragments mis-read as UI copy (#1001, #1016, #1102).',
         ],
         [
             'path' => 'plugins/tickets/resources/views/embed/',

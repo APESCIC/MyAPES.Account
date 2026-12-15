@@ -44,6 +44,8 @@ class PublicTicketEntryController extends Controller
     public function index(Request $request): View|RedirectResponse
     {
         $services = $this->enabledServices();
+        // Form-set Extensions (#1100): when Tickets is disabled everywhere, public URL is 404 (not paused).
+        abort_if($services === [], 404);
         $user = $request->user();
 
         if ($user !== null && $this->accounts->isStaffSide($user)) {

@@ -71,7 +71,7 @@ final class FormHubAudit
                 continue;
             }
 
-            if (is_string($value) && str_starts_with($value, 'tef_')) {
+            if (is_string($value) && (str_starts_with($value, 'tef_') || str_starts_with($value, 'ref_'))) {
                 continue;
             }
 

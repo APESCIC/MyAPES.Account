@@ -24,7 +24,7 @@ class PlatformCatalogueCoverageTest extends TestCase
     {
         $this->assertTrue(app(AddonRegistry::class)->has(CoreIntegrations::TINYMCE));
         $this->assertTrue(app(PluginExtensionRegistry::class)->has(RecruitmentFormsExtension::KEY));
-        $this->assertFalse(app(PluginExtensionRegistry::class)->get(RecruitmentFormsExtension::KEY)->shipped);
+        $this->assertTrue(app(PluginExtensionRegistry::class)->get(RecruitmentFormsExtension::KEY)->shipped);
 
         $this->assertTrue(\Illuminate\Support\Facades\Route::has('admin.catalogue.show'));
         $this->assertTrue(\Illuminate\Support\Facades\Route::has('admin.plugins.show'));

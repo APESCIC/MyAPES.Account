@@ -215,7 +215,8 @@
 }
 
 @media (min-width: 80rem) {
-    .workspace-shell {
+    .workspace-shell,
+    [data-recruitment-embed] {
         --sg-content-gutter: 1.5rem; /* 24px from 1280px */
     }
 
@@ -223,7 +224,7 @@
         padding: 1.5rem var(--sg-content-gutter) 4rem;
     }
 
-    /* Long forms flow into columns on wide screens (#1087). */
+    /* Long forms flow into columns on wide screens (#1087, #1105). */
     .sg-content .stacked-form,
     .sg-content form.grid-form {
         display: grid;
@@ -233,6 +234,7 @@
     }
 
     .sg-content .stacked-form > .actions,
+    .sg-content .stacked-form > fieldset,
     .sg-content form.grid-form > .actions {
         grid-column: 1 / -1;
     }

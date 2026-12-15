@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubAudit;
 use App\Services\Admin\FormHubSettingsService;
 use App\Support\Theme\EmbedTheme;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -28,7 +29,7 @@ class AdminFormEmbedThemeController extends Controller
         abort_if($definition === null || ! $definition->embeddable, 404);
 
         $embed = $this->settings->embedForm($form);
-        abort_if($embed === null, 404);
+        abort_unless($embed instanceof Model, 404);
 
         $validated = $request->validate([
             'theme_skin' => ['required', 'string', Rule::in(array_keys(EmbedTheme::skins()))],
@@ -43,10 +44,14 @@ class AdminFormEmbedThemeController extends Controller
 
         $after = $embed->only(['theme_skin', 'theme_mode']);
         if ($before !== $after) {
-            $this->formAudit->recordChange('admin.forms.embed_theme_updated', $request->user(), $before, $after, [
-                'form_key' => $form,
-                'ticket_embed_form_id' => $embed->id,
-            ]);
+            $context = ['form_key' => $form];
+            if (str_starts_with($form, 'tickets.embed.')) {
+                $context['ticket_embed_form_id'] = $embed->getKey();
+            }
+            if (str_starts_with($form, 'recruitment.form.')) {
+                $context['recruitment_form_id'] = $embed->getKey();
+            }
+            $this->formAudit->recordChange('admin.forms.embed_theme_updated', $request->user(), $before, $after, $context);
         }
 
         return redirect()

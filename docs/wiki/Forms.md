@@ -9,6 +9,27 @@
 
 Open **Admin → Forms** (or **Forms** in the staff menu when that is all you can access). Search (Ctrl K) also lists Forms when you have permission.
 
+## A plugin’s forms and the global hub
+
+**Admin → Forms** is the global hub. It lists every form, including public registration (Core) and external booking. Those two are not plugin extensions.
+
+Recruitment and Tickets each have **Manage forms** on the plugin page, and on their form-set Extension. That list shows only that plugin’s forms. They are the same records as the hub, not a second copy. **Open all Forms** returns to the hub.
+
+## Form-set Extensions
+
+Recruitment and Tickets ship a **form-set Extension**. The extension is how the plugin adds its forms to the shared hub.
+
+- **Recruitment** — volunteer forms. Questions stay on the volunteer role. Create, publish and pause the form from the plugin’s forms list or from Admin → Forms.
+- **Tickets** — the guest ticket form and embed copies. How to place a form on another APES website is in [[Embedding forms|Embedding-forms]].
+
+## Pause and turning a plugin off
+
+**Pause** is per form. **Pause this form** or **Pause embedding** hides that form and keeps its websites, wording and embed code.
+
+Turning the host plugin off everywhere hides its forms. They leave the hub, and their public and embed addresses return **not found** (404). That is not a pause, and it does not delete the records. Turn the plugin back on to show the forms again.
+
+These pages never include embed secrets. **Rotate key** is an administrator action on the Embedding tab. Copy the new code from the screen. Do not copy a key into a guide.
+
 ## Who can do what
 
 | Role | Access |

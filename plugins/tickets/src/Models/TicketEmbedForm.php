@@ -106,6 +106,14 @@ class TicketEmbedForm extends Model implements EmbeddableForm
         $this->is_active = $this->status === self::STATUS_LIVE;
     }
 
+    public function rotateCredentials(): void
+    {
+        $this->forceFill([
+            'public_key' => self::newPublicKey(),
+            'signing_secret' => self::newSigningSecret(),
+        ])->save();
+    }
+
     /**
      * @return Attribute<string, string>
      */

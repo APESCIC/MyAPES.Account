@@ -742,6 +742,15 @@ form.inline {
     max-width: 100%;
 }
 
+/* Plugin form lists and volunteer controls (#1105): full width, no card scrollbar. */
+[data-forms-hub],
+[data-forms-hub] .panel,
+[data-forms-hub] table,
+[data-create-volunteer-form] {
+    max-width: none;
+    overflow: visible;
+}
+
 .module-hub__heading {
     display: flex;
     gap: 1rem;
@@ -3423,6 +3432,49 @@ caption {
 .sg-embed-ticket textarea:focus-visible {
     outline: 2px solid var(--color-sg-teal, currentColor);
     outline-offset: 2px;
+}
+
+/*
+ * Recruitment public embed (#1105). Full width with the page gutter
+ * (16px under 1280px, 24px from 1280px). No 40rem cap and no inner scroll.
+ * Field colours reuse the Glassy and Jungle AA tokens.
+ */
+[data-recruitment-embed].sg-embed-ticket,
+[data-recruitment-embed] .sg-embed-ticket__main {
+    width: 100%;
+    max-width: none;
+    overflow: visible;
+}
+
+[data-recruitment-embed] {
+    --sg-field-surface: var(--color-sg-white);
+    --sg-field-placeholder: var(--color-sg-muted);
+    --sg-line-strong: #5a8589;
+    background: var(--color-sg-base);
+    color: var(--color-sg-ink);
+}
+
+[data-theme='dark'] [data-recruitment-embed] {
+    --sg-field-surface: #0e1e23;
+    --sg-line-strong: #7aa8ae;
+}
+
+[data-skin='jungle'] [data-recruitment-embed] {
+    --sg-line-strong: #4a7a58;
+}
+
+[data-skin='jungle'][data-theme='dark'] [data-recruitment-embed] {
+    --sg-field-surface: #0c1610;
+    --sg-line-strong: #6fa882;
+}
+
+[data-recruitment-embed] .sg-content {
+    width: 100%;
+    max-width: none;
+    margin-inline: 0;
+    padding: 1rem var(--sg-content-gutter, 1rem);
+    overflow: visible;
+    box-sizing: border-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

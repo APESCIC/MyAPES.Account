@@ -33,7 +33,7 @@
     @csrf
     <p class="muted">{{ __('admin.forms.embedding.pause_help') }}</p>
     <button type="submit">
-        {{ $embedForm->status === \Plugins\Tickets\Models\TicketEmbedForm::STATUS_PAUSED
+        {{ $embedForm->status === 'paused'
             ? __('admin.forms.embedding.resume')
             : __('admin.forms.embedding.pause') }}
     </button>

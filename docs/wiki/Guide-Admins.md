@@ -20,9 +20,15 @@ Related: [mail.md](https://github.com/APESCIC/MyAPES.Account/blob/main/docs/mail
 
 ## Forms and Manage forms
 
-**Admin → Forms** lists registration, open-a-ticket, recruitment applications, embed copies and external booking links. Staff who only need to maintain forms can hold **Manage forms** (`forms.manage`) without wider Admin access: they see **Forms** in the staff menu and Admin shows only that section.
+**Admin → Forms** is the global hub. It lists registration, open-a-ticket, recruitment applications, embed copies and external booking links. Public registration (Core) and external booking are not plugin extensions.
 
-Grant **Manage forms** on a job role under **Admin → Security → Access**, then assign the role to staff who need it. See [[Forms]] for what holders can change.
+Recruitment and Tickets each ship a **form-set Extension**. Open the plugin and choose **Manage forms** (or open the extension on that plugin) to see only that plugin’s forms. They are the same records as the hub. **Open all Forms** returns to the hub.
+
+**Pause** is per form. **Pause this form** or **Pause embedding** hides that one form and keeps its settings. Turning the host plugin off everywhere hides its forms. Their public and embed addresses then return not found (404). That is not a pause, and it does not delete the records.
+
+Staff who only need to maintain forms can hold **Manage forms** (`forms.manage`) without wider Admin access: they see **Forms** in the staff menu and Admin shows only that section.
+
+Grant **Manage forms** on a job role under **Admin → Security → Access**, then assign the role to staff who need it. See [[Forms]] for what holders can change. Guides never include embed secrets. **Rotate key** stays on the Embedding tab for administrators.
 
 ## Embedding a form
 

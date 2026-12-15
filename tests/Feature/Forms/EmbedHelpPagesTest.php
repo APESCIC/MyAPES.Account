@@ -26,6 +26,9 @@ class EmbedHelpPagesTest extends TestCase
         $this->assertStringContainsString(__('public.legal.help.blade.embed_ticket_preview'), $html);
         $this->assertStringContainsString(__('public.legal.help.blade.embed_ticket_website'), $html);
         $this->assertDoesNotMatchRegularExpression('/cloudron/i', $html);
+        $this->assertStringNotContainsString('tef_', $html);
+        $this->assertStringNotContainsString('ref_', $html);
+        $this->assertStringNotContainsString('signing_secret', $html);
         $this->assertStringNotContainsString('Admin → Embed forms', $html);
     }
 
@@ -37,6 +40,8 @@ class EmbedHelpPagesTest extends TestCase
             ->get(route('help.staff'))
             ->assertOk()
             ->assertSeeText(__('help.staff.forms.heading'))
+            ->assertSeeText(__('help.staff.forms.extensions'))
+            ->assertSeeText(__('help.staff.forms.host'))
             ->assertSeeText(__('help.staff.forms.embed'))
             ->assertSeeText(__('help.staff.forms.steps'))
             ->assertSee('id="forms"', false);
@@ -56,6 +61,9 @@ class EmbedHelpPagesTest extends TestCase
         $this->actingAs($admin)
             ->get(route('help.admin'))
             ->assertOk()
+            ->assertSeeText(__('help.admin.forms.hub'))
+            ->assertSeeText(__('help.admin.forms.extensions'))
+            ->assertSeeText(__('help.admin.forms.host'))
             ->assertSeeText(__('help.admin.forms.embedding_heading'))
             ->assertSeeText(__('help.admin.forms.embedding'))
             ->assertSee('id="embedding"', false);

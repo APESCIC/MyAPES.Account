@@ -104,7 +104,9 @@ return [
         ],
         'forms' => [
             'heading' => 'Managing forms',
-            'body' => 'If you hold Manage forms, open Forms from the staff menu or from Admin. This is where you look after the forms people fill in, including a form shown on another APES website.',
+            'body' => 'If you hold Manage forms, you can open forms in two places. Forms in the staff menu, or Admin → Forms, is the full list. On Recruitment or Tickets, Manage forms shows only the forms for that plugin. They are the same forms, not a second copy.',
+            'extensions' => 'Recruitment and Tickets each include a forms extension (a form-set Extension). Use it for that plugin’s forms, such as a volunteer application or a guest ticket form on another APES website. Public registration and external booking stay on the full Forms list. They are not part of a plugin.',
+            'host' => 'Pause applies to one form. It hides that form and keeps its websites and wording. Turning the plugin off hides every form that belongs to it, and those addresses then show a page not found. That is not the same as pausing a form.',
             'embed' => 'Open the form and choose Embedding. Turn on Make embeddable, then list each website that may show the form under Allowed websites. One https address per line, with no wildcards or paths. Save embedding. You can pause embedding later: the form hides on every website, and the websites and the code stay as they are.',
             'steps' => 'Give the embed code to the person who edits the website. They paste it on the page. Before it goes live, open Live preview on the Embedding tab and check the form together. Nothing typed in that preview is saved or sent. If their page stays blank, add their website address and save again.',
             'limits' => 'You can change the copy’s name, wording, privacy text and the spam checks that are not kept for administrators. Deleting a copy, rotating the embed key and the reCAPTCHA score stay with an administrator. Rotating the key means every website must paste the new code.',
@@ -134,7 +136,7 @@ return [
         ],
         'modules' => [
             'heading' => 'Modules, plugins, catalogue and versions',
-            'body' => 'Modules are the services (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic). Plugins add features to a module. Turning a plugin off hides it without deleting its records. The Catalogue lists Core, Modules, Plugins, Extensions and Add-ons. An Add-on is an installable integration (for example TinyMCE), not a Plugin.',
+            'body' => 'Modules are the services (APES CIC, APES Shelter and Rescue, APES Pet Care Clinic). Plugins add features to a module. Turning a plugin off hides it without deleting its records. The Catalogue lists Core, Modules, Plugins, Extensions and Add-ons. An Add-on is an installable integration (for example TinyMCE), not a Plugin. Recruitment and Tickets each ship a form-set Extension for their forms. The Forms section below explains the hub, pause, and turning a plugin off.',
             'versions' => 'Versions shows the installed version of each module and plugin and its history of changes.',
         ],
         'communication' => [
@@ -154,12 +156,15 @@ return [
         ],
         'recruitment' => [
             'heading' => 'Recruitment forms',
-            'body' => 'Each role in Recruitment has its own application questions. Add short or long answer questions on the role page and move them into the order applicants should see.',
+            'body' => 'Each role in Recruitment has its own application questions. Add short or long answer questions on the role page and move them into the order applicants should see. The volunteer form belongs to the Recruitment form-set Extension and is also listed on Admin → Forms. Pause one form there. Turning Recruitment off everywhere hides its forms, and their public addresses return not found.',
         ],
         'forms' => [
             'heading' => 'Forms',
+            'hub' => 'Admin → Forms is the global hub: every form people fill in, including public registration in Core and external booking. Those two are not plugin extensions. Recruitment and Tickets also have their own list. Open the plugin and choose Manage forms, or open the forms extension on that plugin. That list is the same records, limited to the plugin. Open all Forms returns to the hub.',
+            'extensions' => 'Recruitment and Tickets ship a form-set Extension. The extension adds that plugin’s forms to the shared hub. Volunteer questions stay on the role. Create, publish and pause the volunteer form from the plugin forms list or from Admin → Forms. Ticket embed copies are managed the same way.',
+            'host' => 'Pause is per form. Pause this form, or Pause embedding, hides that one form and keeps its settings. Turning the host plugin off everywhere removes its forms from the hub. Their public and embed addresses then return not found (404). That is not a pause.',
             'grant' => 'Grant Manage forms on a job role under Admin → Security → Access, then assign that role to staff who should maintain forms without full administrator access.',
-            'holder' => 'Holders open Admin → Forms (or Forms in the staff menu). They can copy embed ticket forms, change status, wording, privacy text and allowed websites. Deleting copies, rotating keys and spam score thresholds stay with administrators.',
+            'holder' => 'Holders open Admin → Forms (or Forms in the staff menu) and Manage forms on Recruitment or Tickets. They can copy embed ticket forms, change status, wording, privacy text and allowed websites. Deleting copies, rotating keys and spam score thresholds stay with administrators.',
             'embedding_heading' => 'Embedding a form',
             'embedding' => 'On an embeddable form, open the Embedding tab. Make embeddable lets the allowed websites show the form. Allowed websites is one https address per line, with no wildcards or paths, up to 20. Save embedding stores that list. Pause embedding hides the form on every website and keeps the list and the code. Embed code has a script snippet and an iframe fallback, each with a copy button. Theme inside the embed is Glassy, in light, dark, or match the visitor’s device. The preview updates before you save. Live preview offers Desktop, Mobile and Open sample page. Nothing typed in the preview is saved or sent. Only an administrator sees Rotate key. Rotating the key stops the old code from working, so every website must paste the new code.',
         ],

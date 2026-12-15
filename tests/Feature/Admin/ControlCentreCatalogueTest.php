@@ -52,7 +52,7 @@ class ControlCentreCatalogueTest extends TestCase
         $this->actingAs($staff)->get(route('admin.plugins.show', 'recruitment'))->assertForbidden();
     }
 
-    public function test_recruitment_plugin_detail_lists_forms_not_shipped_until_v090(): void
+    public function test_recruitment_plugin_detail_lists_shipped_forms_extension(): void
     {
         $admin = User::factory()->accessLevel(User::ROLE_ADMIN)->create();
 
@@ -65,7 +65,8 @@ class ControlCentreCatalogueTest extends TestCase
             ->get(route('admin.plugins.show', 'recruitment'))
             ->assertOk()
             ->assertSee('Forms', false)
-            ->assertSee('v0.90.0', false)
-            ->assertSee(__('admin.catalogue.not_shipped_until', ['version' => 'v0.90.0']), false);
+            ->assertSee('recruitment.forms', false)
+            ->assertSee(__('admin.catalogue.extension_shipped'), false)
+            ->assertSee(__('admin.plugins.manage_forms'), false);
     }
 }

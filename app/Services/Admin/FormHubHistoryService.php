@@ -20,16 +20,22 @@ final class FormHubHistoryService
         $embedId = str_starts_with($formKey, 'tickets.embed.')
             ? (int) substr($formKey, strlen('tickets.embed.'))
             : null;
+        $recruitmentFormId = str_starts_with($formKey, 'recruitment.form.')
+            ? (int) substr($formKey, strlen('recruitment.form.'))
+            : null;
 
         return AuditLog::query()
             ->with('user:id,name')
-            ->where(function ($query) use ($formKey, $embedId): void {
+            ->where(function ($query) use ($formKey, $embedId, $recruitmentFormId): void {
                 $query->where('event', 'like', 'admin.forms.%')
-                    ->where(function ($inner) use ($formKey, $embedId): void {
+                    ->where(function ($inner) use ($formKey, $embedId, $recruitmentFormId): void {
                         $inner->where('context->form_key', $formKey)
                             ->orWhere('context->source_form_key', $formKey);
                         if ($embedId !== null) {
                             $inner->orWhere('context->ticket_embed_form_id', $embedId);
+                        }
+                        if ($recruitmentFormId !== null) {
+                            $inner->orWhere('context->recruitment_form_id', $recruitmentFormId);
                         }
                     });
             })

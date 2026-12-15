@@ -54,7 +54,7 @@
                 </div>
             @elseif($canApply)
                 <p class="muted">{{ __('recruitment::public.show.blade.each_person_may_apply_once_per_role_tell_us_briefly_why') }}</p>
-            <form method="post" action="{{ route('recruitment.apply', $role) }}">
+            <form method="post" action="{{ route('recruitment.apply', $role) }}" class="stacked-form">
             @csrf
             <x-bot-protection form="recruitment" />
                     <label for="application_statement">{{ __('recruitment::public.show.blade.why_are_you_interested') }}</label>
@@ -73,6 +73,32 @@
                             <p class="sg-field__error">{{ $message }}</p>
                         @enderror
                     @endforeach
+                    @if ($volunteerForm ?? null)
+                        <fieldset>
+                            <legend>{{ __('recruitment::embed.consent_legend') }}</legend>
+                            <label class="inline-check" for="registration_consent">
+                                <input
+                                    id="registration_consent"
+                                    type="checkbox"
+                                    name="registration_consent"
+                                    value="1"
+                                    required
+                                    @checked(old('registration_consent'))
+                                    @error('registration_consent') aria-invalid="true" aria-describedby="registration_consent_error" @enderror
+                                >
+                                <span>
+                                    {{ $volunteerForm->consentWording() }}
+                                    <a href="{{ $volunteerForm->privacyNoticeUrl() }}" target="_blank" rel="noopener noreferrer">
+                                        {{ __('recruitment::embed.privacy_link') }}
+                                        <span class="visually-hidden">{{ __('recruitment::embed.opens_new_tab') }}</span>
+                                    </a>.
+                                </span>
+                            </label>
+                            @error('registration_consent')
+                                <p class="sg-field__error" id="registration_consent_error">{{ $message }}</p>
+                            @enderror
+                        </fieldset>
+                    @endif
                     <div class="actions">
                         <button type="submit">{{ __('recruitment::public.show.blade.submit_application') }}</button>
                     </div>

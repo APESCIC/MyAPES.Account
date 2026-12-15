@@ -1,5 +1,57 @@
 [
     {
+        "version": "0.90.0",
+        "date": "2026-12-12",
+        "channel": "stable",
+        "type": "minor",
+        "title": "Per-plugin forms as extensions",
+        "summary": "Recruitment and Tickets gain form-set Extensions with scoped Manage forms lists that reuse the shared Admin Forms hub, including Volunteer forms with draft, live, embed and consent.",
+        "changes": [
+            "Added a form-set Extension kind and shipped Recruitment and Tickets forms Extensions that contribute FormDefinitions to the shared Forms hub.",
+            "Opened scoped Manage forms lists from Recruitment and Tickets plugin detail for staff with forms.manage, showing the same hub rows including job application and ticket embed copies.",
+            "Added Volunteer application forms on the shared hub (draft, publish, pause, privacy consent and embed) without a third builder; questions stay on the volunteer role.",
+            "Documented that disabling a host plugin hides its forms (public and embed URLs return not found); pause remains per form. Kept Core registration and external booking labelled as Core or external, not plugin extensions.",
+            "Updated staff and admin help and the wiki Forms guides; no embed secrets in documentation."
+        ],
+        "affected_areas": [
+            "Admin Forms hub",
+            "Admin Plugins",
+            "Recruitment plugin",
+            "Tickets plugin",
+            "Public and embed forms",
+            "Admin help and wiki"
+        ],
+        "categories": [
+            "added"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "MINOR: new backwards-compatible form-set Extensions and scoped lists that reuse the shared Forms hub without forking the engine or changing existing form storage keys.",
+        "validation": [
+            "PHPUnit: FormSetExtensionTest, RecruitmentPluginFormsListTest, RecruitmentVolunteerFormTest, TicketsPluginFormsListTest, GuestOpenTicketFormTest, CoreExternalFormsHubTest, PerPluginFormsMilestoneCoverageTest, FormsAccessibilityTest, FormsDocsSanitisationTest.",
+            "php artisan myapes:changelog-validate --base-ref=origin/main.",
+            "Herd preview of plugin Manage forms lists and Forms hub."
+        ],
+        "known_limitations": [
+            "Volunteer public and embed forms show consent to guests; submitting an application still requires a signed-in public account.",
+            "Case and consultation form-set Extensions are out of scope for this release."
+        ],
+        "rollback": "Redeploy the previous release tag (v0.89.0). Additive recruitment_forms rows and permissions can remain; disable new routes by redeploying the prior build.",
+        "provenance": "Milestone v0.90.0 / Epic #1099 / PR #1139.",
+        "references": [
+            {
+                "label": "Issue #1099",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/1099"
+            },
+            {
+                "label": "Pull request #1139",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1139"
+            }
+        ]
+    },
+    {
         "version": "0.89.0",
         "date": "2026-12-12",
         "channel": "stable",

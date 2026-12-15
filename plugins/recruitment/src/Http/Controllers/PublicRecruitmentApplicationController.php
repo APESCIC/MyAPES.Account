@@ -12,7 +12,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
+use Plugins\Recruitment\Forms\RecruitmentApplicationRules;
 use Plugins\Recruitment\Models\RecruitmentApplication;
+use Plugins\Recruitment\Models\RecruitmentForm;
 use Plugins\Recruitment\Models\RecruitmentRole;
 use Plugins\Recruitment\Notifications\RecruitmentApplicationReceivedNotification;
 
@@ -70,29 +72,32 @@ class PublicRecruitmentApplicationController extends Controller
             ]);
         }
 
-        $questions = $recruitmentRole->questions()->get();
-        $rules = ['statement' => ['required', 'string', 'max:5000'], 'answers' => ['nullable', 'array']];
-        $attributes = [];
-        foreach ($questions as $question) {
-            $rules['answers.'.$question->id] = [$question->required ? 'required' : 'nullable', 'string', 'max:'.$question->maxLength()];
-            $attributes['answers.'.$question->id] = $question->label;
-        }
-
-        $validated = $request->validate($rules, [], $attributes);
-
-        $answers = [];
-        foreach ($questions as $question) {
-            $answer = trim((string) ($validated['answers'][$question->id] ?? ''));
-            if ($answer !== '') {
-                $answers[] = ['question_id' => $question->id, 'label' => $question->label, 'answer' => $answer];
-            }
-        }
+        $liveForm = RecruitmentForm::liveForRole($recruitmentRole);
+        $rules = app(RecruitmentApplicationRules::class);
+        $validated = $rules->validate($request, $recruitmentRole, $liveForm !== null);
 
         $application = RecruitmentApplication::submitAgainstOpenRole(
             $recruitmentRole,
             $request->user(),
-            ['statement' => $validated['statement'], 'answers' => $answers === [] ? null : $answers],
+            [
+                'statement' => $validated['statement'],
+                'answers' => $rules->answers($recruitmentRole, $validated),
+            ],
         );
+
+        if ($liveForm !== null) {
+            $application->forceFill(['recruitment_form_id' => $liveForm->id])->save();
+            $auditLogger->record(
+                'recruitment.application.consent_recorded',
+                $request->user(),
+                $application,
+                [
+                    'form_key' => $liveForm->registryKey(),
+                    'policy_version' => $liveForm->policyVersion(),
+                    'recruitment_role_id' => $recruitmentRole->id,
+                ],
+            );
+        }
 
         $auditLogger->record(
             'apes-cic.recruitment_application.submitted',

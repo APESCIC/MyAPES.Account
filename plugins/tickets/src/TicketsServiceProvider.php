@@ -4,7 +4,9 @@ namespace Plugins\Tickets;
 
 use App\Core\Accounts\ClientRecords\ClientRecordType;
 use App\Core\Accounts\User;
-use App\Core\Embed\Contracts\EmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormRepository;
+use Plugins\Tickets\Embed\TicketEmbedFormRepository;
 use App\Core\Extensions\Navigation\PublicNavigationItem;
 use App\Core\Extensions\Navigation\PublicNavigationRegistry;
 use App\Core\Extensions\Plugins\PluginAbilityFactory;
@@ -20,6 +22,7 @@ use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
 use App\Core\Mail\MailCategory;
 use App\Core\Mail\MailTemplate;
+use App\Core\PluginExtensions\PluginExtensionRegistry;
 use App\Core\Push\PushRouteServiceLabelRegistry;
 use App\Core\Search\RecordSearchRegistry;
 use App\Core\Webhooks\WebhookEvents;
@@ -37,6 +40,7 @@ use Plugins\Tickets\Inbound\TicketEmailReplyHandler;
 use Plugins\Tickets\Models\SupportTicket;
 use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\Notifications\TicketUpdatedNotification;
+use Plugins\Tickets\PluginExtensions\TicketsFormsExtension;
 use Plugins\Tickets\Policies\SupportTicketPolicy;
 use Plugins\Tickets\Push\TicketsPushRouteServiceLabels;
 use Plugins\Tickets\Search\TicketsRecordSearchProvider;
@@ -47,7 +51,8 @@ class TicketsServiceProvider extends PluginServiceProvider
     {
         parent::register();
 
-        $this->app->singleton(EmbedFormLocator::class, TicketEmbedFormLocator::class);
+        $this->app->singleton(TicketEmbedFormLocator::class);
+        $this->app->singleton(TicketEmbedFormRepository::class);
     }
 
     public function boot(): void
@@ -96,9 +101,18 @@ class TicketsServiceProvider extends PluginServiceProvider
             $this->registerForms($this->app->make(FormRegistry::class));
         });
 
+        $this->app->make(CompositeEmbedFormLocator::class)
+            ->register($this->app->make(TicketEmbedFormLocator::class));
+        $this->app->make(CompositeEmbedFormRepository::class)
+            ->register($this->app->make(TicketEmbedFormRepository::class));
+
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(TicketOpenFormDetailsProvider::class));
             $registry->register(app(TicketEmbedFormDetailsProvider::class));
+        });
+
+        $this->app->afterResolving(PluginExtensionRegistry::class, static function (PluginExtensionRegistry $registry): void {
+            $registry->register(TicketsFormsExtension::definition());
         });
     }
 
