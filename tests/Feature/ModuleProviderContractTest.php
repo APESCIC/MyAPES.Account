@@ -91,7 +91,10 @@ class ModuleProviderContractTest extends TestCase
             $registry->module('consultations')->attentionProvider,
         );
         $this->assertNull($registry->module('pet-profiles')->attentionProvider);
-        $this->assertNull($registry->module('recruitment')->attentionProvider);
+        $this->assertSame(
+            \Plugins\Recruitment\Dashboard\RecruitmentApplicationAttentionProvider::class,
+            $registry->module('recruitment')->attentionProvider,
+        );
     }
 
     public function test_disabled_pet_care_analytics_providers_return_canonical_empty_snapshots_with_retained_data(): void

@@ -35,14 +35,14 @@
             </div>
         </aside>
 
-        <section class="attention-panel" aria-labelledby="attention-title">
+        <section class="attention-panel" aria-labelledby="attention-title" data-workbench="home">
             <header class="attention-panel__header">
                 <span class="attention-panel__compass" aria-hidden="true">
                     <i data-lucide="compass"></i>
                 </span>
                 <div>
-                    <h2 id="attention-title">{{ __('public.dashboard.what_needs_your_attention_next') }}</h2>
-                    <p>{{ __('public.dashboard.here_are_the_most_recently_updated_open_items_across_my') }}</p>
+                    <h2 id="attention-title">{{ __('public.dashboard.workbench_title') }}</h2>
+                    <p>{{ __('public.dashboard.workbench_intro') }}</p>
                 </div>
             </header>
 
@@ -65,7 +65,7 @@
                         <x-mascot-tip
                             variant="empty"
                             title="{{ __('public.dashboard.you_are_all_caught_up') }}"
-                            body="No open tickets, shelter cases or consultations need attention."
+                            body="{{ __('public.dashboard.workbench_empty') }}"
                         />
                     </div>
                 @endforelse

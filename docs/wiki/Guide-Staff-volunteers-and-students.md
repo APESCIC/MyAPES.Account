@@ -5,14 +5,19 @@
 **Audience:** staff, volunteers and students  
 **Purpose:** day-to-day work: tickets, cases, pet profiles, consultations and search.
 
-## Finding people and the client workspace (v0.78.0)
+## Workbench (v0.91.0)
+
+Your **Workbench** is the home dashboard after sign-in. It lists tickets, cases, consultations and applications **assigned to you** that you can open. Open it from **My Account → Staff tools → Workbench**, from an organisation **Staff** menu, or via the command palette (same name). Volunteers and students never see delete actions. If nothing is assigned, the empty state says you are all caught up.
+
+## Finding people and the client workspace (v0.78.0 / v0.91.0)
 
 Staff, volunteers and students with `staff.clients.search` can:
 
 - Press **Ctrl K** (⌘K on Mac) and use the **People** group to find Public Accounts and Public Profiles by name, email, username, phone, postcode, date of birth or reference.
 - Open **Clients** for a directory with tabs **All**, **With account**, **Profile only** and **Invited**. Each row shows a text badge (**Active account**, **Invited** or **Profile only**). Search, the selected tab and the Account state filter stay in the URL.
-- Open a person to the shared workspace tabs: **Overview** (identity, PIN check, call log, notes, quick actions), **Account Management**, **Account Profile Management**, **Records** and **Activity**. Caller `/staff/callers/{id}` URLs redirect here.
+- Open a person to the shared workspace tabs: **Overview** (Person 360 with contact consents, documents and linked CRM organisations, plus identity, PIN check, call log, notes, quick actions), **Account Management**, **Account Profile Management**, **Records** and **Activity**. Caller `/staff/callers/{id}` URLs redirect here.
 - Date of birth on Account Profile Management is only shown with `staff.clients.sensitive` (administrators).
+- Create or link **CRM organisations** (community groups and similar) from Overview or **Staff → Organisations**. This is not the same as Admin → Organisation modules (which only enable service areas).
 
 On **Account Management** for a Profile only person with an email, use **Create MyAPES account** to invite them. For an Invited person, use **Resend sign-in details** if the temporary password expired or was lost (the previous temporary password stops working).
 

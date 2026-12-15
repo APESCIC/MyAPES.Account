@@ -47,6 +47,7 @@ return [
         'mega_menu' => ':module menu',
         'forms' => 'Forms',
         'recruitment' => 'Recruitment',
+        'workbench' => 'Workbench',
         'my_account' => 'My Account',
         'my_account_description' => 'Your account, staff tools and Admin',
         'home' => 'Home',

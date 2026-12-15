@@ -16,6 +16,7 @@ use App\Modules\SubCoreNavigation;
 use App\Services\ModuleCatalogueProjection;
 use App\Services\ModuleSettingsService;
 use App\Services\ServiceEntitlement;
+use App\Support\WorkbenchQueues;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -151,6 +152,17 @@ final class ModuleMegaMenuBuilder
 
         if ($includeStaff) {
             $staff = $this->mergeStaffPluginItems($user, $subCore, $prefix, $staff);
+
+            if (WorkbenchQueues::hasAccess($user)) {
+                array_unshift($staff, new NavItem(
+                    'module.'.$subCore->key.'.workbench',
+                    __('workspace.nav.workbench'),
+                    route('dashboard'),
+                    'compass',
+                    ['dashboard'],
+                    ['workbench', 'queue', 'attention'],
+                ));
+            }
         }
 
         // Org-specific Admin groups are filled by later work (#1054); omit when empty.

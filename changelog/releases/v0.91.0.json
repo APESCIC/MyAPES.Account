@@ -1,0 +1,53 @@
+{
+    "version": "0.91.0",
+    "date": "2026-12-15",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Staff workbench and 360 profiles",
+    "summary": "Staff, volunteers and students get a role-filtered workbench of assigned work, a richer person 360 with documents and contact consents, and CRM organisation records that can link to people.",
+    "changes": [
+        "Added a workbench home on the dashboard that lists assigned tickets, cases, consultations and applications for staff-class users, with clear empty states.",
+        "Linked Workbench from My Account Staff tools and organisation Staff menus, with the same name in the command palette; hidden for public users.",
+        "Extended the shared person profile hub with contact consents, documents and linked CRM organisations on Overview and Records.",
+        "Added CRM organisation create and link flows for staff (separate from Organisation modules area enablement); public users cannot browse organisations.",
+        "Updated staff help and the wiki guide; volunteers and students still cannot delete tickets or cases."
+    ],
+    "affected_areas": [
+        "Dashboard workbench",
+        "Workspace navigation and command palette",
+        "Staff client profile hub",
+        "CRM organisations",
+        "Staff help and wiki"
+    ],
+    "categories": [
+        "added"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new backwards-compatible workbench, person 360 enhancements and CRM organisation records without breaking existing routes or permission strings.",
+    "validation": [
+        "PHPUnit: DashboardAttentionTest, ModuleAttentionProviderTest, MyAccountMenuBuilderTest, UserProfileHubTest, CrmOrganisationTest, WorkbenchRoleFixturesTest.",
+        "php artisan myapes:changelog-validate --base-ref=origin/main.",
+        "Herd preview of dashboard workbench and client Overview."
+    ],
+    "known_limitations": [
+        "Workbench queues for tickets, cases and consultations are assignee-filtered for staff-class users; unassigned items do not appear until assigned.",
+        "A full project-management task product remains out of scope."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.90.0). Additive crm_organisations tables can remain; disable new routes by redeploying the prior build.",
+    "provenance": "Milestone v0.91.0 / Epic #1108 / PR #1143.",
+    "references": [
+        {
+            "label": "Issue #1108",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1108"
+        },
+        {
+            "label": "Pull request #1143",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1143"
+        }
+    ],
+    "slug": "release-v0-91-0",
+    "previous_version": "0.90.0"
+}

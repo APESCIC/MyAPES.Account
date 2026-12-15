@@ -4,9 +4,10 @@ namespace Plugins\Tickets\Dashboard;
 
 use App\Contracts\ModuleAttentionProvider;
 use App\Core\Accounts\User;
-use Plugins\Tickets\Models\SupportTicket;
 use App\Modules\ModuleAttentionItem;
 use App\Modules\ModuleInstanceDefinition;
+use App\Support\WorkbenchQueues;
+use Plugins\Tickets\Models\SupportTicket;
 use Plugins\Tickets\TicketServiceConfiguration;
 
 class SupportTicketAttentionProvider implements ModuleAttentionProvider
@@ -22,10 +23,16 @@ class SupportTicketAttentionProvider implements ModuleAttentionProvider
     ): array {
         $ticketService = $this->ticketServices->for($instance->subCore->key);
 
-        return SupportTicket::query()
+        $query = SupportTicket::query()
             ->forSubCore($instance->subCore->key)
             ->visibleTo($user, $instance->subCore->key)
-            ->whereNotIn('status', ['resolved', 'closed'])
+            ->whereNotIn('status', ['resolved', 'closed']);
+
+        if (WorkbenchQueues::usesAssigneeQueues($user)) {
+            $query->where('assigned_to', $user->id);
+        }
+
+        return $query
             ->with('user')
             ->latest('updated_at')
             ->limit(max(0, $limit))

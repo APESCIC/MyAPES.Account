@@ -43,6 +43,27 @@ class MyAccountMenuBuilderTest extends TestCase
         $my = collect(app(WorkspaceNavigation::class)->forRequest($user, request())->topItems)
             ->first(static fn ($top) => $top->key === 'account.my');
         $this->assertSame(['account'], array_map(static fn ($group) => $group->key, $my->groups));
+        $labels = collect($my->groups[0]->items)->map(static fn ($item) => $item->label)->all();
+        $this->assertNotContains('Workbench', $labels);
+    }
+
+    public function test_staff_see_workbench_in_staff_tools_and_palette(): void
+    {
+        $staff = User::factory()->protectedRole('staff')->create();
+        $this->actingAs($staff);
+        $menu = app(WorkspaceNavigation::class)->forRequest($staff, request());
+        $my = collect($menu->topItems)->first(static fn ($top) => $top->key === 'account.my');
+        $tools = collect($my->groups)->first(static fn ($group) => $group->key === 'staff_tools');
+        $this->assertNotNull($tools);
+        $labels = collect($tools->items)->map(static fn ($item) => $item->label)->all();
+        $this->assertContains('Workbench', $labels);
+        $this->assertSame('Workbench', $tools->items[0]->label);
+
+        $paletteLabels = collect($menu->paletteCommands())->pluck('label')->all();
+        $this->assertTrue(
+            collect($paletteLabels)->contains(static fn (string $label): bool => str_contains($label, 'Workbench')),
+            'Palette should include Workbench with the same name as the menu',
+        );
     }
 
     public function test_staff_and_admin_see_tools_then_admin_after_account(): void

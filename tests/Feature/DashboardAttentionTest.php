@@ -250,7 +250,7 @@ class DashboardAttentionTest extends TestCase
         $response->assertDontSee('Another user ticket');
     }
 
-    public function test_staff_attention_feed_includes_open_items_across_users_and_services(): void
+    public function test_staff_attention_feed_includes_assigned_open_items_across_users_and_services(): void
     {
         $staff = User::factory()
             ->protectedRole(AuthorizationProfile::ROLE_STAFF)
@@ -261,9 +261,12 @@ class DashboardAttentionTest extends TestCase
         $secondPet = $this->petFor($secondUser);
 
         $ticket = $this->ticketFor($firstUser, 'Cross-service ticket');
+        $ticket->forceFill(['assigned_to' => $staff->id])->save();
         $case = ShelterCase::create([
+            'sub_core_key' => 'shelter-rescue',
             'pet_profile_id' => $firstPet->id,
             'user_id' => $firstUser->id,
+            'assigned_to' => $staff->id,
             'case_type' => 'rescue',
             'status' => 'in_review',
             'title' => 'Cross-service shelter case',
@@ -272,18 +275,23 @@ class DashboardAttentionTest extends TestCase
         $consultation = PetCareConsultation::create([
             'pet_profile_id' => $secondPet->id,
             'user_id' => $secondUser->id,
+            'assigned_to' => $staff->id,
             'subject' => 'Cross-service consultation',
             'status' => 'open',
             'notes' => 'Review needed',
         ]);
+        $unassigned = $this->ticketFor($firstUser, 'Unassigned staff ticket');
 
         $this->setUpdatedAt($ticket, now()->subMinutes(3));
         $this->setUpdatedAt($case, now()->subMinutes(2));
         $this->setUpdatedAt($consultation, now()->subMinute());
+        $this->setUpdatedAt($unassigned, now());
 
         $response = $this->actingAs($staff)->get(route('dashboard'));
 
         $response->assertOk();
+        $response->assertSee('Your workbench');
+        $response->assertDontSee('Unassigned staff ticket');
         $response->assertViewHas('attentionItems', function (array $items): bool {
             return array_map(
                 static fn (ModuleAttentionItem $item): string => $item->title,
@@ -296,13 +304,14 @@ class DashboardAttentionTest extends TestCase
         });
     }
 
-    public function test_admin_attention_feed_includes_normalized_open_items_for_all_users(): void
+    public function test_admin_attention_feed_includes_assigned_open_items(): void
     {
         $admin = User::factory()
             ->protectedRole(AuthorizationProfile::ROLE_ADMINISTRATOR)
             ->create();
         $serviceUser = User::factory()->accessLevel(User::ROLE_SERVICE_USER)->create();
         $ticket = $this->ticketFor($serviceUser, 'Admin-visible ticket');
+        $ticket->forceFill(['assigned_to' => $admin->id])->save();
         $this->setUpdatedAt($ticket, now()->subMinute());
 
         $response = $this->actingAs($admin)->get(route('dashboard'));
@@ -316,6 +325,34 @@ class DashboardAttentionTest extends TestCase
                 && $items[0]->status === 'open'
                 && $items[0]->routeName === 'apes-cic.tickets.show';
         });
+    }
+
+    public function test_volunteer_sees_only_assigned_queues_and_cannot_delete(): void
+    {
+        $volunteer = User::factory()
+            ->protectedRole(AuthorizationProfile::ROLE_VOLUNTEER)
+            ->create();
+        $owner = User::factory()->accessLevel(User::ROLE_SERVICE_USER)->create();
+        $otherStaff = User::factory()
+            ->protectedRole(AuthorizationProfile::ROLE_STAFF)
+            ->create();
+
+        $mine = $this->ticketFor($owner, 'Volunteer assigned ticket');
+        $mine->forceFill(['assigned_to' => $volunteer->id])->save();
+        $theirs = $this->ticketFor($owner, 'Other staff assigned ticket');
+        $theirs->forceFill(['assigned_to' => $otherStaff->id])->save();
+
+        $this->setUpdatedAt($mine, now()->subMinute());
+        $this->setUpdatedAt($theirs, now());
+
+        $response = $this->actingAs($volunteer)->get(route('dashboard'));
+
+        $response->assertOk();
+        $response->assertSee('Volunteer assigned ticket');
+        $response->assertDontSee('Other staff assigned ticket');
+        $response->assertSee(__('public.dashboard.workbench_title'));
+        $this->assertFalse($volunteer->can('apes-cic.tickets.delete'));
+        $this->assertFalse($volunteer->can('apes-cic.cases.delete'));
     }
 
     public function test_dashboard_renders_an_attention_item_created_with_datetime_immutable(): void

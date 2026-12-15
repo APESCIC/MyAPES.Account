@@ -81,6 +81,23 @@ trait BuildsUserProfileHub
             'hubModulesInUse' => $isOverview
                 ? $records->modulesInUse($managedUser, $viewer)
                 : [],
+            'hubConsents' => $isOverview
+                ? $records->contactConsents($managedUser)
+                : null,
+            'hubRecentDocuments' => $isOverview
+                ? $records->recentDocuments($managedUser, $viewer)
+                : null,
+            'hubOrganisations' => $isOverview
+                ? $managedUser->crmOrganisations()->orderBy('name')->get()
+                : collect(),
+            'hubOrganisationChoices' => $isOverview && (
+                $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_MANAGE)
+                || $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_CREATE)
+            )
+                ? \App\Core\Accounts\CrmOrganisation::query()->orderBy('name')->limit(100)->get(['id', 'name'])
+                : collect(),
+            'hubCanManageOrganisations' => $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_MANAGE)
+                || $viewer->can(AuthorizationProfile::PERMISSION_CLIENT_CREATE),
             'hubActions' => $isOverview
                 ? $actions->forClient($managedUser, $viewer)
                 : [],

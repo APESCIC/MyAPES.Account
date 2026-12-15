@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'organisations' => [
+        'heading' => 'Organisations',
+        'intro' => 'Community groups and other organisations linked to people. This is separate from Organisation modules (area enablement).',
+        'index_title' => 'Organisations | MyAPES Account',
+        'create_title' => 'Create organisation | MyAPES Account',
+        'create' => 'Create organisation',
+        'create_intro' => 'Add a CRM organisation record that staff can link to people.',
+        'create_and_link' => 'Create and link organisation',
+        'link_existing' => 'Link existing organisation',
+        'name' => 'Name',
+        'notes' => 'Notes',
+        'save' => 'Save organisation',
+        'open' => 'Open',
+        'back' => 'Back to organisations',
+        'empty' => 'No organisations yet.',
+        'none_for_person' => 'No organisations linked to this person yet.',
+        'people' => 'Linked people',
+        'people_count' => 'People',
+        'no_people' => 'No people linked yet.',
+        'link_person' => 'Link a person',
+        'person_id' => 'Person ID',
+        'relationship' => 'Relationship',
+        'link' => 'Link',
+        'created' => 'Organisation created.',
+        'created_and_linked' => 'Organisation created and linked to this person.',
+        'linked' => 'Person linked to the organisation.',
+        'already_linked' => 'That person is already linked to this organisation.',
+    ],
+];

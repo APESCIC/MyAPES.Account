@@ -43,6 +43,7 @@ return [
         'user_menu' => 'User menu',
         'mega_menu' => ':module menu',
         'forms' => 'Forms',
+        'workbench' => 'Workbench',
         'my_account' => 'My Account',
         'my_account_description' => 'Your account, staff tools and Admin',
         'home' => 'Home',

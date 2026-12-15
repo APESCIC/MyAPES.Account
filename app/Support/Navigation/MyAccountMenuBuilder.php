@@ -5,6 +5,7 @@ namespace App\Support\Navigation;
 use App\Core\Accounts\AccountClassifier;
 use App\Core\Accounts\User;
 use App\Services\AuthorizationProfile;
+use App\Support\WorkbenchQueues;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -139,6 +140,17 @@ final class MyAccountMenuBuilder
         }
 
         $items = [];
+
+        if (WorkbenchQueues::hasAccess($user)) {
+            $items[] = new NavItem(
+                'account.staff.workbench',
+                __('workspace.nav.workbench'),
+                route('dashboard'),
+                'compass',
+                ['dashboard'],
+                ['workbench', 'queue', 'attention'],
+            );
+        }
 
         if ($this->permissions->can($user, AuthorizationProfile::PERMISSION_CLIENT_SEARCH)) {
             $items[] = new NavItem(
