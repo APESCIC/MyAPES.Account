@@ -61,6 +61,7 @@
             <p>{{ __('help.staff.clients.email') }}</p>
             <p>{{ __('help.staff.clients.consent') }}</p>
             <p>{{ __('help.staff.clients.guest_tickets') }}</p>
+            <p>{{ __('help.staff.clients.organisations') }}</p>
         </section>
 
         <section id="call-logs">

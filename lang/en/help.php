@@ -55,8 +55,8 @@ return [
             'admin' => 'Admin: people, access, organisation settings, emails and maintenance. Only administrators see it, and they switch with the Staff | Admin control at the top of the menu.',
         ],
         'dashboard' => [
-            'heading' => 'Your dashboard',
-            'body' => 'After you sign in you land on the staff dashboard. It lists the open items that need you first, then a summary for each service you can use.',
+            'heading' => 'Your workbench',
+            'body' => 'After you sign in you land on your workbench (also linked from My Account → Staff tools and each organisation Staff menu). It lists tickets, cases, consultations and applications assigned to you that you can open. Volunteers and students never see delete actions. Empty queues show a clear “all caught up” message.',
         ],
         'services' => [
             'heading' => 'Services and tools',
@@ -76,11 +76,12 @@ return [
         ],
         'clients' => [
             'heading' => 'Clients and the Public Account workspace',
-            'body' => 'Open Clients for a directory of Public Accounts and Public Profiles. Tabs filter by All, With account, Profile only and Invited; each row shows a text badge. Open a person for Overview (including PIN check and call log), Account Management, Account Profile Management, Records and Activity. Ctrl K also searches People when you have permission.',
+            'body' => 'Open Clients for a directory of Public Accounts and Public Profiles. Tabs filter by All, With account, Profile only and Invited; each row shows a text badge. Open a person for Overview (Person 360 with contact consents, documents and linked organisations, plus PIN check and call log), Account Management, Account Profile Management, Records and Activity. Ctrl K also searches People when you have permission.',
             'pin' => 'When you Add a client you must set a 4–8 digit phone verification PIN. It is shown once after you save — write it down for the caller, then it disappears. The PIN is stored hashed and is never emailed, logged or printed again.',
             'email' => 'Email is optional when creating a client. If you enter an email and tick the set-password option, the person gets a one-time link that expires after 72 hours. That email never includes the PIN or a password.',
             'consent' => 'Tick staff-assisted consent to record that you created the account with the person\'s agreement. The audit log stores who created it and whether the email was sent, without the PIN or password.',
             'guest_tickets' => 'Guest open-a-ticket (v0.82.0) can create invited Public Accounts. If someone uses an email that already has an account, a draft ticket waits up to 7 days for the holder to confirm. Filter Public Accounts by Unclaimed invited (30+ days) for invited accounts that never signed in — tickets stay on the account. Partial profile matches from guest submissions appear in the same match-suggestion review queue as registration matching.',
+            'organisations' => 'Staff can create CRM organisations (for example community groups) under Staff → Organisations and link them on a person’s Overview. This is separate from Admin → Organisation modules, which only turns service areas on or off.',
         ],
         'call_logs' => [
             'heading' => 'Call logs',
