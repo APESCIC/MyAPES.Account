@@ -41,7 +41,7 @@ return [
                 'short_answers_for_public_accounts_staff_sign_in_and_how' => 'Short answers for public accounts, staff sign-in, and how to reach APES CIC from MyAPES Account.',
                 'apes_cic_is_for_organisational_support_tickets_and_form' => 'APES CIC is for organisational support tickets and formal cases, including privacy requests.',
                 'apes_pet_care_clinic_holds_clinic_pet_records_tickets_a' => 'APES Pet Care Clinic holds clinic pet records, tickets, and consultations.',
-                'profile_holds_your_contact_details_and_which_myapes_ser' => 'Account settings (Account, Profile, Security and Privacy) hold your login details, contact information, security options and privacy choices.',
+                'profile_holds_your_contact_details_and_which_myapes_ser' => 'Account settings cover My data, Profile, Security, My requests, Consents, Download and erasure, and Privacy.',
                 'dashboard_shows_work_that_needs_you_then_the_services_y' => 'Dashboard shows work that needs you, then the services you selected.',
                 'apes_shelter_and_rescue_holds_pet_profiles_and_rescue_c' => 'APES Shelter and Rescue holds pet profiles and rescue casework.',
                 'for_how_the_portal_handles_information_and_account_use' => 'for how the portal handles information and account use.',
