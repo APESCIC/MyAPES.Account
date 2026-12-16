@@ -84,12 +84,12 @@ class OptionalMailPreferenceTest extends TestCase
         $this->assertSame(1, $this->logged('recruitment.application_status'));
     }
 
-    public function test_privacy_page_explains_optional_email_opt_in(): void
+    public function test_consents_page_explains_optional_email_opt_in(): void
     {
         $user = User::factory()->protectedRole(AuthorizationProfile::ROLE_SERVICE_USER)->create();
 
         $this->actingAs($user)
-            ->get(route('account.privacy'))
+            ->get(route('account.consents'))
             ->assertOk()
             ->assertSeeText(__('account.settings.privacy.email_opt_in.staff_email_help'))
             ->assertSeeText(__('account.settings.privacy.email_opt_in.marketing_email_help'));
