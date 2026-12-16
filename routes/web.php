@@ -416,6 +416,9 @@ Route::middleware([
     Route::delete('/account/security/sessions/others', [AccountSecurityController::class, 'destroyOtherSessions'])
         ->middleware(['account.step-up', 'throttle:6,1'])
         ->name('account.security.sessions.destroy-others');
+    Route::get('/account/requests', [AccountSettingsController::class, 'requests'])->name('account.requests');
+    Route::get('/account/consents', [AccountSettingsController::class, 'consents'])->name('account.consents');
+    Route::get('/account/download', [AccountSettingsController::class, 'download'])->name('account.download');
     Route::get('/account/privacy', [AccountSettingsController::class, 'privacy'])->name('account.privacy');
     Route::put('/account/privacy/contact-preferences', [AccountPrivacyController::class, 'updateContactPreference'])
         ->middleware('throttle:60,1')

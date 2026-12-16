@@ -33,7 +33,7 @@ class AccountSettingsRoutesTest extends TestCase
 
     public function test_guests_are_redirected_from_account_settings_routes(): void
     {
-        foreach (['account.show', 'account.profile', 'account.security', 'account.privacy', 'profile.edit'] as $route) {
+        foreach (['account.show', 'account.profile', 'account.security', 'account.requests', 'account.consents', 'account.download', 'account.privacy', 'profile.edit'] as $route) {
             $this->get(route($route))
                 ->assertRedirect(route('public.login'));
         }
@@ -43,11 +43,15 @@ class AccountSettingsRoutesTest extends TestCase
     {
         $user = User::factory()->create();
 
-        foreach (['account.show', 'account.profile', 'account.security', 'account.privacy'] as $route) {
+        foreach (['account.show', 'account.profile', 'account.security', 'account.requests', 'account.consents', 'account.download', 'account.privacy'] as $route) {
             $this->actingAs($user)
                 ->get(route($route))
                 ->assertOk()
                 ->assertSee(__('account.settings.tabs_label'), false)
+                ->assertSee(__('account.settings.tabs.data'), false)
+                ->assertSee(__('account.settings.tabs.requests'), false)
+                ->assertSee(__('account.settings.tabs.consents'), false)
+                ->assertSee(__('account.settings.tabs.download'), false)
                 ->assertSee('class="admin-subnav"', false);
         }
     }
@@ -56,12 +60,33 @@ class AccountSettingsRoutesTest extends TestCase
     {
         $user = User::factory()->protectedRole('staff')->create();
 
-        foreach (['account.show', 'account.profile', 'account.security', 'account.privacy'] as $route) {
+        foreach (['account.show', 'account.profile', 'account.security', 'account.requests', 'account.consents', 'account.download', 'account.privacy'] as $route) {
             $this->actingAs($user)
                 ->get(route($route))
                 ->assertOk()
                 ->assertSee(__('account.settings.tabs_label'), false);
         }
+    }
+
+    public function test_staff_account_pages_do_not_show_another_persons_email(): void
+    {
+        $staff = User::factory()->protectedRole('staff')->create([
+            'email' => 'own.staff@example.com',
+        ]);
+        User::factory()->protectedRole('staff')->create([
+            'email' => 'other.staff@example.com',
+        ]);
+
+        foreach (['account.show', 'account.requests', 'account.consents', 'account.download'] as $route) {
+            $this->actingAs($staff)
+                ->get(route($route))
+                ->assertOk()
+                ->assertDontSee('other.staff@example.com', false);
+        }
+
+        $this->actingAs($staff)
+            ->get(route('account.show'))
+            ->assertSee('own.staff@example.com', false);
     }
 
     public function test_account_tab_shows_login_details_and_appearance(): void

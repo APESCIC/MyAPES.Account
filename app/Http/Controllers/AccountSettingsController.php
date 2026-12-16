@@ -47,6 +47,21 @@ class AccountSettingsController extends Controller
         ]);
     }
 
+    public function requests(Request $request): View
+    {
+        return $this->part($request, 'requests', 'account.requests');
+    }
+
+    public function consents(Request $request): View
+    {
+        return $this->part($request, 'consents', 'account.consents');
+    }
+
+    public function download(Request $request): View
+    {
+        return $this->part($request, 'download', 'account.download');
+    }
+
     public function privacy(Request $request): View
     {
         $user = $request->user();
@@ -63,7 +78,7 @@ class AccountSettingsController extends Controller
         return view('account.legacy-profile-redirect');
     }
 
-    private function page(Request $request, string $active, string $view): View
+    private function part(Request $request, string $active, string $view): View
     {
         return view($view, [
             'activeAccountTab' => $active,

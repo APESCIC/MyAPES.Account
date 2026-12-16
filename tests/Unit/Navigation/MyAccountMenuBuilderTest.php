@@ -24,7 +24,7 @@ class MyAccountMenuBuilderTest extends TestCase
             $this->assertNotNull($my, "{$persona} should see My Account");
 
             $labels = collect($my->groups[0]->items)->map(static fn ($item) => $item->label)->all();
-            foreach (['Home', 'Profile', 'Security', 'Privacy', 'Notifications', 'Help', 'Change log'] as $label) {
+            foreach (['Home', 'My data', 'Profile', 'Security', 'My requests', 'Consents', 'Download and erasure', 'Privacy', 'Notifications', 'Help', 'Change log'] as $label) {
                 $this->assertContains($label, $labels, "{$persona} missing {$label}");
             }
 
