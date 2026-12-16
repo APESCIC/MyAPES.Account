@@ -13,7 +13,24 @@
         </section>
 
         <section class="panel" id="my-requests">
-            <p class="muted">{{ __('account.settings.requests_intro') }}</p>
+            @if ($myRequests === [])
+                <p>{{ __('account.settings.requests_list.empty') }}</p>
+            @else
+                <ul>
+                    @foreach ($myRequests as $row)
+                        <li>
+                            <p>
+                                @if ($row['url'])
+                                    <a href="{{ $row['url'] }}">{{ $row['title'] }}</a>
+                                @else
+                                    {{ $row['title'] }}
+                                @endif
+                            </p>
+                            <p class="muted">{{ $row['kind'] }} · {{ __('account.settings.requests_list.state') }}: {{ $row['status'] }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
         </section>
     </div>
 @endsection

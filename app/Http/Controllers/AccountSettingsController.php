@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AccountMyRequests;
 use App\Services\AccountSettingsViewData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -47,9 +48,16 @@ class AccountSettingsController extends Controller
         ]);
     }
 
-    public function requests(Request $request): View
+    public function requests(Request $request, AccountMyRequests $requests): View
     {
-        return $this->part($request, 'requests', 'account.requests');
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        return view('account.requests', [
+            'activeAccountTab' => 'requests',
+            'user' => $user,
+            'myRequests' => $requests->forUser($user),
+        ]);
     }
 
     public function consents(Request $request): View
