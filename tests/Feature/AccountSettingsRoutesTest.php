@@ -190,6 +190,11 @@ class AccountSettingsRoutesTest extends TestCase
             ->get(route('account.privacy'))
             ->assertOk()
             ->assertSee('id="notifications"', false)
+            ->assertDontSee('id="contact-preferences"', false);
+
+        $this->actingAs($staff)
+            ->get(route('account.consents'))
+            ->assertOk()
             ->assertSee('id="contact-preferences"', false);
     }
 }

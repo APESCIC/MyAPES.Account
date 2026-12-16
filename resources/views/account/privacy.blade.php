@@ -21,8 +21,12 @@
             </p>
         </section>
 
-        @include('account._privacy-contact-preferences')
-        @include('account._privacy-email-opt-in')
+        <section class="panel" id="privacy-consents-link">
+            <p>
+                <a href="{{ route('account.consents') }}">{{ __('account.settings.tabs.consents') }}</a>
+            </p>
+        </section>
+
         @include('account._privacy-notifications')
         @include('account._privacy-cookies')
         @include('account._privacy-data-export')

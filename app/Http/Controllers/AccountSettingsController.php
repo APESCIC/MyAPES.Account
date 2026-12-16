@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AccountConsentsRegister;
 use App\Services\AccountMyRequests;
 use App\Services\AccountSettingsViewData;
 use Illuminate\Contracts\View\View;
@@ -60,9 +61,20 @@ class AccountSettingsController extends Controller
         ]);
     }
 
-    public function consents(Request $request): View
+    public function consents(Request $request, AccountConsentsRegister $consents): View
     {
-        return $this->part($request, 'consents', 'account.consents');
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+        $privacy = $this->viewData->privacyTab($user);
+        $confirmedAt = $privacy['preference']?->confirmed_at?->timezone((string) config('app.timezone'))->format('j F Y, H:i');
+
+        return view('account.consents', [
+            'activeAccountTab' => 'consents',
+            'user' => $user,
+            ...$privacy,
+            'confirmedAt' => $confirmedAt,
+            'formConsents' => $consents->forUser($user),
+        ]);
     }
 
     public function download(Request $request): View

@@ -19,8 +19,6 @@ class AccountPrivacyPageTest extends TestCase
             ->get(route('account.privacy'))
             ->assertOk()
             ->assertSee(__('account.settings.tabs_label'), false)
-            ->assertSee('id="contact-preferences"', false)
-            ->assertSee('id="email-opt-in"', false)
             ->assertSee('id="notifications"', false)
             ->assertSee('id="cookies"', false)
             ->assertSee('id="data-export"', false)
