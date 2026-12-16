@@ -101,6 +101,18 @@ return [
             'recorded' => 'Recorded :date.',
         ],
         'download_intro' => 'Download a copy of your data, or see the status of a deletion request.',
+        'download_status' => [
+            'heading' => 'Download and erasure status',
+            'last_download' => 'Last download: :date.',
+            'never_downloaded' => 'You have not downloaded your data yet.',
+            'open_request' => 'Deletion request is :status. Opened :date.',
+            'no_open_request' => 'No open deletion request.',
+            'statuses' => [
+                'open' => 'open',
+                'in_progress' => 'in progress',
+                'waiting' => 'waiting',
+            ],
+        ],
         'privacy_body' => 'Privacy and notification settings will appear here.',
         'privacy_notice_link' => 'Privacy notice',
         'cookies_notice_link' => 'Cookie notice',

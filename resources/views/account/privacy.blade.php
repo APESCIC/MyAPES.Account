@@ -29,7 +29,11 @@
 
         @include('account._privacy-notifications')
         @include('account._privacy-cookies')
-        @include('account._privacy-data-export')
-        @include('account._privacy-deletion')
+
+        <section class="panel" id="privacy-download-link">
+            <p>
+                <a href="{{ route('account.download') }}">{{ __('account.settings.tabs.download') }}</a>
+            </p>
+        </section>
     </div>
 @endsection

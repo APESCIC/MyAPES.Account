@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\AccountConsentsRegister;
+use App\Services\AccountDownloadStatus;
 use App\Services\AccountMyRequests;
 use App\Services\AccountSettingsViewData;
 use Illuminate\Contracts\View\View;
@@ -77,9 +78,16 @@ class AccountSettingsController extends Controller
         ]);
     }
 
-    public function download(Request $request): View
+    public function download(Request $request, AccountDownloadStatus $status): View
     {
-        return $this->part($request, 'download', 'account.download');
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        return view('account.download', [
+            'activeAccountTab' => 'download',
+            'user' => $user,
+            'downloadStatus' => $status->forUser($user),
+        ]);
     }
 
     public function privacy(Request $request): View
@@ -96,13 +104,5 @@ class AccountSettingsController extends Controller
     public function legacyProfileRedirect(): View
     {
         return view('account.legacy-profile-redirect');
-    }
-
-    private function part(Request $request, string $active, string $view): View
-    {
-        return view($view, [
-            'activeAccountTab' => $active,
-            'user' => $request->user(),
-        ]);
     }
 }
