@@ -53,6 +53,9 @@
                 <li>{{ __('help.account_settings.account') }}</li>
                 <li>{{ __('help.account_settings.profile') }}</li>
                 <li>{{ __('help.account_settings.security') }}</li>
+                <li>{{ __('help.account_settings.requests') }}</li>
+                <li>{{ __('help.account_settings.consents') }}</li>
+                <li>{{ __('help.account_settings.download') }}</li>
                 <li>{{ __('help.account_settings.privacy') }}</li>
             </ul>
             <p>{{ __('help.account_settings.legacy') }}</p>

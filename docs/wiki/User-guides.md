@@ -23,7 +23,7 @@
 
 ## Account settings (v0.77.0)
 
-Signed-in users manage their own record on four tabs: **Account**, **Profile**, **Security** and **Privacy**. Full detail: [[Account settings|Account-settings]].
+Signed-in users manage their own record on **My data**, **Profile**, **Security**, **My requests**, **Consents**, **Download and erasure** and **Privacy**. Full detail: [[Account settings|Account-settings]].
 
 ## Public Accounts
 Guides for pet owners, clients and job applicants live in the app, so you never need a GitHub account:
