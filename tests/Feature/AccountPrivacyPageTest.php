@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Core\Accounts\AuditLog;
 use App\Core\Accounts\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Plugins\Cases\Models\ShelterCase;
@@ -19,12 +20,16 @@ class AccountPrivacyPageTest extends TestCase
             ->get(route('account.privacy'))
             ->assertOk()
             ->assertSee(__('account.settings.tabs_label'), false)
-            ->assertSee('id="contact-preferences"', false)
-            ->assertSee('id="email-opt-in"', false)
             ->assertSee('id="notifications"', false)
             ->assertSee('id="cookies"', false)
+            ->assertSee(route('account.download'), false);
+
+        $this->actingAs($user)
+            ->get(route('account.download'))
+            ->assertOk()
             ->assertSee('id="data-export"', false)
             ->assertSee('id="deletion-request"', false)
+            ->assertSee('id="erasure-status"', false)
             ->assertSee(route('account.privacy.data-export'), false);
     }
 
@@ -109,5 +114,47 @@ class AccountPrivacyPageTest extends TestCase
         $response->assertRedirect(route('apes-cic.cases.show', $case));
         $this->assertSame('data_access_request', $case->category);
         $this->assertSame('myapes_account', $case->affected_website_key);
+
+        $opened = $case->opened_at->timezone((string) config('app.timezone'))->format('j F Y, H:i');
+        $this->actingAs($user)
+            ->get(route('account.download'))
+            ->assertOk()
+            ->assertSee(__('account.settings.download_status.open_request', [
+                'status' => __('account.settings.download_status.statuses.open'),
+                'date' => $opened,
+            ]), false)
+            ->assertDontSee(__('account.settings.download_status.no_open_request'), false);
+    }
+
+    public function test_last_download_is_the_signed_in_persons_export_only(): void
+    {
+        $user = User::factory()->create();
+        $other = User::factory()->create();
+        $own = AuditLog::query()->create([
+            'user_id' => $user->id,
+            'event' => 'account.privacy.data_exported',
+            'context' => [],
+        ]);
+        $own->forceFill(['created_at' => '2026-03-04 15:00:00'])->save();
+        $foreign = AuditLog::query()->create([
+            'user_id' => $other->id,
+            'event' => 'account.privacy.data_exported',
+            'context' => [],
+        ]);
+        $foreign->forceFill(['created_at' => '2026-06-01 15:00:00'])->save();
+
+        $this->actingAs($user)
+            ->get(route('account.download'))
+            ->assertOk()
+            ->assertSee('4 March 2026, 15:00', false)
+            ->assertDontSee('1 June 2026', false);
+
+        $this->actingAs($user)
+            ->get(route('account.privacy.data-export'))
+            ->assertOk();
+
+        $this->actingAs($user)
+            ->post(route('account.privacy.deletion-request'), ['confirmed' => '1'])
+            ->assertRedirect();
     }
 }

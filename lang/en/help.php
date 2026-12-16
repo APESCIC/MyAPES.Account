@@ -34,12 +34,15 @@ return [
 
     'account_settings' => [
         'heading' => 'Account settings',
-        'intro' => 'Your own account is split into four pages with tabs at the top. Open Account from your avatar in the app bar, or choose Your account from Search (Ctrl K).',
-        'screenshots' => 'Design captures named ui-review-profile-*.png in docs/design-qa/ show the old single profile screen. The live app now uses the four tabs below instead.',
-        'account' => 'Account: sign-in email, username (public accounts), a summary of sign-in methods, and Appearance (skin, light or dark, calm mode).',
+        'intro' => 'Your own account covers My data, Profile, Security, My requests, Consents, Download and erasure, and Privacy. Open My data from your avatar in the app bar, or choose Your account from Search (Ctrl K).',
+        'screenshots' => 'Design captures named ui-review-profile-*.png in docs/design-qa/ show the old single profile screen. The live app uses the account pages below.',
+        'account' => 'My data: sign-in email, username (public accounts), a summary of sign-in methods, and Appearance (skin, light or dark, calm mode).',
         'profile' => 'Profile: personal and contact details, photo, and staff workplace details for directory-backed staff.',
         'security' => 'Security: password, passkeys, authenticator app, telephone verification PIN, signed-in devices, and recent security activity.',
-        'privacy' => 'Privacy: contact preferences, optional email, push and email notification types, cookies summary, download my data, and deletion requests.',
+        'requests' => 'My requests: your tickets and applications, with their state and a link to the record.',
+        'consents' => 'Consents: contact preferences and optional email you can change, with the date they were confirmed, plus form consents you cannot change here.',
+        'download' => 'Download and erasure: download a copy of your data, see when you last downloaded it, and see whether a deletion request is open.',
+        'privacy' => 'Privacy: push and email notification types, and a cookies summary. Contact preferences are on Consents. Download and deletion requests are on Download and erasure.',
         'legacy' => 'Old /profile links and bookmarks redirect to the matching tab.',
     ],
 
@@ -97,7 +100,7 @@ return [
         ],
         'account' => [
             'heading' => 'Your account',
-            'body' => 'Staff Accounts sign in through Staff Login with their APES Cloudron account. Open Account from your avatar for four tabs: Account (sign-in and appearance), Profile (workplace details), Security (password, passkeys, two-factor authentication, telephone PIN and devices), and Privacy (notifications, contact preferences and data requests).',
+            'body' => 'Staff Accounts sign in through Staff Login with their APES Cloudron account. Open My data from your avatar for My data, Profile, Security, My requests, Consents, Download and erasure, and Privacy (notifications and cookies).',
         ],
         'support' => [
             'heading' => 'When something goes wrong',

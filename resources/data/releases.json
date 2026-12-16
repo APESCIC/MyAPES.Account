@@ -1,5 +1,55 @@
 [
     {
+        "version": "0.92.0",
+        "date": "2026-12-16",
+        "channel": "stable",
+        "type": "minor",
+        "title": "Public My Account area",
+        "summary": "Signed-in people get one account area for their data, requests, consents, and download and erasure status, extending the existing privacy pages.",
+        "changes": [
+            "Added My data, My requests, Consents, and Download and erasure to the account tabs and the My Account menu, while Profile, Security and Privacy stay reachable.",
+            "My requests lists only the signed-in person's tickets and recruitment applications, with state and a link to the existing record.",
+            "Consents keeps the current contact-preference actions, shows when preferences were confirmed, and lists form consents as read-only.",
+            "Download and erasure keeps the existing download and deletion routes and shows the last download and any open deletion request.",
+            "Updated public help and the Account settings guide to match the new pages."
+        ],
+        "affected_areas": [
+            "Account settings",
+            "My Account menu",
+            "Privacy, consents and data requests",
+            "Public help and wiki"
+        ],
+        "categories": [
+            "added"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "MINOR: new account pages for requests, consents and download status without a second privacy store or a breaking change to existing privacy routes.",
+        "validation": [
+            "PHPUnit: AccountSettingsRoutesTest, AccountMyRequestsTest, AccountConsentsPageTest, AccountPrivacyPageTest, AccountAreaHelpTest, MyAccountMenuBuilderTest, ThemeContrastTest.",
+            "php artisan myapes:changelog-validate --base-ref=origin/main.",
+            "Herd preview of My data, My requests, Consents, Download and erasure, and Help at https://myapes-account.test."
+        ],
+        "known_limitations": [
+            "Form consents are read-only. Changing a lawful basis still needs a policy decision.",
+            "Download and erasure shows status. Completing an erasure stays with the existing admin case tools."
+        ],
+        "rollback": "Redeploy the previous release tag (v0.91.0). No schema change ships with this release.",
+        "provenance": "Milestone v0.92.0 / Epic #1114 / PR #1175.",
+        "references": [
+            {
+                "label": "Issue #1114",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/1114"
+            },
+            {
+                "label": "Pull request #1175",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1175"
+            }
+        ]
+    },
+    {
         "version": "0.91.0",
         "date": "2026-12-15",
         "channel": "stable",

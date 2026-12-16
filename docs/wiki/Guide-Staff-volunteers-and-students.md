@@ -40,7 +40,7 @@ In-app detail: **Staff guide → Clients and the Public Account workspace**.
 
 ## Account settings (v0.77.0)
 
-Open **Account** from your avatar for four tabs: **Account**, **Profile**, **Security** and **Privacy**. See [[Account settings|Account-settings]].
+Open **My data** from your avatar for **My data**, **Profile**, **Security**, **My requests**, **Consents**, **Download and erasure** and **Privacy**. See [[Account settings|Account-settings]].
 
 ## Push notifications (v0.72.0)
 

@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AccountConsentsRegister;
+use App\Services\AccountDownloadStatus;
+use App\Services\AccountMyRequests;
 use App\Services\AccountSettingsViewData;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -47,6 +50,46 @@ class AccountSettingsController extends Controller
         ]);
     }
 
+    public function requests(Request $request, AccountMyRequests $requests): View
+    {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        return view('account.requests', [
+            'activeAccountTab' => 'requests',
+            'user' => $user,
+            'myRequests' => $requests->forUser($user),
+        ]);
+    }
+
+    public function consents(Request $request, AccountConsentsRegister $consents): View
+    {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+        $privacy = $this->viewData->privacyTab($user);
+        $confirmedAt = $privacy['preference']?->confirmed_at?->timezone((string) config('app.timezone'))->format('j F Y, H:i');
+
+        return view('account.consents', [
+            'activeAccountTab' => 'consents',
+            'user' => $user,
+            ...$privacy,
+            'confirmedAt' => $confirmedAt,
+            'formConsents' => $consents->forUser($user),
+        ]);
+    }
+
+    public function download(Request $request, AccountDownloadStatus $status): View
+    {
+        $user = $request->user();
+        abort_unless($user !== null, 401);
+
+        return view('account.download', [
+            'activeAccountTab' => 'download',
+            'user' => $user,
+            'downloadStatus' => $status->forUser($user),
+        ]);
+    }
+
     public function privacy(Request $request): View
     {
         $user = $request->user();
@@ -61,13 +104,5 @@ class AccountSettingsController extends Controller
     public function legacyProfileRedirect(): View
     {
         return view('account.legacy-profile-redirect');
-    }
-
-    private function page(Request $request, string $active, string $view): View
-    {
-        return view($view, [
-            'activeAccountTab' => $active,
-            'user' => $request->user(),
-        ]);
     }
 }

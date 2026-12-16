@@ -44,8 +44,12 @@ class AccountPrivacyController extends Controller
             'policy_version' => (string) config('myapes.consent.policy_version'),
         ]);
 
+        $previous = url()->previous();
+        $consents = route('account.consents');
+        $target = str_starts_with($previous, $consents) ? $consents : route('account.privacy');
+
         return redirect()
-            ->to(route('account.privacy').$this->fragmentFor($channel))
+            ->to($target.$this->fragmentFor($channel))
             ->with('status', __('account.settings.privacy.flash.preference_saved'));
     }
 
