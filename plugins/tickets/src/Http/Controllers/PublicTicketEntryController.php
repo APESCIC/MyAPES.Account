@@ -7,6 +7,7 @@ use App\Core\Accounts\AccountClassifier;
 use App\Core\BotProtection\BotProtection;
 use App\Core\Extensions\Modules\ModulePackageRegistry;
 use App\Core\Extensions\Plugins\PluginEnablement;
+use App\Core\Forms\FormHubSettings;
 use App\Core\Settings\GeneralSettings;
 use App\Http\Controllers\Controller;
 use App\Services\AuditLogger;
@@ -16,12 +17,13 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Plugins\Tickets\GuestOpenTicketDraft;
 use Plugins\Tickets\GuestOpenTicketService;
 use Plugins\Tickets\TicketCategoryResolver;
 use Plugins\Tickets\TicketCreator;
-use Plugins\Tickets\TicketServiceConfiguration;
 use Plugins\Tickets\TicketsArea;
+use Plugins\Tickets\TicketServiceConfiguration;
 
 /**
  * Public "Open a ticket" flow: guest form with account sign-up (#965–#972).
@@ -46,6 +48,10 @@ class PublicTicketEntryController extends Controller
         $services = $this->enabledServices();
         // Form-set Extensions (#1100): when Tickets is disabled everywhere, public URL is 404 (not paused).
         abort_if($services === [], 404);
+        $hubStatus = FormHubSettings::query()->find('tickets.open-a-ticket')?->status;
+        if ($hubStatus === 'paused') {
+            return view('forms.paused', ['name' => __('tickets::forms.open_a_ticket')]);
+        }
         $user = $request->user();
 
         if ($user !== null && $this->accounts->isStaffSide($user)) {
@@ -144,7 +150,7 @@ class PublicTicketEntryController extends Controller
 
         try {
             $result = $guestOpen->submit($request, $serviceKeys);
-        } catch (\Illuminate\Validation\ValidationException $e) {
+        } catch (ValidationException $e) {
             $this->draft->put($request, $request->all());
             throw $e;
         }

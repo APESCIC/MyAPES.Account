@@ -89,7 +89,11 @@ final readonly class FormDefinition
     public function canCopyFromHub(): bool
     {
         return $this->key === 'tickets.open-a-ticket'
-            || str_starts_with($this->key, 'tickets.embed.');
+            || str_starts_with($this->key, 'tickets.embed.')
+            || str_starts_with($this->key, 'recruitment.form.')
+            || $this->key === 'custom.contact-us'
+            || str_starts_with($this->key, 'custom.form.')
+            || $this->key === 'core.bookings';
     }
 
     public function submissionsInLast30Days(): ?int

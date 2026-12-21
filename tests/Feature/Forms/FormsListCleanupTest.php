@@ -10,6 +10,7 @@ use App\Services\AuthorizationProfile;
 use App\Services\AuthorizationRoleMaterializer;
 use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
 /**
@@ -121,7 +122,7 @@ class FormsListCleanupTest extends TestCase
             ->get(route('admin.forms.index'))
             ->assertOk()
             ->assertSeeText(__('admin.forms.actions.open'))
-            ->assertSeeText(__('admin.forms.actions.copy'))
+            ->assertSeeText(__('admin.forms.make_a_copy'))
             ->assertSeeText(__('admin.forms.embedding.link'))
             ->assertSeeText(__('admin.forms.embedding.not_embeddable'))
             ->assertDontSeeText('Create a MyAPES account');
@@ -153,7 +154,7 @@ class FormsListCleanupTest extends TestCase
             actor: $administrator,
         );
 
-        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+        app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         return $staff->fresh()->load('roles.permissions');
     }

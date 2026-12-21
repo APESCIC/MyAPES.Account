@@ -65,7 +65,7 @@
                         @if ($form->canCopyFromHub())
                             <form method="post" action="{{ route('admin.forms.copy', $form->key) }}">
                                 @csrf
-                                <button type="submit" class="button-link">{{ __('admin.forms.actions.copy') }}</button>
+                                <button type="submit" class="button-link">{{ $form->isDefault ? __('admin.forms.make_a_copy') : __('admin.forms.actions.copy') }}</button>
                             </form>
                         @endif
                     </td>

@@ -107,7 +107,7 @@ class FormsAccessibilityTest extends TestCase
             ])
             ->assertRedirect();
 
-        $form = RecruitmentForm::query()->firstOrFail();
+        $form = RecruitmentForm::query()->where('name', 'Accessible volunteer form')->firstOrFail();
 
         $overview = $this->actingAs($this->admin)
             ->get(route('admin.forms.show', $form->registryKey()))
@@ -143,7 +143,7 @@ class FormsAccessibilityTest extends TestCase
             ])
             ->assertRedirect();
 
-        $form = RecruitmentForm::query()->firstOrFail();
+        $form = RecruitmentForm::query()->where('name', 'Embed accessibility form')->firstOrFail();
 
         $this->actingAs($this->admin)
             ->post(route('admin.forms.recruitment.publish', $form->registryKey()))

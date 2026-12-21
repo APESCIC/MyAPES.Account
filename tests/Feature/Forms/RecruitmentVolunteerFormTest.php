@@ -58,7 +58,7 @@ class RecruitmentVolunteerFormTest extends TestCase
             ])
             ->assertRedirect();
 
-        $form = RecruitmentForm::query()->firstOrFail();
+        $form = RecruitmentForm::query()->where('name', 'Weekend dog walking')->firstOrFail();
         $this->assertSame(RecruitmentForm::STATUS_DRAFT, $form->status);
         $this->assertSame('volunteer', $form->kind);
         $this->assertStringStartsWith('ref_', $form->public_key);
@@ -168,7 +168,7 @@ class RecruitmentVolunteerFormTest extends TestCase
             ])
             ->assertRedirect();
 
-        $form = RecruitmentForm::query()->firstOrFail();
+        $form = RecruitmentForm::query()->where('name', 'Kennel volunteer')->firstOrFail();
 
         $this->actingAs($admin)
             ->post(route('admin.forms.recruitment.publish', $form->registryKey()))

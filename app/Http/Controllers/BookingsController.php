@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Forms\DefaultFormInstaller;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -13,11 +14,19 @@ class BookingsController extends Controller
 {
     public function index(): View
     {
+        if ($this->paused()) {
+            return view('forms.paused', ['name' => __('forms.core.bookings')]);
+        }
+
         return view('bookings.index', ['pages' => $this->pages()]);
     }
 
     public function show(string $page): View
     {
+        if ($this->paused()) {
+            return view('forms.paused', ['name' => __('forms.core.bookings')]);
+        }
+
         $pages = $this->pages();
         abort_unless(isset($pages[$page]), 404);
 
@@ -50,5 +59,11 @@ class BookingsController extends Controller
         }
 
         return $pages;
+    }
+
+    private function paused(): bool
+    {
+        return app(DefaultFormInstaller::class)
+            ->statusFor('core.bookings', 'live') === 'paused';
     }
 }

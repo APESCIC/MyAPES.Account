@@ -606,6 +606,11 @@ return [
         'back_to_list' => 'Back to Forms',
         'new_form' => 'New form',
         'default_tag' => 'Default',
+        'paused_public' => 'This form is paused and is not taking new submissions.',
+        'default_help' => 'This is a ready-made starting form. You can pause it, but it cannot be deleted.',
+        'make_a_copy' => 'Make a copy',
+        'rename' => 'Rename',
+        'save_name' => 'Save name',
         'filters' => [
             'search' => 'Search',
             'type' => 'Type',

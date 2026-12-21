@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Core\Forms;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
+
+#[Fillable([
+    'name',
+    'status',
+    'is_default',
+    'public_key',
+    'confirmation_text',
+    'consent_text',
+    'created_by',
+])]
+class CustomForm extends Model
+{
+    use SoftDeletes;
+
+    public const STATUS_LIVE = 'live';
+
+    public const STATUS_PAUSED = 'paused';
+
+    public const STATUS_DRAFT = 'draft';
+
+    protected function casts(): array
+    {
+        return [
+            'is_default' => 'boolean',
+        ];
+    }
+
+    public function registryKey(): string
+    {
+        return $this->is_default ? 'custom.contact-us' : 'custom.form.'.$this->getKey();
+    }
+
+    public static function newPublicKey(): string
+    {
+        return 'cf_'.Str::lower(Str::random(40));
+    }
+}

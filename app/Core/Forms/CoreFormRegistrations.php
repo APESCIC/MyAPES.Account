@@ -4,6 +4,7 @@ namespace App\Core\Forms;
 
 use App\Core\Accounts\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Core-owned public forms for the Forms hub (#989, #1104).
@@ -40,6 +41,39 @@ final class CoreFormRegistrations
             publicUrl: route('bookings.index'),
             status: FormDefinition::STATUS_LIVE,
             external: true,
+            isDefault: true,
         ));
+
+        $registry->register('custom.contact-us', static function (): FormDefinition {
+            $form = Schema::hasTable('custom_forms')
+                ? CustomForm::query()->where('is_default', true)->orderBy('id')->first()
+                : null;
+
+            return new FormDefinition(
+                key: 'custom.contact-us',
+                name: $form?->name ?? 'Contact us',
+                type: FormDefinition::TYPE_CUSTOM,
+                status: $form?->status ?? FormDefinition::STATUS_LIVE,
+                isDefault: true,
+            );
+        });
+
+        $registry->contribute(static function (): array {
+            if (! Schema::hasTable('custom_forms')) {
+                return [];
+            }
+
+            return CustomForm::query()
+                ->where('is_default', false)
+                ->orderBy('name')
+                ->get()
+                ->map(static fn (CustomForm $form): FormDefinition => new FormDefinition(
+                    key: 'custom.form.'.$form->id,
+                    name: $form->name,
+                    type: FormDefinition::TYPE_CUSTOM,
+                    status: $form->status,
+                ))
+                ->all();
+        });
     }
 }

@@ -12,13 +12,14 @@ use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminCatalogueController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
+use App\Http\Controllers\Admin\AdminFormDefaultController;
 use App\Http\Controllers\Admin\AdminFormEmbeddingController;
 use App\Http\Controllers\Admin\AdminFormEmbedKeyController;
 use App\Http\Controllers\Admin\AdminFormEmbedPreviewController;
 use App\Http\Controllers\Admin\AdminFormEmbedThemeController;
 use App\Http\Controllers\Admin\AdminFormHubSettingsController;
-use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminFormRecruitmentFormController;
+use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AdminGroupController;
@@ -69,9 +70,9 @@ use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Staff\CallerController;
 use App\Http\Controllers\Staff\ClientController;
-use App\Http\Controllers\Staff\CrmOrganisationController;
 use App\Http\Controllers\Staff\ClientNoteController;
 use App\Http\Controllers\Staff\ClientProfileLinkController;
+use App\Http\Controllers\Staff\CrmOrganisationController;
 use App\Http\Controllers\Staff\ProfileMatchSuggestionController;
 use App\Http\Controllers\Staff\StaffClientRecordController;
 use App\Http\Controllers\Staff\StaffMessageController;
@@ -853,10 +854,19 @@ Route::middleware([
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->where('tab', 'overview|fields|spam|privacy|submissions|history|embedding')
                     ->name('forms.show.tab');
-                Route::post('/forms/{form}/copy', [AdminFormTicketCopyController::class, 'copy'])
+                Route::post('/forms/{form}/copy', [AdminFormDefaultController::class, 'copy'])
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->middleware('throttle:20,1')
                     ->name('forms.copy');
+                Route::post('/forms/{form}/hub-status', [AdminFormDefaultController::class, 'pause'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.hub-status');
+                Route::put('/forms/{form}/name', [AdminFormDefaultController::class, 'rename'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.rename');
+                Route::delete('/forms/{form}/custom', [AdminFormDefaultController::class, 'destroy'])
+                    ->where('form', 'custom\.form\.\d+')
+                    ->name('forms.custom.destroy');
                 Route::put('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'update'])
                     ->where('form', 'tickets\.embed\.\d+')
                     ->name('forms.ticket-copy.update');
