@@ -621,10 +621,11 @@ return [
             'submissions' => 'Submissions (30 days)',
         ],
         'types' => [
-            'ticket' => 'Ticket',
-            'account' => 'Account',
-            'recruitment' => 'Recruitment',
-            'external' => 'External',
+            'ticket' => 'Ticket form',
+            'bookings' => 'Bookings form',
+            'recruitment' => 'Recruitment form',
+            'custom' => 'Custom form',
+            'system' => 'System form',
         ],
         'statuses' => [
             'live' => 'Live',

@@ -66,7 +66,7 @@ class FormRegistryTest extends TestCase
         $this->registry->register('core.example-register', static fn (): FormDefinition => new FormDefinition(
             key: 'core.example-register',
             name: 'Example register',
-            type: FormDefinition::TYPE_ACCOUNT,
+            type: FormDefinition::TYPE_SYSTEM,
             publicUrl: '/register',
         ));
 

@@ -18,11 +18,24 @@ final readonly class FormDefinition
 
     public const TYPE_TICKET = 'ticket';
 
-    public const TYPE_ACCOUNT = 'account';
+    public const TYPE_BOOKINGS = 'bookings';
 
     public const TYPE_RECRUITMENT = 'recruitment';
 
-    public const TYPE_EXTERNAL = 'external';
+    public const TYPE_CUSTOM = 'custom';
+
+    public const TYPE_SYSTEM = 'system';
+
+    /**
+     * @var list<string>
+     */
+    public const TYPES = [
+        self::TYPE_TICKET,
+        self::TYPE_BOOKINGS,
+        self::TYPE_RECRUITMENT,
+        self::TYPE_CUSTOM,
+        self::TYPE_SYSTEM,
+    ];
 
     /**
      * @param  string  $key  Stable registry key (for example tickets.open-a-ticket)

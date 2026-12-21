@@ -37,8 +37,8 @@ class CoreExternalFormsHubTest extends TestCase
 
         $this->assertNotNull($register);
         $this->assertNotNull($bookings);
-        $this->assertSame(FormDefinition::TYPE_ACCOUNT, $register->type);
-        $this->assertSame(FormDefinition::TYPE_EXTERNAL, $bookings->type);
+        $this->assertSame(FormDefinition::TYPE_SYSTEM, $register->type);
+        $this->assertSame(FormDefinition::TYPE_BOOKINGS, $bookings->type);
         $this->assertNull($register->ownerModule);
         $this->assertNull($register->ownerPlugin);
         $this->assertNull($bookings->ownerModule);
@@ -59,11 +59,11 @@ class CoreExternalFormsHubTest extends TestCase
             $index->getContent(),
         );
 
-        $this->assertHubRowLabels($index->getContent(), 'core.register', FormDefinition::TYPE_ACCOUNT, __('admin.forms.owner_core'));
-        $this->assertHubRowLabels($index->getContent(), 'core.bookings', FormDefinition::TYPE_EXTERNAL, __('admin.forms.owner_core'));
+        $this->assertHubRowLabels($index->getContent(), 'core.register', FormDefinition::TYPE_SYSTEM, __('admin.forms.owner_core'));
+        $this->assertHubRowLabels($index->getContent(), 'core.bookings', FormDefinition::TYPE_BOOKINGS, __('admin.forms.owner_core'));
     }
 
-    public function test_show_pages_use_account_and_external_labels(): void
+    public function test_show_pages_use_system_and_bookings_labels(): void
     {
         $this->actingAs($this->admin)
             ->get(route('admin.forms.show', 'core.register'))
@@ -71,7 +71,7 @@ class CoreExternalFormsHubTest extends TestCase
             ->assertSeeText(__('forms.core.register'))
             ->assertSeeInOrder([
                 __('admin.forms.columns.type'),
-                __('admin.forms.types.account'),
+                __('admin.forms.types.system'),
                 __('admin.forms.columns.owner'),
                 __('admin.forms.owner_core'),
             ]);
@@ -82,7 +82,7 @@ class CoreExternalFormsHubTest extends TestCase
             ->assertSeeText(__('forms.core.bookings'))
             ->assertSeeInOrder([
                 __('admin.forms.columns.type'),
-                __('admin.forms.types.external'),
+                __('admin.forms.types.bookings'),
                 __('admin.forms.columns.owner'),
                 __('admin.forms.owner_core'),
                 __('admin.forms.embedding.external'),
@@ -92,8 +92,8 @@ class CoreExternalFormsHubTest extends TestCase
 
     public function test_catalogue_and_hub_copy_does_not_call_them_plugin_extensions(): void
     {
-        $this->assertSame('Account', __('admin.forms.types.account'));
-        $this->assertSame('External', __('admin.forms.types.external'));
+        $this->assertSame('System form', __('admin.forms.types.system'));
+        $this->assertSame('Bookings form', __('admin.forms.types.bookings'));
         $this->assertSame('Core', __('admin.forms.owner_core'));
 
         foreach ([
@@ -177,8 +177,8 @@ class CoreExternalFormsHubTest extends TestCase
             ->assertSeeText(__('forms.core.register'))
             ->assertSeeText(__('forms.core.bookings'));
 
-        $this->assertHubRowLabels($index->getContent(), 'core.register', FormDefinition::TYPE_ACCOUNT, __('admin.forms.owner_core'));
-        $this->assertHubRowLabels($index->getContent(), 'core.bookings', FormDefinition::TYPE_EXTERNAL, __('admin.forms.owner_core'));
+        $this->assertHubRowLabels($index->getContent(), 'core.register', FormDefinition::TYPE_SYSTEM, __('admin.forms.owner_core'));
+        $this->assertHubRowLabels($index->getContent(), 'core.bookings', FormDefinition::TYPE_BOOKINGS, __('admin.forms.owner_core'));
     }
 
     private function assertHubRowLabels(string $html, string $key, string $type, string $owner): void

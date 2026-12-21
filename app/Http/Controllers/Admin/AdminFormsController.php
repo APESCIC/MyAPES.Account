@@ -47,12 +47,7 @@ class AdminFormsController extends Controller
                 'status' => $filters['status'] ?? '',
                 'embedding' => $filters['embedding'] ?? '',
             ],
-            'types' => [
-                FormDefinition::TYPE_TICKET,
-                FormDefinition::TYPE_ACCOUNT,
-                FormDefinition::TYPE_RECRUITMENT,
-                FormDefinition::TYPE_EXTERNAL,
-            ],
+            'types' => FormDefinition::TYPES,
             'statuses' => [
                 FormDefinition::STATUS_LIVE,
                 FormDefinition::STATUS_PAUSED,

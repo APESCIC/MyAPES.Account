@@ -43,7 +43,7 @@ class AdminFormsListTest extends TestCase
             ->assertSeeText('Submissions (30 days)');
 
         $this->actingAs($this->admin)
-            ->get(route('admin.forms.index', ['type' => 'external']))
+            ->get(route('admin.forms.index', ['type' => 'bookings']))
             ->assertOk()
             ->assertSeeText('Book an appointment')
             ->assertDontSeeText('Create a MyAPES account');
