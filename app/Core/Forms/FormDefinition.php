@@ -49,6 +49,7 @@ final readonly class FormDefinition
      * @param  bool  $embeddable  Whether this form can be embedded on other sites
      * @param  bool  $external  External / read-only (for example Bookings)
      * @param  (\Closure(): ?int)|null  $submissionsCount  Submissions in the last 30 days
+     * @param  bool  $isDefault  Ready-made starting form that can be paused but not deleted
      */
     public function __construct(
         public string $key,
@@ -62,7 +63,34 @@ final readonly class FormDefinition
         public bool $embeddable = false,
         public bool $external = false,
         public ?\Closure $submissionsCount = null,
+        public bool $isDefault = false,
     ) {}
+
+    /**
+     * Embedding column on the Forms list (#1148).
+     */
+    public function hubEmbeddingState(): string
+    {
+        if ($this->external || $this->type === self::TYPE_BOOKINGS) {
+            return 'link';
+        }
+
+        if ($this->status === self::STATUS_PAUSED && $this->embeddable) {
+            return 'paused';
+        }
+
+        if ($this->embeddable) {
+            return 'ready';
+        }
+
+        return 'not_embeddable';
+    }
+
+    public function canCopyFromHub(): bool
+    {
+        return $this->key === 'tickets.open-a-ticket'
+            || str_starts_with($this->key, 'tickets.embed.');
+    }
 
     public function submissionsInLast30Days(): ?int
     {

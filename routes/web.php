@@ -844,6 +844,8 @@ Route::middleware([
             Route::middleware('can:forms.manage')->group(function (): void {
                 Route::get('/forms', [AdminFormsController::class, 'index'])
                     ->name('forms.index');
+                Route::get('/forms/create', [AdminFormsController::class, 'create'])
+                    ->name('forms.create');
                 Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.show');

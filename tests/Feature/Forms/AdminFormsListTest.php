@@ -36,8 +36,8 @@ class AdminFormsListTest extends TestCase
         $response->assertOk()
             ->assertSeeText('Forms')
             ->assertSeeText('Open a ticket')
-            ->assertSee('name="type"', false)
-            ->assertSee('value="ticket"', false)
+            ->assertSee('data-forms-type-chips', false)
+            ->assertSee('type=ticket', false)
             ->assertSee('value="live"', false)
             ->assertSee('value="Open"', false)
             ->assertSeeText('Submissions (30 days)');

@@ -50,7 +50,7 @@ class FormTypesTest extends TestCase
             ->getContent();
 
         foreach (FormDefinition::TYPES as $type) {
-            $this->assertStringContainsString('value="'.$type.'"', $html);
+            $this->assertStringContainsString('type='.$type, $html);
             $this->assertStringContainsString(__('admin.forms.types.'.$type), $html);
         }
     }
@@ -61,8 +61,9 @@ class FormTypesTest extends TestCase
             ->get(route('admin.forms.index'))
             ->assertOk();
 
+        $index->assertSee('data-forms-type-chips', false);
         foreach (FormDefinition::TYPES as $type) {
-            $index->assertSee('value="'.$type.'"', false);
+            $index->assertSee('type='.$type, false);
         }
 
         $this->actingAs($this->admin)
@@ -124,7 +125,7 @@ class FormTypesTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.forms.index'))
             ->assertOk()
-            ->assertDontSee('value="contact"', false)
+            ->assertDontSee('type=contact', false)
             ->assertDontSeeText('Contact form')
             ->assertDontSeeText('Enquiry form');
     }

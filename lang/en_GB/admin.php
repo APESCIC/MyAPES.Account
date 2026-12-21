@@ -604,6 +604,8 @@ return [
         'empty' => 'No forms match these filters.',
         'owner_core' => 'Core',
         'back_to_list' => 'Back to Forms',
+        'new_form' => 'New form',
+        'default_tag' => 'Default',
         'filters' => [
             'search' => 'Search',
             'type' => 'Type',
@@ -611,6 +613,8 @@ return [
             'status' => 'Status',
             'embedding' => 'Embedding',
             'any' => 'Any',
+            'all_types' => 'All types',
+            'type_chips' => 'Filter by type',
         ],
         'columns' => [
             'form' => 'Form',
@@ -619,6 +623,17 @@ return [
             'status' => 'Status',
             'embedding' => 'Embedding',
             'submissions' => 'Submissions (30 days)',
+            'actions' => 'Actions',
+        ],
+        'actions' => [
+            'open' => 'Open',
+            'copy' => 'Copy',
+        ],
+        'create' => [
+            'page_title' => 'New form | MyAPES Account',
+            'heading' => 'New form',
+            'intro' => 'Choose a type and a starting point. The new form is saved as a draft.',
+            'stub' => 'The create wizard will be on this page shortly. Use Copy on a ticket form, or create a Volunteer form, until then.',
         ],
         'types' => [
             'ticket' => 'Ticket form',
@@ -773,6 +788,10 @@ return [
             'yes' => 'Embeddable',
             'no' => 'Not embeddable',
             'external' => 'External',
+            'ready' => 'Embed code ready',
+            'paused' => 'Paused',
+            'link' => 'Link',
+            'not_embeddable' => 'Not embeddable',
             'not_yet' => 'Not embeddable yet',
             'intro' => 'Choose where this form can appear, and pause it without losing those websites.',
             'make_embeddable' => 'Make embeddable',

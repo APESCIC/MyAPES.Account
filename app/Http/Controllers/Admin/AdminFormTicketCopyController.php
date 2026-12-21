@@ -27,6 +27,18 @@ class AdminFormTicketCopyController extends Controller
         abort_unless(in_array($form, ['tickets.open-a-ticket'], true) || str_starts_with($form, 'tickets.embed.'), 404);
 
         $source = $this->sourceEmbedForm($form);
+        if (! $request->filled('name')) {
+            $sourceName = $source?->name ?? 'Open a ticket';
+            $request->merge([
+                'name' => mb_substr('Copy of '.$sourceName, 0, 120),
+            ]);
+        }
+        if (! is_array($request->input('enabled_services')) || $request->input('enabled_services') === []) {
+            $request->merge([
+                'enabled_services' => $source?->enabled_services ?? TicketEmbedForm::DEFAULT_SERVICES,
+            ]);
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'enabled_services' => ['required', 'array', 'min:1'],

@@ -55,7 +55,15 @@ class AdminFormsController extends Controller
                 FormDefinition::STATUS_DRAFT,
             ],
             'modules' => $this->list->ownerLabels($registry),
+            'canCreateForm' => $this->formsAccess->canAccess($request->user()),
         ]);
+    }
+
+    public function create(Request $request): View
+    {
+        abort_unless($this->formsAccess->canAccess($request->user()), 403);
+
+        return view('admin.forms.create');
     }
 
     public function show(
