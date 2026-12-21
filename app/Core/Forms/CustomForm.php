@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 
 #[Fillable([
     'name',
+    'form_type',
+    'service',
     'status',
     'is_default',
     'public_key',
@@ -25,6 +27,10 @@ class CustomForm extends Model
     public const STATUS_PAUSED = 'paused';
 
     public const STATUS_DRAFT = 'draft';
+
+    public const TYPE_CUSTOM = 'custom';
+
+    public const TYPE_BOOKINGS = 'bookings';
 
     protected function casts(): array
     {

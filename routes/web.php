@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminCatalogueController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
+use App\Http\Controllers\Admin\AdminFormCreateController;
 use App\Http\Controllers\Admin\AdminFormDefaultController;
 use App\Http\Controllers\Admin\AdminFormEmbeddingController;
 use App\Http\Controllers\Admin\AdminFormEmbedKeyController;
@@ -845,8 +846,15 @@ Route::middleware([
             Route::middleware('can:forms.manage')->group(function (): void {
                 Route::get('/forms', [AdminFormsController::class, 'index'])
                     ->name('forms.index');
-                Route::get('/forms/create', [AdminFormsController::class, 'create'])
+                Route::get('/forms/create', [AdminFormCreateController::class, 'create'])
                     ->name('forms.create');
+                Route::post('/forms/create/type', [AdminFormCreateController::class, 'storeType'])
+                    ->name('forms.create.type');
+                Route::post('/forms/create/start', [AdminFormCreateController::class, 'storeStart'])
+                    ->name('forms.create.start');
+                Route::post('/forms/create', [AdminFormCreateController::class, 'store'])
+                    ->middleware('throttle:20,1')
+                    ->name('forms.create.store');
                 Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.show');

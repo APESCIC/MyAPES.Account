@@ -823,6 +823,39 @@ form.inline {
     margin: 0;
 }
 
+.forms-wizard-cards {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0 0 1rem;
+    border: 0;
+    padding: 0;
+}
+
+.forms-wizard-card {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    background: var(--surface-subtle, var(--sg-surface));
+}
+
+.forms-wizard-card input[type='radio'],
+[data-forms-hub] .stacked-form input[type='checkbox'] {
+    width: 1.15rem;
+    min-height: 1.15rem;
+    height: 1.15rem;
+    padding: 0;
+    flex: 0 0 auto;
+}
+
+.forms-wizard-card:focus-within {
+    outline: 2px solid var(--color-sg-teal);
+    outline-offset: 2px;
+}
+
 @media (max-width: 24.375rem) {
     [data-forms-hub] [data-forms-table],
     [data-forms-hub] [data-forms-filters] {

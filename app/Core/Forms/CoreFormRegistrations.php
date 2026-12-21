@@ -67,12 +67,18 @@ final class CoreFormRegistrations
                 ->where('is_default', false)
                 ->orderBy('name')
                 ->get()
-                ->map(static fn (CustomForm $form): FormDefinition => new FormDefinition(
-                    key: 'custom.form.'.$form->id,
-                    name: $form->name,
-                    type: FormDefinition::TYPE_CUSTOM,
-                    status: $form->status,
-                ))
+                ->map(static function (CustomForm $form): FormDefinition {
+                    $bookings = $form->form_type === CustomForm::TYPE_BOOKINGS;
+
+                    return new FormDefinition(
+                        key: 'custom.form.'.$form->id,
+                        name: $form->name,
+                        type: $bookings ? FormDefinition::TYPE_BOOKINGS : FormDefinition::TYPE_CUSTOM,
+                        publicUrl: $bookings ? route('bookings.index') : null,
+                        status: $form->status,
+                        external: $bookings,
+                    );
+                })
                 ->all();
         });
     }

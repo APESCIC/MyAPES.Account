@@ -59,13 +59,6 @@ class AdminFormsController extends Controller
         ]);
     }
 
-    public function create(Request $request): View
-    {
-        abort_unless($this->formsAccess->canAccess($request->user()), 403);
-
-        return view('admin.forms.create');
-    }
-
     public function show(
         Request $request,
         FormRegistry $registry,
