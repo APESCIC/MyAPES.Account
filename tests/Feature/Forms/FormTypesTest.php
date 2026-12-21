@@ -81,7 +81,7 @@ class FormTypesTest extends TestCase
         $this->actingAs($this->admin)
             ->get(route('admin.forms.index', ['type' => FormDefinition::TYPE_SYSTEM]))
             ->assertOk()
-            ->assertSeeText('Create a MyAPES account')
+            ->assertDontSeeText('Create a MyAPES account')
             ->assertDontSeeText('Open a ticket');
 
         $this->actingAs($this->admin)

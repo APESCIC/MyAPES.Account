@@ -28,7 +28,7 @@ class CoreExternalFormsHubTest extends TestCase
         $this->admin = User::factory()->accessLevel(User::ROLE_ADMIN)->create();
     }
 
-    public function test_both_forms_are_in_the_registry_and_on_admin_forms_index(): void
+    public function test_both_forms_are_in_the_registry_and_bookings_is_on_admin_forms_index(): void
     {
         $byKey = collect(app(FormRegistry::class)->all())->keyBy(static fn (FormDefinition $form): string => $form->key);
 
@@ -50,7 +50,7 @@ class CoreExternalFormsHubTest extends TestCase
             ->get(route('admin.forms.index'));
 
         $index->assertOk()
-            ->assertSeeText(__('forms.core.register'))
+            ->assertDontSeeText(__('forms.core.register'))
             ->assertSeeText(__('forms.core.bookings'))
             ->assertSeeText(__('admin.forms.intro'));
 
@@ -59,7 +59,6 @@ class CoreExternalFormsHubTest extends TestCase
             $index->getContent(),
         );
 
-        $this->assertHubRowLabels($index->getContent(), 'core.register', FormDefinition::TYPE_SYSTEM, __('admin.forms.owner_core'));
         $this->assertHubRowLabels($index->getContent(), 'core.bookings', FormDefinition::TYPE_BOOKINGS, __('admin.forms.owner_core'));
     }
 
@@ -67,14 +66,7 @@ class CoreExternalFormsHubTest extends TestCase
     {
         $this->actingAs($this->admin)
             ->get(route('admin.forms.show', 'core.register'))
-            ->assertOk()
-            ->assertSeeText(__('forms.core.register'))
-            ->assertSeeInOrder([
-                __('admin.forms.columns.type'),
-                __('admin.forms.types.system'),
-                __('admin.forms.columns.owner'),
-                __('admin.forms.owner_core'),
-            ]);
+            ->assertRedirect(route('admin.forms.index'));
 
         $this->actingAs($this->admin)
             ->get(route('admin.forms.show', 'core.bookings'))
@@ -174,10 +166,9 @@ class CoreExternalFormsHubTest extends TestCase
             ->get(route('admin.forms.index'));
 
         $index->assertOk()
-            ->assertSeeText(__('forms.core.register'))
+            ->assertDontSeeText(__('forms.core.register'))
             ->assertSeeText(__('forms.core.bookings'));
 
-        $this->assertHubRowLabels($index->getContent(), 'core.register', FormDefinition::TYPE_SYSTEM, __('admin.forms.owner_core'));
         $this->assertHubRowLabels($index->getContent(), 'core.bookings', FormDefinition::TYPE_BOOKINGS, __('admin.forms.owner_core'));
     }
 

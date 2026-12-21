@@ -72,7 +72,7 @@ class AdminFormsListTest extends TestCase
             ->get(route('admin.forms.index'))
             ->assertOk()
             ->assertSee('href="'.route('apes-cic.tickets.index').'"', false)
-            ->assertSee('href="'.route('admin.public-accounts.index').'"', false)
-            ->assertSee('href="'.route('apes-cic.recruitment.applications.index').'"', false);
+            ->assertSee('href="'.route('apes-cic.recruitment.applications.index').'"', false)
+            ->assertDontSee('Create a MyAPES account');
     }
 }

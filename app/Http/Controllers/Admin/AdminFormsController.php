@@ -9,6 +9,7 @@ use App\Services\Admin\FormHubAuthorization;
 use App\Services\Admin\FormHubHistoryService;
 use App\Services\Admin\FormHubListService;
 use App\Services\Admin\FormHubPresenter;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Plugins\Recruitment\Models\RecruitmentRole;
@@ -65,7 +66,11 @@ class AdminFormsController extends Controller
         TicketServiceConfiguration $ticketServices,
         string $form,
         ?string $tab = null,
-    ): View {
+    ): View|RedirectResponse {
+        if (FormHubListService::isHiddenFromHub($form)) {
+            return redirect()->route('admin.forms.index');
+        }
+
         $definition = $registry->find($form);
         abort_if($definition === null, 404);
 
