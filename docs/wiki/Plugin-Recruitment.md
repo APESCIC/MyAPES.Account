@@ -9,7 +9,7 @@
 
 ## Forms extension (v0.90.0)
 
-Recruitment ships a **form-set Extension** for volunteer forms. **Manage forms** on the Recruitment plugin lists those forms. **Admin → Forms** shows the same records, together with forms that are not part of a plugin (public registration and external booking).
+Recruitment ships a **form-set Extension** for volunteer forms. **Manage forms** on the Recruitment plugin lists those forms. **Admin → Forms** shows the same records, together with forms that are not part of a plugin. External booking stays a link. Public registration is not listed.
 
 Questions stay on the volunteer role. Create, publish and pause the form from the plugin’s forms list or from the hub. **Pause** hides that one form. Turning Recruitment off everywhere hides its forms, and their public addresses return not found (404). That is not a pause. These pages never include embed secrets.
 

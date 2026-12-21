@@ -3,7 +3,7 @@
 # Forms
 
 **Audience:** administrators and staff who hold **Manage forms**  
-**Purpose:** list, open and update every form people fill in on MyAPES — registration, open-a-ticket, job applications, embed copies and links to external booking.
+**Purpose:** list, create and update the forms people fill in on MyAPES. Each form has one type: Ticket, Bookings, Recruitment, Custom or System. Public registration stays available at `/register` and is not listed here.
 
 ## Where to find Forms
 
@@ -11,7 +11,9 @@ Open **Admin → Forms** (or **Forms** in the staff menu when that is all you ca
 
 ## A plugin’s forms and the global hub
 
-**Admin → Forms** is the global hub. It lists every form, including public registration (Core) and external booking. Those two are not plugin extensions.
+**Admin → Forms** is the global hub. Use **New form** to create a Ticket, Bookings, Recruitment or Custom form in three steps. The new form opens as a draft. System forms cannot be created from the wizard. Four ready-made forms are marked **Default**: Open a ticket, Book an appointment, Volunteer application and Contact us. You can pause a default form, but you cannot delete it. **Make a copy** creates a draft you can rename.
+
+Type chips filter the list. Search, status and owner stay available. The embedding column shows **Embed code ready**, **Paused**, **Link** or **Not embeddable**. External booking stays a link.
 
 Recruitment and Tickets each have **Manage forms** on the plugin page, and on their form-set Extension. That list shows only that plugin’s forms. They are the same records as the hub, not a second copy. **Open all Forms** returns to the hub.
 
@@ -44,7 +46,7 @@ Administrators grant **Manage forms** under **Admin → Security → Access** (j
 ## What you can change on a form
 
 - **Overview** — status, public link, copy or pause embed ticket forms.
-- **Fields** — read-only catalogue of fields (recruitment questions are edited on each vacancy).
+- **Fields** — read-only catalogue of fields, except Custom forms, where you add, edit, reorder and remove fields and see a live preview. Recruitment questions are edited on each vacancy.
 - **Spam protection** — honeypot and minimum fill time; administrators also set reCAPTCHA score thresholds.
 - **Privacy** — consent wording, privacy notice link and policy version.
 - **Embedding** — where the form may appear, the embed code, the theme and a live preview. See [[Embedding forms|Embedding-forms]].

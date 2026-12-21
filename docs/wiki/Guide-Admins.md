@@ -34,8 +34,8 @@ Grant **Manage forms** on a job role under **Admin → Security → Access**, th
 
 Open the form and choose the **Embedding** tab. Full steps, including what a website editor does: [[Embedding forms|Embedding-forms]].
 
-- **Make embeddable** lets the allowed websites show the form. Turning it off hides the form and keeps the websites and wording.
-- **Allowed websites** is one https address per line, with no wildcards or paths, up to 20. Save with **Save embedding**.
+- Embeddable forms are ready to embed. There is no **Make embeddable** switch.
+- **Allowed websites** is one https address per line, with no wildcards or paths, up to 20. Save with **Save embedding**. The form loads only on those websites.
 - **Pause embedding** hides the form on every website and keeps the list and the code.
 - **Embed code** has a script snippet and an iframe fallback, each with a copy button.
 - **Theme inside the embed** is Glassy, in light, dark, or match the visitor’s device. The preview updates before you save.

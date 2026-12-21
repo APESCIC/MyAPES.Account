@@ -24,13 +24,13 @@ From v0.82.0, `/open-a-ticket` is a **guest form** that can also create a Public
 
 ## Embed a guest open-a-ticket form
 
-Tickets ships a **form-set Extension**. **Manage forms** on the Tickets plugin lists that plugin’s forms. **Admin → Forms** is the same records, plus forms that are not part of a plugin (public registration and external booking). **Open all Forms** returns to the hub.
+Tickets ships a **form-set Extension**. **Manage forms** on the Tickets plugin lists that plugin’s forms. **Admin → Forms** is the same records, plus forms that are not part of a plugin. External booking stays a link. Public registration is not listed. **Open all Forms** returns to the hub.
 
-Other APES websites can show a **guest** ticket form (no MyAPES sign-in). This is separate from `/open-a-ticket`. Set it up under **Admin → Forms**, on the **Embedding** tab. See [[Embedding forms|Embedding-forms]].
+Other APES websites can show a **guest** ticket form (no MyAPES sign-in). **Open a ticket** and its copies each have their own embed code on the **Embedding** tab. See [[Embedding forms|Embedding-forms]].
 
 **Pause embedding** hides that one form and keeps the websites and the code. Turning Tickets off everywhere hides its forms, and their public and embed addresses return not found (404). That is not a pause. These pages never include embed secrets.
 
-1. Turn on **Make embeddable** and list each **Allowed website** (one https address per line). On the local Herd site you can also use `http://myapes-account.test`.
+1. List each **Allowed website** (one https address per line). On the local Herd site you can also use `http://myapes-account.test`.
 2. Copy the **Script snippet** or the **Iframe fallback** and paste it on an allowed page. Check **Live preview** first. Nothing typed in the preview is saved.
 3. Guests submit their details with consent. They confirm their email before staff are notified. The ticket records the website it came from.
 4. Logged-in ticket screens are never embedded. Staff cannot use the guest embed as themselves.
