@@ -143,5 +143,22 @@ final class DefaultFormInstaller
 
         $this->markDefault(self::CONTACT_KEY);
         $this->markDefault('custom.form.'.$form->id);
+        $this->seedContactFields($form);
+    }
+
+    private function seedContactFields(CustomForm $form): void
+    {
+        if (! Schema::hasTable('custom_form_fields') || $form->fields()->exists()) {
+            return;
+        }
+
+        $defaults = [
+            ['type' => 'short_text', 'label' => 'Your name', 'name' => 'your_name', 'required' => true],
+            ['type' => 'email', 'label' => 'Email', 'name' => 'email', 'required' => true],
+            ['type' => 'long_message', 'label' => 'Message', 'name' => 'message', 'required' => true],
+        ];
+        foreach ($defaults as $index => $field) {
+            $form->fields()->create($field + ['sort_order' => $index + 1, 'help_text' => null, 'options' => null]);
+        }
     }
 }

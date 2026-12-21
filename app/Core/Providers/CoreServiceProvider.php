@@ -3,20 +3,21 @@
 namespace App\Core\Providers;
 
 use App\Core\Accounts\ClientRecords\ClientRecordRegistry;
-use App\Core\Embed\CompositeEmbedFormLocator;
-use App\Core\Embed\CompositeEmbedFormRepository;
-use App\Core\Embed\Contracts\EmbedFormLocator;
-use App\Core\Embed\Contracts\EmbedFormRepository;
+use App\Core\Addons\AddonRegistry;
 use App\Core\Attachments\Scanning\ClamdScanner;
 use App\Core\Attachments\Scanning\DisabledScanner;
 use App\Core\Attachments\Scanning\FakeScanner;
 use App\Core\Attachments\Scanning\VirusScanner;
 use App\Core\Eloquent\MorphMap;
+use App\Core\Embed\CompositeEmbedFormLocator;
+use App\Core\Embed\CompositeEmbedFormRepository;
+use App\Core\Embed\Contracts\EmbedFormLocator;
+use App\Core\Embed\Contracts\EmbedFormRepository;
 use App\Core\Forms\CoreFormRegistrations;
+use App\Core\Forms\CustomFormDetailsProvider;
 use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormRegistry;
 use App\Core\Forms\Providers\CoreRegisterFormDetailsProvider;
-use App\Core\Addons\AddonRegistry;
 use App\Core\Integrations\CoreIntegrations;
 use App\Core\Integrations\IntegrationRegistry;
 use App\Core\PluginExtensions\PluginExtensionRegistry;
@@ -80,6 +81,7 @@ class CoreServiceProvider extends ServiceProvider
 
         $this->app->afterResolving(FormHubDetailsRegistry::class, static function (FormHubDetailsRegistry $registry): void {
             $registry->register(app(CoreRegisterFormDetailsProvider::class));
+            $registry->register(app(CustomFormDetailsProvider::class));
         });
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Core\Forms\CustomForm;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
@@ -82,6 +83,19 @@ class AdminFormsController extends Controller
         $embedModel = $presenter->embedForm($definition);
         $websiteFilter = trim((string) $request->query('website', ''));
         $submissionWebsites = collect();
+        $customRecord = $this->customRecord($definition->key);
+        $customSubmissions = null;
+        $customSubmissionQuery = trim((string) $request->query('q', ''));
+        if ($customRecord !== null && $activeTab === 'submissions') {
+            $customSubmissions = $customRecord->submissions()
+                ->when($customSubmissionQuery !== '', function ($query) use ($customSubmissionQuery): void {
+                    $query->where('answers', 'like', '%'.$customSubmissionQuery.'%');
+                })
+                ->latest('submitted_at')
+                ->limit(50)
+                ->get();
+        }
+
         $embedSubmissions = null;
         if ($embedModel !== null && $activeTab === 'submissions' && str_starts_with($definition->key, 'tickets.embed.')) {
             $base = SupportTicket::query()->where('embed_form_id', $embedModel->id);
@@ -110,6 +124,9 @@ class AdminFormsController extends Controller
             'submissionWebsites' => $submissionWebsites,
             'submissionWebsite' => $websiteFilter,
             'embedSubmissions' => $embedSubmissions,
+            'customRecord' => $customRecord,
+            'customSubmissions' => $customSubmissions,
+            'customSubmissionQuery' => $customSubmissionQuery,
             'canManageTicketCopy' => $definition->key === 'tickets.open-a-ticket'
                 || str_starts_with($definition->key, 'tickets.embed.'),
             'canFormsAdmin' => $this->formsAccess->canUseFullFormsAdmin($user),
@@ -125,6 +142,18 @@ class AdminFormsController extends Controller
     /**
      * @return array<string, string>
      */
+    private function customRecord(string $key): ?CustomForm
+    {
+        if ($key === 'custom.contact-us') {
+            return CustomForm::query()->where('is_default', true)->with('fields')->orderBy('id')->first();
+        }
+        if (! str_starts_with($key, 'custom.form.')) {
+            return null;
+        }
+
+        return CustomForm::query()->with('fields')->find((int) substr($key, strlen('custom.form.')));
+    }
+
     private function ticketServiceOptions(TicketServiceConfiguration $ticketServices): array
     {
         $out = [];

@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminAddonController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminCatalogueController;
+use App\Http\Controllers\Admin\AdminCustomFormController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
 use App\Http\Controllers\Admin\AdminFormCreateController;
@@ -65,6 +66,7 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PhoneVerificationPinController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileNotificationController;
+use App\Http\Controllers\PublicCustomFormController;
 use App\Http\Controllers\PushServiceWorkerController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsTxtController;
@@ -135,6 +137,13 @@ Route::middleware('plugin.enabled:apes-cic,recruitment')->group(function (): voi
 });
 require base_path('plugins/tickets/routes/public.php');
 require base_path('plugins/tickets/routes/embed.php');
+Route::get('/forms/c/{publicKey}', [PublicCustomFormController::class, 'show'])
+    ->where('publicKey', 'cf_[A-Za-z0-9]+')
+    ->name('custom-forms.show');
+Route::post('/forms/c/{publicKey}', [PublicCustomFormController::class, 'submit'])
+    ->where('publicKey', 'cf_[A-Za-z0-9]+')
+    ->middleware('throttle:20,1')
+    ->name('custom-forms.submit');
 Route::get('/storage/pet-profiles/{path?}', static fn () => abort(404))
     ->where('path', '.*');
 
@@ -875,6 +884,30 @@ Route::middleware([
                 Route::delete('/forms/{form}/custom', [AdminFormDefaultController::class, 'destroy'])
                     ->where('form', 'custom\.form\.\d+')
                     ->name('forms.custom.destroy');
+                Route::post('/forms/{form}/custom-fields', [AdminCustomFormController::class, 'storeField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.fields.store');
+                Route::put('/forms/{form}/custom-fields/{field}', [AdminCustomFormController::class, 'updateField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->whereNumber('field')
+                    ->name('forms.custom.fields.update');
+                Route::delete('/forms/{form}/custom-fields/{field}', [AdminCustomFormController::class, 'destroyField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->whereNumber('field')
+                    ->name('forms.custom.fields.destroy');
+                Route::post('/forms/{form}/custom-fields/{field}/move', [AdminCustomFormController::class, 'moveField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->whereNumber('field')
+                    ->name('forms.custom.fields.move');
+                Route::put('/forms/{form}/custom-settings', [AdminCustomFormController::class, 'updateSettings'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.settings');
+                Route::post('/forms/{form}/custom-publish', [AdminCustomFormController::class, 'publish'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.publish');
+                Route::get('/forms/{form}/custom-export', [AdminCustomFormController::class, 'export'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.export');
                 Route::put('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'update'])
                     ->where('form', 'tickets\.embed\.\d+')
                     ->name('forms.ticket-copy.update');

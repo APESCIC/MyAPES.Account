@@ -19,6 +19,42 @@
         </div>
     @endif
 
+    @if (($customSubmissions ?? null) !== null)
+        <form method="get" action="{{ route('admin.forms.show', ['form' => $form->key, 'tab' => 'submissions']) }}" class="stacked-form">
+            <label for="custom-submission-q">{{ __('admin.forms.custom.search') }}</label>
+            <input id="custom-submission-q" type="search" name="q" value="{{ $customSubmissionQuery ?? '' }}">
+            <button type="submit">{{ __('admin.forms.custom.filter') }}</button>
+        </form>
+        <div class="actions">
+            <a class="button" href="{{ route('admin.forms.custom.export', $form->key) }}">{{ __('admin.forms.custom.export') }}</a>
+        </div>
+        <table>
+            <caption class="visually-hidden">{{ __('admin.forms.tabs.submissions') }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{ __('admin.forms.custom.submitted_at') }}</th>
+                    <th scope="col">{{ __('admin.forms.custom.label') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($customSubmissions as $submission)
+                    <tr>
+                        <td>{{ $submission->submitted_at?->timezone(config('app.timezone'))->format('j M Y H:i') }}</td>
+                        <td>
+                            @foreach ($submission->answers as $answer)
+                                <div>{{ is_array($answer) ? implode(', ', $answer) : $answer }}</div>
+                            @endforeach
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="2">{{ __('admin.forms.submissions.none') }}</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    @endif
+
     @if (($embedSubmissions ?? null) !== null)
         @if (($submissionWebsites ?? collect())->isNotEmpty())
             <form method="get" action="{{ route('admin.forms.show', ['form' => $form->key, 'tab' => 'submissions']) }}" data-embed-website-filter>

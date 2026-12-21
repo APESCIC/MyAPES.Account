@@ -4,6 +4,7 @@ namespace App\Core\Forms;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -42,6 +43,21 @@ class CustomForm extends Model
     public function registryKey(): string
     {
         return $this->is_default ? 'custom.contact-us' : 'custom.form.'.$this->getKey();
+    }
+
+    public function fields(): HasMany
+    {
+        return $this->hasMany(CustomFormField::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function submissions(): HasMany
+    {
+        return $this->hasMany(CustomFormSubmission::class);
+    }
+
+    public function isPubliclyOpen(): bool
+    {
+        return $this->status === self::STATUS_LIVE && $this->form_type !== self::TYPE_BOOKINGS;
     }
 
     public static function newPublicKey(): string

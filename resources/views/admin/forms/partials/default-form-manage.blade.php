@@ -36,6 +36,16 @@
     </section>
 @endif
 
+@if (($customRecord ?? null) && $customRecord->status === 'draft' && $customRecord->form_type !== 'bookings')
+    <section class="panel" aria-labelledby="custom-publish-heading">
+        <h2 id="custom-publish-heading">{{ __('admin.forms.custom.publish') }}</h2>
+        <form method="post" action="{{ route('admin.forms.custom.publish', $form->key) }}" class="actions">
+            @csrf
+            <button type="submit">{{ __('admin.forms.custom.publish') }}</button>
+        </form>
+    </section>
+@endif
+
 @if ($showRename)
     <section class="panel" aria-labelledby="rename-form-heading">
         <h2 id="rename-form-heading">{{ __('admin.forms.rename') }}</h2>

@@ -53,7 +53,13 @@ final class CoreFormRegistrations
                 key: 'custom.contact-us',
                 name: $form?->name ?? 'Contact us',
                 type: FormDefinition::TYPE_CUSTOM,
+                publicUrl: $form !== null && $form->status === CustomForm::STATUS_LIVE
+                    ? route('custom-forms.show', $form->public_key)
+                    : null,
                 status: $form?->status ?? FormDefinition::STATUS_LIVE,
+                submissionsCount: static fn (): ?int => $form === null || ! Schema::hasTable('custom_form_submissions')
+                    ? 0
+                    : $form->submissions()->where('submitted_at', '>=', Carbon::now()->subDays(30))->count(),
                 isDefault: true,
             );
         });
@@ -74,9 +80,14 @@ final class CoreFormRegistrations
                         key: 'custom.form.'.$form->id,
                         name: $form->name,
                         type: $bookings ? FormDefinition::TYPE_BOOKINGS : FormDefinition::TYPE_CUSTOM,
-                        publicUrl: $bookings ? route('bookings.index') : null,
+                        publicUrl: $bookings
+                            ? route('bookings.index')
+                            : ($form->status === CustomForm::STATUS_LIVE ? route('custom-forms.show', $form->public_key) : null),
                         status: $form->status,
                         external: $bookings,
+                        submissionsCount: static fn (): int => Schema::hasTable('custom_form_submissions')
+                            ? $form->submissions()->where('submitted_at', '>=', Carbon::now()->subDays(30))->count()
+                            : 0,
                     );
                 })
                 ->all();

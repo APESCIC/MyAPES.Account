@@ -85,6 +85,11 @@ class AdminFormDefaultController extends Controller
             'consent_text' => $source?->consent_text,
             'created_by' => $request->user()->id,
         ]);
+        foreach ($source?->fields ?? [] as $field) {
+            $copy->fields()->create($field->only([
+                'type', 'label', 'name', 'help_text', 'required', 'options', 'sort_order',
+            ]));
+        }
 
         $this->formAudit->record('admin.forms.default_copied', $request->user(), [
             'source_form_key' => $form,

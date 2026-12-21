@@ -250,6 +250,11 @@ class AdminFormCreateController extends Controller
             'consent_text' => $source?->consent_text,
             'created_by' => $request->user()->id,
         ]);
+        foreach ($source?->fields ?? [] as $field) {
+            $form->fields()->create($field->only([
+                'type', 'label', 'name', 'help_text', 'required', 'options', 'sort_order',
+            ]));
+        }
 
         return 'custom.form.'.$form->id;
     }

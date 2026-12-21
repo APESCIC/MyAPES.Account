@@ -1,9 +1,11 @@
 <section class="panel" aria-labelledby="form-fields-heading">
     <h2 id="form-fields-heading">{{ __('admin.forms.tabs.fields') }}</h2>
     <p class="muted">{{ __('admin.forms.show.fields_help') }}</p>
-    @if ($fields === [])
+    @include('admin.forms.partials.custom-builder')
+
+    @if (($customRecord ?? null) === null && $fields === [])
         <p class="muted">{{ __('admin.forms.show.fields_empty') }}</p>
-    @else
+    @elseif (($customRecord ?? null) === null)
         <table class="data-table">
             <thead>
                 <tr>
