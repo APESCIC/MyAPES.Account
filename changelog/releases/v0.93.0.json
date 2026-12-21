@@ -1,0 +1,56 @@
+{
+    "version": "0.93.0",
+    "date": "2026-12-21",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Forms clean-up, form types and always-on embedding",
+    "summary": "Admin Forms lists each form with a clear type, offers ready-made default forms and a short create wizard, and shows embed code without a separate Make embeddable switch.",
+    "changes": [
+        "Admin Forms shows a New form button, a type badge on every listed form, and type chips for Ticket, Bookings, Recruitment, Custom and System.",
+        "Create a MyAPES account is no longer listed in Admin Forms. Public registration stays on the register page.",
+        "New form opens a three-step wizard that saves a draft. System forms cannot be created from the wizard.",
+        "Open a ticket, Book an appointment, Volunteer application and Contact us are ready-made default forms. They can be paused, and Make a copy creates a draft that can be renamed.",
+        "A custom form can have its own fields, a live preview, a public submission page and a submissions list that can be exported as CSV. Draft custom forms are not public.",
+        "Embeddable forms show script and iframe code straight away. Pause and Allowed websites stay. The main Open a ticket form has its own embed code. System forms stay not embeddable, and Book an appointment stays a link.",
+        "Updated the Forms wiki pages and the staff and admin Help guides to match the new list, types, wizard, default forms, builder and always-on embedding."
+    ],
+    "affected_areas": [
+        "Admin Forms",
+        "Form embedding",
+        "Custom forms",
+        "Help and wiki"
+    ],
+    "categories": [
+        "added",
+        "changed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: new form types, default forms, a create wizard, a custom form builder and always-on embedding, without removing public registration or existing embed snippets.",
+    "validation": [
+        "PHPUnit: form type, hub, default form, wizard, custom builder, always-on embedding, FormsAccessibilityTest and ThemeContrastTest suites.",
+        "php artisan myapes:changelog-validate --base-ref=origin/main.",
+        "Herd preview of Admin Forms, the create wizard, a custom form and embedding at https://myapes-account.test."
+    ],
+    "known_limitations": [
+        "Book an appointment stays a link to the existing booking page. It is not embedded.",
+        "Custom forms do not take payments, show fields based on earlier answers, or accept file uploads.",
+        "Existing embed snippets keep working. The earlier Make embeddable setting is ignored and is not removed from stored records."
+    ],
+    "rollback": "Redeploy the previous release tag (v0.92.0). This release adds tables and columns and does not drop the earlier embedding setting.",
+    "provenance": "Milestone v0.93.0 / Epic #1144 / PR #1177.",
+    "references": [
+        {
+            "label": "Issue #1144",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1144"
+        },
+        {
+            "label": "Pull request #1177",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1177"
+        }
+    ],
+    "slug": "release-v0-93-0",
+    "previous_version": "0.92.0"
+}
