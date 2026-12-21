@@ -44,7 +44,7 @@ class EmbedAccessTest extends TestCase
         $this->actingAs($this->administrator())
             ->get(route('admin.forms.show', ['form' => $key, 'tab' => 'embedding']))
             ->assertOk()
-            ->assertSeeText(__('admin.forms.embedding.make_embeddable'))
+            ->assertDontSee('name="embedding_enabled"', false)
             ->assertSeeText(__('admin.forms.embedding.origins'))
             ->assertSeeText(__('admin.forms.embedding.code_heading'))
             ->assertSeeText(__('admin.forms.embedding.preview_heading'))
@@ -64,7 +64,7 @@ class EmbedAccessTest extends TestCase
         $this->actingAs($holder)
             ->get(route('admin.forms.show', ['form' => $key, 'tab' => 'embedding']))
             ->assertOk()
-            ->assertSeeText(__('admin.forms.embedding.make_embeddable'))
+            ->assertDontSee('name="embedding_enabled"', false)
             ->assertSeeText(__('admin.forms.embedding.copy_script'))
             ->assertSeeText(__('admin.forms.embedding.preview_heading'))
             ->assertDontSeeText(__('admin.forms.embedding.rotate'));

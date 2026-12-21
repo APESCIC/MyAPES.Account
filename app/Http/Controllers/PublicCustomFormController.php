@@ -42,10 +42,12 @@ class PublicCustomFormController extends Controller
         abort_unless($form->isPubliclyOpen(), 404);
 
         $settings = FormHubSettings::query()->find($form->registryKey());
-        if ($settings?->honeypot_enabled === false) {
+        $honeypot = $form->honeypot_enabled ?? $settings?->honeypot_enabled;
+        $minFill = $form->min_fill_enabled ?? $settings?->min_fill_enabled;
+        if ($honeypot === false) {
             $request->attributes->set('bot_protection.skip_honeypot', true);
         }
-        if ($settings?->min_fill_enabled === false) {
+        if ($minFill === false) {
             $request->attributes->set('bot_protection.skip_min_fill', true);
         }
         $botProtection->check($request, BotProtection::CUSTOM);
@@ -98,7 +100,7 @@ class PublicCustomFormController extends Controller
     private function consent(CustomForm $form): string
     {
         $hub = app(FormHubSettingsService::class)->row($form->registryKey());
-        $text = trim((string) ($hub?->consent_text ?: $form->consent_text));
+        $text = trim((string) ($form->consent_text ?: $hub?->consent_text));
 
         return $text;
     }

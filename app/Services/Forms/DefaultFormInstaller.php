@@ -7,6 +7,7 @@ use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubSettings;
 use Illuminate\Support\Facades\Schema;
 use Plugins\Recruitment\Models\RecruitmentForm;
+use Plugins\Tickets\Models\TicketEmbedForm;
 
 /**
  * Idempotent starter forms for Admin → Forms (#1152).
@@ -30,6 +31,7 @@ final class DefaultFormInstaller
         }
 
         $this->markDefault(self::TICKET_KEY);
+        $this->installOpenTicketEmbed();
         $this->markDefault(self::BOOKINGS_KEY);
         $this->installVolunteer();
         $this->installContact();
@@ -66,6 +68,34 @@ final class DefaultFormInstaller
         ], true) ? $status : $fallback;
     }
 
+    private function installOpenTicketEmbed(): void
+    {
+        if (! Schema::hasTable('ticket_embed_forms')
+            || ! Schema::hasColumn('ticket_embed_forms', 'hub_form_key')
+            || ! class_exists(TicketEmbedForm::class)) {
+            return;
+        }
+
+        $form = TicketEmbedForm::query()->where('hub_form_key', self::TICKET_KEY)->first();
+        if ($form !== null) {
+            return;
+        }
+
+        TicketEmbedForm::query()->create([
+            'name' => 'Open a ticket',
+            'hub_form_key' => self::TICKET_KEY,
+            'public_key' => TicketEmbedForm::newPublicKey(),
+            'signing_secret' => TicketEmbedForm::newSigningSecret(),
+            'is_active' => true,
+            'status' => $this->statusFor(self::TICKET_KEY, FormDefinition::STATUS_LIVE),
+            'embedding_enabled' => true,
+            'enabled_services' => TicketEmbedForm::DEFAULT_SERVICES,
+            'allowed_origins' => [],
+            'honeypot_enabled' => true,
+            'min_fill_enabled' => true,
+        ]);
+    }
+
     private function markDefault(string $key): void
     {
         FormHubSettings::query()->updateOrCreate(
@@ -88,7 +118,7 @@ final class DefaultFormInstaller
                 'public_key' => RecruitmentForm::newPublicKey(),
                 'signing_secret' => RecruitmentForm::newSigningSecret(),
                 'status' => RecruitmentForm::STATUS_LIVE,
-                'embedding_enabled' => false,
+                'embedding_enabled' => true,
                 'allowed_origins' => [],
                 'honeypot_enabled' => true,
                 'min_fill_enabled' => true,

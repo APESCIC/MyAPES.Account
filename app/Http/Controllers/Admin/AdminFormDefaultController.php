@@ -81,6 +81,7 @@ class AdminFormDefaultController extends Controller
             'status' => CustomForm::STATUS_DRAFT,
             'is_default' => false,
             'public_key' => CustomForm::newPublicKey(),
+            'allowed_origins' => $source?->allowed_origins ?? [],
             'confirmation_text' => $source?->confirmation_text,
             'consent_text' => $source?->consent_text,
             'created_by' => $request->user()->id,
@@ -131,6 +132,10 @@ class AdminFormDefaultController extends Controller
             ['form_key' => $form],
             ['status' => $next, 'is_default' => $definition->isDefault],
         );
+
+        if ($form === DefaultFormInstaller::TICKET_KEY) {
+            TicketEmbedForm::syncOpenTicketStatus($next);
+        }
 
         $this->formAudit->record(
             $next === FormDefinition::STATUS_LIVE ? 'admin.forms.default_resumed' : 'admin.forms.default_paused',

@@ -62,7 +62,7 @@ class RecruitmentVolunteerFormTest extends TestCase
         $this->assertSame(RecruitmentForm::STATUS_DRAFT, $form->status);
         $this->assertSame('volunteer', $form->kind);
         $this->assertStringStartsWith('ref_', $form->public_key);
-        $this->assertFalse($form->embeddingIsEnabled());
+        $this->assertTrue($form->embeddingIsEnabled());
 
         $definition = app(FormRegistry::class)->find($form->registryKey());
         $this->assertNotNull($definition);

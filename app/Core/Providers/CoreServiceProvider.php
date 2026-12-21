@@ -13,6 +13,7 @@ use App\Core\Embed\CompositeEmbedFormLocator;
 use App\Core\Embed\CompositeEmbedFormRepository;
 use App\Core\Embed\Contracts\EmbedFormLocator;
 use App\Core\Embed\Contracts\EmbedFormRepository;
+use App\Core\Embed\CustomFormRepository;
 use App\Core\Forms\CoreFormRegistrations;
 use App\Core\Forms\CustomFormDetailsProvider;
 use App\Core\Forms\FormHubDetailsRegistry;
@@ -83,5 +84,9 @@ class CoreServiceProvider extends ServiceProvider
             $registry->register(app(CoreRegisterFormDetailsProvider::class));
             $registry->register(app(CustomFormDetailsProvider::class));
         });
+
+        $customForms = $this->app->make(CustomFormRepository::class);
+        $this->app->make(CompositeEmbedFormRepository::class)->register($customForms);
+        $this->app->make(CompositeEmbedFormLocator::class)->register($customForms);
     }
 }

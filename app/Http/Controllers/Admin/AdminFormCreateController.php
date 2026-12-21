@@ -218,7 +218,7 @@ class AdminFormCreateController extends Controller
             'public_key' => RecruitmentForm::newPublicKey(),
             'signing_secret' => RecruitmentForm::newSigningSecret(),
             'status' => RecruitmentForm::STATUS_DRAFT,
-            'embedding_enabled' => false,
+            'embedding_enabled' => true,
             'allowed_origins' => $source?->allowed_origins ?? [],
             'honeypot_enabled' => $source?->honeypot_enabled ?? true,
             'min_fill_enabled' => $source?->min_fill_enabled ?? true,
@@ -246,6 +246,7 @@ class AdminFormCreateController extends Controller
             'status' => CustomForm::STATUS_DRAFT,
             'is_default' => false,
             'public_key' => CustomForm::newPublicKey(),
+            'allowed_origins' => $source?->allowed_origins ?? [],
             'confirmation_text' => $validated['confirmation_text'] ?? $source?->confirmation_text,
             'consent_text' => $source?->consent_text,
             'created_by' => $request->user()->id,
@@ -305,6 +306,10 @@ class AdminFormCreateController extends Controller
 
     private function ticketSource(string $source): ?TicketEmbedForm
     {
+        if ($source === 'tickets.open-a-ticket') {
+            return TicketEmbedForm::openTicketEmbed();
+        }
+
         if (! str_starts_with($source, 'tickets.embed.')) {
             return null;
         }

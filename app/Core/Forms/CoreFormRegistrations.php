@@ -60,6 +60,7 @@ final class CoreFormRegistrations
                 submissionsCount: static fn (): ?int => $form === null || ! Schema::hasTable('custom_form_submissions')
                     ? 0
                     : $form->submissions()->where('submitted_at', '>=', Carbon::now()->subDays(30))->count(),
+                embeddable: $form !== null,
                 isDefault: true,
             );
         });
@@ -84,6 +85,7 @@ final class CoreFormRegistrations
                             ? route('bookings.index')
                             : ($form->status === CustomForm::STATUS_LIVE ? route('custom-forms.show', $form->public_key) : null),
                         status: $form->status,
+                        embeddable: ! $bookings,
                         external: $bookings,
                         submissionsCount: static fn (): int => Schema::hasTable('custom_form_submissions')
                             ? $form->submissions()->where('submitted_at', '>=', Carbon::now()->subDays(30))->count()

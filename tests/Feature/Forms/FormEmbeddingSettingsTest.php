@@ -14,7 +14,7 @@ use Plugins\Tickets\Models\TicketEmbedForm;
 use Tests\TestCase;
 
 /**
- * Make embeddable, allowed websites and pause (#1005).
+ * Allowed websites and pause for always-on embedding (#1005, #1154).
  */
 class FormEmbeddingSettingsTest extends TestCase
 {
@@ -59,39 +59,33 @@ class FormEmbeddingSettingsTest extends TestCase
         $this->assertSame(['https://www.apes.org.uk'], $this->embed->allowed_origins);
     }
 
-    public function test_forms_manager_and_admin_can_switch_embedding_off_and_on(): void
+    public function test_forms_manager_and_admin_can_save_allowed_websites(): void
     {
         $key = $this->key();
         $origins = "https://www.apes.org.uk\nhttps://example.org";
 
         $this->actingAs($this->formsHolder())
             ->put(route('admin.forms.embedding.update', $key), [
-                'embedding_enabled' => '0',
                 'allowed_origins' => $origins,
             ])
             ->assertRedirect(route('admin.forms.show', ['form' => $key, 'tab' => 'embedding']));
 
         $this->embed->refresh();
-        $this->assertFalse($this->embed->embeddingIsEnabled());
+        $this->assertTrue($this->embed->embeddingIsEnabled());
         $this->assertSame(
             ['https://www.apes.org.uk', 'https://example.org'],
             $this->embed->allowed_origins,
         );
-        $this->assertFalse($this->embed->acceptsSubmissions());
-
-        $this->get(route('embed.forms.show', $this->embed->public_key))
-            ->assertForbidden()
-            ->assertSeeText(__('tickets::embed.inactive'));
+        $this->assertTrue($this->embed->acceptsSubmissions());
 
         $this->actingAs($this->administrator())
             ->put(route('admin.forms.embedding.update', $key), [
-                'embedding_enabled' => '1',
-                'allowed_origins' => $origins,
+                'allowed_origins' => 'https://www.apes.org.uk',
             ])
             ->assertRedirect();
 
         $this->embed->refresh();
-        $this->assertTrue($this->embed->embeddingIsEnabled());
+        $this->assertSame(['https://www.apes.org.uk'], $this->embed->allowed_origins);
         $this->assertTrue($this->embed->acceptsSubmissions());
     }
 
@@ -112,7 +106,6 @@ class FormEmbeddingSettingsTest extends TestCase
         foreach ($cases as $origins => $message) {
             $this->actingAs($admin)
                 ->put(route('admin.forms.embedding.update', $key), [
-                    'embedding_enabled' => '1',
                     'allowed_origins' => $origins,
                 ])
                 ->assertInvalid(['allowed_origins' => $message]);
@@ -125,7 +118,6 @@ class FormEmbeddingSettingsTest extends TestCase
 
         $this->actingAs($admin)
             ->put(route('admin.forms.embedding.update', $key), [
-                'embedding_enabled' => '1',
                 'allowed_origins' => $tooMany,
             ])
             ->assertInvalid([
@@ -148,7 +140,6 @@ class FormEmbeddingSettingsTest extends TestCase
             ->withSession(['_token' => 'embed-test-token'])
             ->put(route('admin.forms.embedding.update', $this->key()), [
                 '_token' => 'embed-test-token',
-                'embedding_enabled' => '1',
                 'allowed_origins' => "https://www.apes.org.uk\nhttp://myapes-account.test",
             ])
             ->assertRedirect()
@@ -193,15 +184,16 @@ class FormEmbeddingSettingsTest extends TestCase
         $admin = $this->administrator();
 
         $this->actingAs($admin)
-            ->get(route('admin.forms.show', ['form' => 'tickets.open-a-ticket', 'tab' => 'embedding']))
+            ->get(route('admin.forms.show', 'core.bookings'))
             ->assertOk()
-            ->assertSeeText(__('admin.forms.embedding.not_yet'))
+            ->assertDontSee('data-myapes-form-embed', false)
             ->assertDontSee('name="allowed_origins"', false);
 
         $this->actingAs($admin)
             ->get(route('admin.forms.show', ['form' => $this->key(), 'tab' => 'embedding']))
             ->assertOk()
-            ->assertSeeText(__('admin.forms.embedding.make_embeddable'))
+            ->assertDontSee('name="embedding_enabled"', false)
+            ->assertSee('name="allowed_origins"', false)
             ->assertDontSeeText(__('admin.forms.embedding.not_yet'));
     }
 

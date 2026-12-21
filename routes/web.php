@@ -933,20 +933,20 @@ Route::middleware([
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.privacy.update');
                 Route::put('/forms/{form}/embedding', [AdminFormEmbeddingController::class, 'update'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embedding.update');
                 Route::post('/forms/{form}/embedding/pause', [AdminFormEmbeddingController::class, 'pause'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embedding.pause');
                 Route::put('/forms/{form}/embedding/theme', [AdminFormEmbedThemeController::class, 'update'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embedding.theme');
                 Route::post('/forms/{form}/embedding/rotate', [AdminFormEmbedKeyController::class, 'rotate'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->middleware('throttle:20,1')
                     ->name('forms.embed-key.rotate');
                 Route::get('/forms/{form}/embed-preview', [AdminFormEmbedPreviewController::class, 'show'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embed-preview');
             });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
