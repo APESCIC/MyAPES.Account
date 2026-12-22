@@ -1,5 +1,51 @@
 [
     {
+        "version": "0.93.1",
+        "date": "2026-12-22",
+        "channel": "stable",
+        "type": "patch",
+        "title": "Dependency patches",
+        "summary": "This patch updates Vite and the Laravel framework to patched dependency releases used by MyAPES Account.",
+        "changes": [
+            "Vite is updated to 8.3.7.",
+            "The Laravel framework is updated to 13.46.0.",
+            "The Symfony HTTP foundation, HTTP kernel and serializer packages used with Laravel are updated to 8.1.15."
+        ],
+        "affected_areas": [
+            "Dependencies",
+            "Change log"
+        ],
+        "categories": [
+            "fixed"
+        ],
+        "audiences": [
+            "public-facing",
+            "internal-only"
+        ],
+        "version_rationale": "PATCH: dependency updates with no user-facing feature change.",
+        "validation": [
+            "npm ls vite reports 8.3.7, and php artisan --version reports Laravel Framework 13.46.0.",
+            "npm run test:frontend and npm run build succeeded.",
+            "php -d memory_limit=-1 vendor/bin/phpunit: 4003 tests, 3987 passed, 16 skipped, 1 risky.",
+            "Herd preview at https://myapes-account.test loaded the welcome page and /healthz."
+        ],
+        "known_limitations": [
+            "Other dependency updates outside this Vite and Laravel patch are not included."
+        ],
+        "rollback": "Redeploy the previous release tag v0.93.0. This patch has no database migrations.",
+        "provenance": "Hotfix v0.93.1 / issue #1178 / pull request #1179.",
+        "references": [
+            {
+                "label": "Issue #1178",
+                "url": "https://github.com/APESCIC/MyAPES-Account/issues/1178"
+            },
+            {
+                "label": "Pull request #1179",
+                "url": "https://github.com/APESCIC/MyAPES-Account/pull/1179"
+            }
+        ]
+    },
+    {
         "version": "0.93.0",
         "date": "2026-12-21",
         "channel": "stable",
