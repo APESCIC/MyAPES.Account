@@ -279,6 +279,9 @@ jobs:
           DB_USERNAME: root
           DB_PASSWORD: ''
           DB_URL: ''
+          # Same non-secret testing key as phpunit.xml. This job has no .env, and
+          # default-form install encrypts embed signing secrets during migrate.
+          APP_KEY: 'base64:cGhwdW5pdC10ZXN0LWtleS1ub3QtYS1zZWNyZXQhISE='
         run: |
           php artisan test tests/Feature/ApesCicFoundationMigrationTest.php
 

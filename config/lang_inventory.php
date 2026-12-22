@@ -116,6 +116,11 @@ return [
             'pattern' => '#^\$item->title$#',
             'reason' => 'Dynamic attention-item title binding, not hard-coded copy (#268/#269).',
         ],
+        [
+            'path' => 'resources/views/forms/embed/',
+            'pattern' => '#^\$form->name$#',
+            'reason' => 'Custom form embed title is the form name, not hard-coded copy.',
+        ],
 
         [
             'path' => 'resources/views/',
