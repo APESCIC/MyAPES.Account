@@ -13,6 +13,10 @@ final class TicketEmbedFormRepository implements EmbedFormRepository
 {
     public function findByFormKey(string $formKey): ?EmbeddableForm
     {
+        if ($formKey === 'tickets.open-a-ticket') {
+            return TicketEmbedForm::openTicketEmbed();
+        }
+
         if (! str_starts_with($formKey, 'tickets.embed.')) {
             return null;
         }

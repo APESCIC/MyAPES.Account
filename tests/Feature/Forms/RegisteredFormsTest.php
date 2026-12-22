@@ -55,7 +55,7 @@ class RegisteredFormsTest extends TestCase
 
         $register = $byKey->get('core.register');
         $this->assertNotNull($register);
-        $this->assertSame(FormDefinition::TYPE_ACCOUNT, $register->type);
+        $this->assertSame(FormDefinition::TYPE_SYSTEM, $register->type);
         $this->assertSame(route('public.register'), $register->publicUrl);
 
         $job = $byKey->get('recruitment.job-application');
@@ -67,7 +67,7 @@ class RegisteredFormsTest extends TestCase
 
         $bookings = $byKey->get('core.bookings');
         $this->assertNotNull($bookings);
-        $this->assertSame(FormDefinition::TYPE_EXTERNAL, $bookings->type);
+        $this->assertSame(FormDefinition::TYPE_BOOKINGS, $bookings->type);
         $this->assertTrue($bookings->external);
         $this->assertSame(route('bookings.index'), $bookings->publicUrl);
         $this->assertNull($bookings->submissionsUrl);

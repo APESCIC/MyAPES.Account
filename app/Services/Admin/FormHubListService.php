@@ -12,9 +12,24 @@ use Illuminate\Support\Collection;
  */
 final class FormHubListService
 {
+    /**
+     * System registration stays in the registry and on /register, but is not
+     * listed in Admin → Forms (#1150).
+     *
+     * @var list<string>
+     */
+    public const HIDDEN_HUB_KEYS = [
+        'core.register',
+    ];
+
     public function __construct(
         private readonly FormHubAuthorization $formsAccess,
     ) {}
+
+    public static function isHiddenFromHub(string $key): bool
+    {
+        return in_array($key, self::HIDDEN_HUB_KEYS, true);
+    }
 
     /**
      * @param  array{
@@ -36,6 +51,10 @@ final class FormHubListService
 
         return collect($registry->all())
             ->filter(static function (FormDefinition $form) use ($filters, $canSeeDrafts, $ownerPlugin): bool {
+                if (self::isHiddenFromHub($form->key)) {
+                    return false;
+                }
+
                 if ($ownerPlugin !== null && ($form->ownerPlugin ?? null) !== $ownerPlugin) {
                     return false;
                 }
@@ -87,6 +106,7 @@ final class FormHubListService
     public function ownerLabels(FormRegistry $registry): array
     {
         return collect($registry->all())
+            ->reject(static fn (FormDefinition $form): bool => self::isHiddenFromHub($form->key))
             ->map(static fn (FormDefinition $form): string => $form->ownerModule ?? $form->ownerPlugin ?? 'core')
             ->unique()
             ->sort()

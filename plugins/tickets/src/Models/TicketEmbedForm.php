@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 #[Fillable([
@@ -27,6 +28,7 @@ use Illuminate\Support\Str;
     'min_fill_enabled',
     'status',
     'embedding_enabled',
+    'hub_form_key',
     'theme_skin',
     'theme_mode',
     'confirmation_text',
@@ -76,15 +78,32 @@ class TicketEmbedForm extends Model implements EmbeddableForm
     }
 
     /**
-     * Missing column (before the switch existed) stays enabled so older rows keep working.
+     * Embeddable ticket forms stay on. Pause hides them; the old switch is ignored.
      */
     public function embeddingIsEnabled(): bool
     {
-        if (! array_key_exists('embedding_enabled', $this->getAttributes())) {
-            return true;
+        return true;
+    }
+
+    public static function openTicketEmbed(): ?self
+    {
+        if (! Schema::hasColumn('ticket_embed_forms', 'hub_form_key')) {
+            return null;
         }
 
-        return (bool) $this->embedding_enabled;
+        return self::query()->where('hub_form_key', 'tickets.open-a-ticket')->first();
+    }
+
+    public static function syncOpenTicketStatus(string $status): void
+    {
+        $embed = self::openTicketEmbed();
+        if ($embed === null || ! in_array($status, [self::STATUS_LIVE, self::STATUS_PAUSED], true)) {
+            return;
+        }
+
+        $embed->status = $status;
+        $embed->syncLegacyActive();
+        $embed->save();
     }
 
     public function embedSkin(): string

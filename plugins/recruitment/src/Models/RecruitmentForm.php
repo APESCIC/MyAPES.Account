@@ -5,6 +5,7 @@ namespace Plugins\Recruitment\Models;
 use App\Core\Accounts\User;
 use App\Core\Embed\Contracts\EmbeddableForm;
 use App\Core\Embed\OriginNormaliser;
+use App\Support\PrivacyNotice;
 use App\Support\Theme\EmbedTheme;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -78,9 +79,12 @@ class RecruitmentForm extends Model implements EmbeddableForm
         return $this->embeddingIsEnabled() && $this->status === self::STATUS_LIVE;
     }
 
+    /**
+     * Embeddable volunteer forms stay on. Pause hides them; the old switch is ignored.
+     */
     public function embeddingIsEnabled(): bool
     {
-        return (bool) $this->embedding_enabled;
+        return true;
     }
 
     public function embedSkin(): string
@@ -118,7 +122,7 @@ class RecruitmentForm extends Model implements EmbeddableForm
             return $url;
         }
 
-        return \App\Support\PrivacyNotice::url();
+        return PrivacyNotice::url();
     }
 
     public function publicUrl(): ?string

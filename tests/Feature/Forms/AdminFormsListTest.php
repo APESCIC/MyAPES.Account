@@ -36,14 +36,14 @@ class AdminFormsListTest extends TestCase
         $response->assertOk()
             ->assertSeeText('Forms')
             ->assertSeeText('Open a ticket')
-            ->assertSee('name="type"', false)
-            ->assertSee('value="ticket"', false)
+            ->assertSee('data-forms-type-chips', false)
+            ->assertSee('type=ticket', false)
             ->assertSee('value="live"', false)
             ->assertSee('value="Open"', false)
             ->assertSeeText('Submissions (30 days)');
 
         $this->actingAs($this->admin)
-            ->get(route('admin.forms.index', ['type' => 'external']))
+            ->get(route('admin.forms.index', ['type' => 'bookings']))
             ->assertOk()
             ->assertSeeText('Book an appointment')
             ->assertDontSeeText('Create a MyAPES account');
@@ -72,7 +72,7 @@ class AdminFormsListTest extends TestCase
             ->get(route('admin.forms.index'))
             ->assertOk()
             ->assertSee('href="'.route('apes-cic.tickets.index').'"', false)
-            ->assertSee('href="'.route('admin.public-accounts.index').'"', false)
-            ->assertSee('href="'.route('apes-cic.recruitment.applications.index').'"', false);
+            ->assertSee('href="'.route('apes-cic.recruitment.applications.index').'"', false)
+            ->assertDontSee('Create a MyAPES account');
     }
 }

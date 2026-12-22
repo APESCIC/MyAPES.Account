@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Core\Embed\AllowedOriginValidator;
 use App\Core\Forms\FormDefinition;
+use App\Core\Forms\FormHubSettings;
 use App\Core\Forms\FormHubTab;
 use App\Core\Forms\FormRegistry;
 use App\Http\Controllers\Controller;
@@ -14,7 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Make embeddable, allowed websites and pause (#1005).
+ * Allowed websites and pause for always-on embedding (#1005, #1154).
  */
 class AdminFormEmbeddingController extends Controller
 {
@@ -33,26 +34,15 @@ class AdminFormEmbeddingController extends Controller
         ]);
 
         $origins = $this->origins->parse((string) ($validated['allowed_origins'] ?? ''));
-        $enabled = $request->boolean('embedding_enabled');
-        $beforeEnabled = $embed->embeddingIsEnabled();
         $beforeOrigins = $embed->normalisedOrigins();
 
-        $embed->fill([
-            'embedding_enabled' => $enabled,
-            'allowed_origins' => $origins,
-        ])->save();
+        $payload = ['allowed_origins' => $origins];
+        if (array_key_exists('embedding_enabled', $embed->getAttributes())) {
+            $payload['embedding_enabled'] = true;
+        }
+        $embed->fill($payload)->save();
 
         $context = $this->auditContext($form, $embed);
-
-        if ($beforeEnabled !== $embed->embeddingIsEnabled()) {
-            $this->formAudit->recordChange(
-                'admin.forms.embedding_switched',
-                $request->user(),
-                ['embedding_enabled' => $beforeEnabled],
-                ['embedding_enabled' => $embed->embeddingIsEnabled()],
-                $context,
-            );
-        }
 
         if ($beforeOrigins !== $embed->normalisedOrigins()) {
             $this->formAudit->recordChange(
@@ -85,6 +75,7 @@ class AdminFormEmbeddingController extends Controller
             $embed->syncLegacyActive();
         }
         $embed->save();
+        $this->syncHubStatus($form, (string) $embed->status);
 
         $live = $embed->status === FormDefinition::STATUS_LIVE;
         $this->formAudit->recordChange(
@@ -126,7 +117,22 @@ class AdminFormEmbeddingController extends Controller
         if (str_starts_with($form, 'recruitment.form.')) {
             $context['recruitment_form_id'] = $embed->getKey();
         }
+        if ($form === 'custom.contact-us' || str_starts_with($form, 'custom.form.')) {
+            $context['custom_form_id'] = $embed->getKey();
+        }
 
         return $context;
+    }
+
+    private function syncHubStatus(string $form, string $status): void
+    {
+        if (! in_array($form, ['tickets.open-a-ticket', 'custom.contact-us'], true)) {
+            return;
+        }
+
+        FormHubSettings::query()->updateOrCreate(
+            ['form_key' => $form],
+            ['status' => $status],
+        );
     }
 }

@@ -6,7 +6,7 @@
     @else
         <p class="muted">{{ __('admin.forms.embedding.intro') }}</p>
         @include('admin.forms.partials.embedding-settings')
-        @if (str_starts_with($form->key, 'recruitment.form.'))
+        @if (str_starts_with($form->key, 'recruitment.form.') || $form->key === 'custom.contact-us' || str_starts_with($form->key, 'custom.form.'))
             @include('admin.forms.partials.recruitment-embedding-code')
         @else
             @include('admin.forms.partials.embedding-code')

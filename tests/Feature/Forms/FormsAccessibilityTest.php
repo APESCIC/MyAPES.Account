@@ -42,6 +42,36 @@ class FormsAccessibilityTest extends TestCase
         $this->assertStringContainsString('id="forms-results-heading"', $html);
     }
 
+    public function test_list_create_and_embedding_controls_are_labelled(): void
+    {
+        $list = $this->actingAs($this->admin)
+            ->get(route('admin.forms.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString(__('admin.forms.new_form'), $list);
+        $this->assertStringContainsString('aria-label="'.__('admin.forms.filters.type_chips').'"', $list);
+        $this->assertStringContainsString('data-forms-type-chips', $list);
+
+        $wizard = $this->actingAs($this->admin)
+            ->get(route('admin.forms.create'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('<legend>'.__('admin.forms.create.step_type').'</legend>', $wizard);
+        $this->assertStringContainsString('name="type"', $wizard);
+
+        $embedding = $this->actingAs($this->admin)
+            ->get(route('admin.forms.show', ['form' => 'tickets.open-a-ticket', 'tab' => 'embedding']))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('for="allowed-origins"', $embedding);
+        $this->assertStringContainsString('id="allowed-origins-help"', $embedding);
+        $this->assertStringNotContainsString('name="embedding_enabled"', $embedding);
+        $this->assertStringContainsString('id="embed-code-heading"', $embedding);
+    }
+
     public function test_show_page_has_subnav_and_section_headings(): void
     {
         $embed = TicketEmbedForm::query()->create([
@@ -107,7 +137,7 @@ class FormsAccessibilityTest extends TestCase
             ])
             ->assertRedirect();
 
-        $form = RecruitmentForm::query()->firstOrFail();
+        $form = RecruitmentForm::query()->where('name', 'Accessible volunteer form')->firstOrFail();
 
         $overview = $this->actingAs($this->admin)
             ->get(route('admin.forms.show', $form->registryKey()))
@@ -143,7 +173,7 @@ class FormsAccessibilityTest extends TestCase
             ])
             ->assertRedirect();
 
-        $form = RecruitmentForm::query()->firstOrFail();
+        $form = RecruitmentForm::query()->where('name', 'Embed accessibility form')->firstOrFail();
 
         $this->actingAs($this->admin)
             ->post(route('admin.forms.recruitment.publish', $form->registryKey()))

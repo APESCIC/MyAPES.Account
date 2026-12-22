@@ -57,3 +57,5 @@
 @endif
 
 @include('admin.forms.partials.recruitment-form-manage')
+
+@include('admin.forms.partials.default-form-manage')

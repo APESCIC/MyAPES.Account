@@ -13,7 +13,7 @@ use Plugins\Tickets\Http\Controllers\EmbedTicketController;
 | Names: tickets.embed.* and embed.forms.*
 */
 
-$formKey = '(?:tef_|ref_)[A-Za-z0-9]+';
+$formKey = '(?:tef_|ref_|cf_)[A-Za-z0-9]+';
 
 Route::get('/embed/tickets/loader.js', [EmbedTicketController::class, 'loader'])
     ->name('tickets.embed.loader');

@@ -4,25 +4,40 @@
 
 @section('content')
     <div data-forms-hub>
-    <header class="page-heading">
+    <header class="page-heading forms-hub-heading">
         <div>
             <p class="eyebrow">{{ __('admin.forms.eyebrow') }}</p>
             <h1>{{ __('admin.forms.heading') }}</h1>
             <p>{{ __('admin.forms.intro') }}</p>
         </div>
+        @if ($canCreateForm ?? false)
+            <p class="actions">
+                <a class="button" href="{{ route('admin.forms.create') }}">{{ __('admin.forms.new_form') }}</a>
+            </p>
+        @endif
     </header>
 
-    <form method="get" action="{{ route('admin.forms.index') }}" class="stacked-form panel" data-forms-filters>
+    <nav class="forms-type-chips" aria-label="{{ __('admin.forms.filters.type_chips') }}" data-forms-type-chips>
+        @php
+            $chipQuery = array_filter([
+                'q' => $filters['q'] !== '' ? $filters['q'] : null,
+                'module' => $filters['module'] !== '' ? $filters['module'] : null,
+                'status' => $filters['status'] !== '' ? $filters['status'] : null,
+            ], static fn ($value) => $value !== null);
+        @endphp
+        <a href="{{ route('admin.forms.index', $chipQuery) }}" @if ($filters['type'] === '') aria-current="page" @endif>{{ __('admin.forms.filters.all_types') }}</a>
+        @foreach ($types as $type)
+            <a href="{{ route('admin.forms.index', array_merge($chipQuery, ['type' => $type])) }}" @if ($filters['type'] === $type) aria-current="page" @endif>{{ __("admin.forms.types.{$type}") }}</a>
+        @endforeach
+    </nav>
+
+    <form method="get" action="{{ route('admin.forms.index') }}" class="panel forms-filters" data-forms-filters>
+        @if ($filters['type'] !== '')
+            <input type="hidden" name="type" value="{{ $filters['type'] }}">
+        @endif
+
         <label for="forms-q">{{ __('admin.forms.filters.search') }}</label>
         <input id="forms-q" name="q" type="search" value="{{ $filters['q'] }}">
-
-        <label for="forms-type">{{ __('admin.forms.filters.type') }}</label>
-        <select id="forms-type" name="type">
-            <option value="">{{ __('admin.forms.filters.any') }}</option>
-            @foreach ($types as $type)
-                <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ __("admin.forms.types.{$type}") }}</option>
-            @endforeach
-        </select>
 
         <label for="forms-module">{{ __('admin.forms.filters.module') }}</label>
         <select id="forms-module" name="module">
@@ -38,14 +53,6 @@
             @foreach ($statuses as $status)
                 <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ __("admin.forms.statuses.{$status}") }}</option>
             @endforeach
-        </select>
-
-        <label for="forms-embedding">{{ __('admin.forms.filters.embedding') }}</label>
-        <select id="forms-embedding" name="embedding">
-            <option value="">{{ __('admin.forms.filters.any') }}</option>
-            <option value="yes" @selected($filters['embedding'] === 'yes')>{{ __('admin.forms.embedding.yes') }}</option>
-            <option value="no" @selected($filters['embedding'] === 'no')>{{ __('admin.forms.embedding.no') }}</option>
-            <option value="external" @selected($filters['embedding'] === 'external')>{{ __('admin.forms.embedding.external') }}</option>
         </select>
 
         <div class="actions">

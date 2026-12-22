@@ -16,6 +16,7 @@
                 <th scope="col">{{ __('admin.forms.columns.status') }}</th>
                 <th scope="col">{{ __('admin.forms.columns.embedding') }}</th>
                 <th scope="col">{{ __('admin.forms.columns.submissions') }}</th>
+                <th scope="col">{{ __('admin.forms.columns.actions') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -23,24 +24,32 @@
                 @php
                     $owner = $form->ownerModule ?? $form->ownerPlugin ?? __('admin.forms.owner_core');
                     $count = $form->submissionsInLast30Days();
-                    $embeddingLabel = $form->external
-                        ? __('admin.forms.embedding.external')
-                        : ($form->embeddable ? __('admin.forms.embedding.yes') : __('admin.forms.embedding.no'));
+                    $embeddingLabel = match ($form->hubEmbeddingState()) {
+                        'link' => __('admin.forms.embedding.link'),
+                        'paused' => __('admin.forms.embedding.paused'),
+                        'ready' => __('admin.forms.embedding.ready'),
+                        default => __('admin.forms.embedding.not_embeddable'),
+                    };
                 @endphp
                 <tr data-form-key="{{ $form->key }}">
-                    <td>
+                    <td data-label="{{ __('admin.forms.columns.form') }}">
                         <a href="{{ route('admin.forms.show', $form->key) }}">{{ $form->name }}</a>
+                        @if ($form->isDefault)
+                            <span class="form-default-tag">{{ __('admin.forms.default_tag') }}</span>
+                        @endif
                         @if ($form->publicUrl)
                             <div class="muted"><a href="{{ $form->publicUrl }}" target="_blank" rel="noopener">{{ $form->publicUrl }}</a></div>
                         @endif
                     </td>
-                    <td>{{ __("admin.forms.types.{$form->type}") }}</td>
+                    <td data-label="{{ __('admin.forms.columns.type') }}">
+                        <span class="form-type-badge">{{ __("admin.forms.types.{$form->type}") }}</span>
+                    </td>
                     @if ($showOwner)
-                        <td>{{ $owner }}</td>
+                        <td data-label="{{ __('admin.forms.columns.owner') }}">{{ $owner }}</td>
                     @endif
-                    <td>{{ __("admin.forms.statuses.{$form->status}") }}</td>
-                    <td>{{ $embeddingLabel }}</td>
-                    <td>
+                    <td data-label="{{ __('admin.forms.columns.status') }}">{{ __("admin.forms.statuses.{$form->status}") }}</td>
+                    <td data-label="{{ __('admin.forms.columns.embedding') }}">{{ $embeddingLabel }}</td>
+                    <td data-label="{{ __('admin.forms.columns.submissions') }}">
                         @if ($form->external)
                             —
                         @elseif ($form->submissionsUrl !== null && $count !== null)
@@ -49,6 +58,15 @@
                             {{ $count }}
                         @else
                             —
+                        @endif
+                    </td>
+                    <td data-label="{{ __('admin.forms.columns.actions') }}" class="forms-row-actions">
+                        <a href="{{ route('admin.forms.show', $form->key) }}">{{ __('admin.forms.actions.open') }}</a>
+                        @if ($form->canCopyFromHub())
+                            <form method="post" action="{{ route('admin.forms.copy', $form->key) }}">
+                                @csrf
+                                <button type="submit" class="button-link">{{ $form->isDefault ? __('admin.forms.make_a_copy') : __('admin.forms.actions.copy') }}</button>
+                            </form>
                         @endif
                     </td>
                 </tr>

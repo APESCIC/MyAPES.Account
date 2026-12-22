@@ -10,15 +10,18 @@ use App\Http\Controllers\Admin\AdminAccessController;
 use App\Http\Controllers\Admin\AdminAddonController;
 use App\Http\Controllers\Admin\AdminApiClientController;
 use App\Http\Controllers\Admin\AdminCatalogueController;
+use App\Http\Controllers\Admin\AdminCustomFormController;
 use App\Http\Controllers\Admin\AdminEmailController;
 use App\Http\Controllers\Admin\AdminEmailImportController;
+use App\Http\Controllers\Admin\AdminFormCreateController;
+use App\Http\Controllers\Admin\AdminFormDefaultController;
 use App\Http\Controllers\Admin\AdminFormEmbeddingController;
 use App\Http\Controllers\Admin\AdminFormEmbedKeyController;
 use App\Http\Controllers\Admin\AdminFormEmbedPreviewController;
 use App\Http\Controllers\Admin\AdminFormEmbedThemeController;
 use App\Http\Controllers\Admin\AdminFormHubSettingsController;
-use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminFormRecruitmentFormController;
+use App\Http\Controllers\Admin\AdminFormsController;
 use App\Http\Controllers\Admin\AdminFormTicketCopyController;
 use App\Http\Controllers\Admin\AdminGeneralSettingsController;
 use App\Http\Controllers\Admin\AdminGroupController;
@@ -63,15 +66,16 @@ use App\Http\Controllers\OnboardingController;
 use App\Http\Controllers\PhoneVerificationPinController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProfileNotificationController;
+use App\Http\Controllers\PublicCustomFormController;
 use App\Http\Controllers\PushServiceWorkerController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsTxtController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Staff\CallerController;
 use App\Http\Controllers\Staff\ClientController;
-use App\Http\Controllers\Staff\CrmOrganisationController;
 use App\Http\Controllers\Staff\ClientNoteController;
 use App\Http\Controllers\Staff\ClientProfileLinkController;
+use App\Http\Controllers\Staff\CrmOrganisationController;
 use App\Http\Controllers\Staff\ProfileMatchSuggestionController;
 use App\Http\Controllers\Staff\StaffClientRecordController;
 use App\Http\Controllers\Staff\StaffMessageController;
@@ -133,6 +137,13 @@ Route::middleware('plugin.enabled:apes-cic,recruitment')->group(function (): voi
 });
 require base_path('plugins/tickets/routes/public.php');
 require base_path('plugins/tickets/routes/embed.php');
+Route::get('/forms/c/{publicKey}', [PublicCustomFormController::class, 'show'])
+    ->where('publicKey', 'cf_[A-Za-z0-9]+')
+    ->name('custom-forms.show');
+Route::post('/forms/c/{publicKey}', [PublicCustomFormController::class, 'submit'])
+    ->where('publicKey', 'cf_[A-Za-z0-9]+')
+    ->middleware('throttle:20,1')
+    ->name('custom-forms.submit');
 Route::get('/storage/pet-profiles/{path?}', static fn () => abort(404))
     ->where('path', '.*');
 
@@ -844,6 +855,15 @@ Route::middleware([
             Route::middleware('can:forms.manage')->group(function (): void {
                 Route::get('/forms', [AdminFormsController::class, 'index'])
                     ->name('forms.index');
+                Route::get('/forms/create', [AdminFormCreateController::class, 'create'])
+                    ->name('forms.create');
+                Route::post('/forms/create/type', [AdminFormCreateController::class, 'storeType'])
+                    ->name('forms.create.type');
+                Route::post('/forms/create/start', [AdminFormCreateController::class, 'storeStart'])
+                    ->name('forms.create.start');
+                Route::post('/forms/create', [AdminFormCreateController::class, 'store'])
+                    ->middleware('throttle:20,1')
+                    ->name('forms.create.store');
                 Route::get('/forms/{form}', [AdminFormsController::class, 'show'])
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.show');
@@ -851,10 +871,43 @@ Route::middleware([
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->where('tab', 'overview|fields|spam|privacy|submissions|history|embedding')
                     ->name('forms.show.tab');
-                Route::post('/forms/{form}/copy', [AdminFormTicketCopyController::class, 'copy'])
+                Route::post('/forms/{form}/copy', [AdminFormDefaultController::class, 'copy'])
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->middleware('throttle:20,1')
                     ->name('forms.copy');
+                Route::post('/forms/{form}/hub-status', [AdminFormDefaultController::class, 'pause'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.hub-status');
+                Route::put('/forms/{form}/name', [AdminFormDefaultController::class, 'rename'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.rename');
+                Route::delete('/forms/{form}/custom', [AdminFormDefaultController::class, 'destroy'])
+                    ->where('form', 'custom\.form\.\d+')
+                    ->name('forms.custom.destroy');
+                Route::post('/forms/{form}/custom-fields', [AdminCustomFormController::class, 'storeField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.fields.store');
+                Route::put('/forms/{form}/custom-fields/{field}', [AdminCustomFormController::class, 'updateField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->whereNumber('field')
+                    ->name('forms.custom.fields.update');
+                Route::delete('/forms/{form}/custom-fields/{field}', [AdminCustomFormController::class, 'destroyField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->whereNumber('field')
+                    ->name('forms.custom.fields.destroy');
+                Route::post('/forms/{form}/custom-fields/{field}/move', [AdminCustomFormController::class, 'moveField'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->whereNumber('field')
+                    ->name('forms.custom.fields.move');
+                Route::put('/forms/{form}/custom-settings', [AdminCustomFormController::class, 'updateSettings'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.settings');
+                Route::post('/forms/{form}/custom-publish', [AdminCustomFormController::class, 'publish'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.publish');
+                Route::get('/forms/{form}/custom-export', [AdminCustomFormController::class, 'export'])
+                    ->where('form', '[A-Za-z0-9._-]+')
+                    ->name('forms.custom.export');
                 Route::put('/forms/{form}/ticket-copy', [AdminFormTicketCopyController::class, 'update'])
                     ->where('form', 'tickets\.embed\.\d+')
                     ->name('forms.ticket-copy.update');
@@ -880,20 +933,20 @@ Route::middleware([
                     ->where('form', '[A-Za-z0-9._-]+')
                     ->name('forms.privacy.update');
                 Route::put('/forms/{form}/embedding', [AdminFormEmbeddingController::class, 'update'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embedding.update');
                 Route::post('/forms/{form}/embedding/pause', [AdminFormEmbeddingController::class, 'pause'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embedding.pause');
                 Route::put('/forms/{form}/embedding/theme', [AdminFormEmbedThemeController::class, 'update'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embedding.theme');
                 Route::post('/forms/{form}/embedding/rotate', [AdminFormEmbedKeyController::class, 'rotate'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->middleware('throttle:20,1')
                     ->name('forms.embed-key.rotate');
                 Route::get('/forms/{form}/embed-preview', [AdminFormEmbedPreviewController::class, 'show'])
-                    ->where('form', '(?:tickets\.embed\.\d+|recruitment\.form\.\d+)')
+                    ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embed-preview');
             });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])

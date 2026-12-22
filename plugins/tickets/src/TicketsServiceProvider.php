@@ -6,7 +6,6 @@ use App\Core\Accounts\ClientRecords\ClientRecordType;
 use App\Core\Accounts\User;
 use App\Core\Embed\CompositeEmbedFormLocator;
 use App\Core\Embed\CompositeEmbedFormRepository;
-use Plugins\Tickets\Embed\TicketEmbedFormRepository;
 use App\Core\Extensions\Navigation\PublicNavigationItem;
 use App\Core\Extensions\Navigation\PublicNavigationRegistry;
 use App\Core\Extensions\Plugins\PluginAbilityFactory;
@@ -28,12 +27,14 @@ use App\Core\Search\RecordSearchRegistry;
 use App\Core\Webhooks\WebhookEvents;
 use App\Core\Webhooks\WebhookSources;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Plugins\Tickets\Dashboard\SupportTicketActiveRecordDetector;
 use Plugins\Tickets\Dashboard\SupportTicketAnalyticsProvider;
 use Plugins\Tickets\Dashboard\SupportTicketAttentionProvider;
 use Plugins\Tickets\Dashboard\SupportTicketRecentActivityProvider;
 use Plugins\Tickets\Dashboard\SupportTicketSummaryProvider;
 use Plugins\Tickets\Embed\TicketEmbedFormLocator;
+use Plugins\Tickets\Embed\TicketEmbedFormRepository;
 use Plugins\Tickets\Forms\TicketEmbedFormDetailsProvider;
 use Plugins\Tickets\Forms\TicketOpenFormDetailsProvider;
 use Plugins\Tickets\Inbound\TicketEmailReplyHandler;
@@ -126,7 +127,7 @@ class TicketsServiceProvider extends PluginServiceProvider
             publicUrl: route('tickets.public.index'),
             status: FormDefinition::STATUS_LIVE,
             submissionsUrl: route('apes-cic.tickets.index'),
-            embeddable: false,
+            embeddable: true,
             submissionsCount: static fn (): int => SupportTicket::query()
                 ->whereNull('embed_form_id')
                 ->where('created_at', '>=', now()->subDays(30))
@@ -134,9 +135,17 @@ class TicketsServiceProvider extends PluginServiceProvider
         ));
 
         $registry->contribute(static function (): array {
-            return TicketEmbedForm::query()
+            $query = TicketEmbedForm::query()
                 ->orderBy('name')
-                ->whereNull('deleted_at')
+                ->whereNull('deleted_at');
+            if (Schema::hasColumn('ticket_embed_forms', 'hub_form_key')) {
+                $query->where(function ($forms): void {
+                    $forms->whereNull('hub_form_key')
+                        ->orWhere('hub_form_key', '!=', 'tickets.open-a-ticket');
+                });
+            }
+
+            return $query
                 ->get()
                 ->map(static function (TicketEmbedForm $form): FormDefinition {
                     $formId = $form->id;

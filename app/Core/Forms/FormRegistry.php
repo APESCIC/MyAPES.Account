@@ -5,6 +5,7 @@ namespace App\Core\Forms;
 use App\Core\Extensions\Models\ModuleInstallation;
 use App\Core\Extensions\Modules\ModulePackageRegistry;
 use App\Core\Extensions\Plugins\PluginEnablement;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Forms hub registry (#988). Modules and plugins contribute FormDefinition
@@ -53,12 +54,12 @@ final class FormRegistry
         if ($factory !== null) {
             $form = $factory();
 
-            return $this->isVisible($form) ? $form : null;
+            return $this->isVisible($form) ? $this->overlayHub($form) : null;
         }
 
         foreach ($this->resolvedContributions() as $form) {
             if ($form->key === $key) {
-                return $form;
+                return $this->overlayHub($form);
             }
         }
 
@@ -76,12 +77,12 @@ final class FormRegistry
             $form = $factory();
 
             if ($this->isVisible($form)) {
-                $forms[] = $form;
+                $forms[] = $this->overlayHub($form);
             }
         }
 
         foreach ($this->resolvedContributions() as $form) {
-            $forms[] = $form;
+            $forms[] = $this->overlayHub($form);
         }
 
         usort($forms, static fn (FormDefinition $a, FormDefinition $b): int => strcasecmp($a->name, $b->name));
@@ -125,5 +126,46 @@ final class FormRegistry
         }
 
         return true;
+    }
+
+    private function overlayHub(FormDefinition $form): FormDefinition
+    {
+        if (! Schema::hasTable('form_hub_settings')) {
+            return $form;
+        }
+
+        if (! Schema::hasColumn('form_hub_settings', 'is_default')) {
+            return $form;
+        }
+
+        $row = FormHubSettings::query()->find($form->key);
+        $isDefault = $form->isDefault || (bool) ($row?->is_default);
+        $status = $form->status;
+
+        if (in_array($form->key, ['tickets.open-a-ticket', 'core.bookings', 'custom.contact-us'], true)
+            && is_string($row?->status)
+            && in_array($row->status, [FormDefinition::STATUS_LIVE, FormDefinition::STATUS_PAUSED, FormDefinition::STATUS_DRAFT], true)
+        ) {
+            $status = $row->status;
+        }
+
+        if ($isDefault === $form->isDefault && $status === $form->status) {
+            return $form;
+        }
+
+        return new FormDefinition(
+            key: $form->key,
+            name: $form->name,
+            type: $form->type,
+            ownerModule: $form->ownerModule,
+            ownerPlugin: $form->ownerPlugin,
+            publicUrl: $form->publicUrl,
+            status: $status,
+            submissionsUrl: $form->submissionsUrl,
+            embeddable: $form->embeddable,
+            external: $form->external,
+            submissionsCount: $form->submissionsCount,
+            isDefault: $isDefault,
+        );
     }
 }

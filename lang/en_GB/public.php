@@ -64,7 +64,7 @@ return [
                 'embed_ticket_editors' => 'If you edit a website, follow these steps:',
                 'embed_ticket_paste' => 'Paste the code you were given onto the page where the form should appear. Use the script when the site can run it, or the iframe when it cannot.',
                 'embed_ticket_preview' => 'Check the preview before you publish. Ask the person who looks after forms to open Admin → Forms, choose the form, open Embedding, and use Live preview (Desktop, Mobile or Open sample page). Nothing typed in the preview is saved or sent.',
-                'embed_ticket_website' => 'If the form does not appear, ask someone with Manage forms to add your website under Allowed websites and to turn on Make embeddable.',
+                'embed_ticket_website' => 'If the form does not appear, ask someone with Manage forms to add your website under Allowed websites.',
                 'bookings' => 'Bookings',
                 'bookings_body' => 'Bookings sits under Tools for guests and public accounts. Staff, volunteers, students and administrators do not use Bookings in this app — those menu entries are hidden and the pages return an error.',
                 'cookie_notice' => 'cookie notice',

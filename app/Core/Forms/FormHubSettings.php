@@ -2,11 +2,13 @@
 
 namespace App\Core\Forms;
 
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[\Illuminate\Database\Eloquent\Attributes\Fillable([
+#[Fillable([
     'form_key',
     'status',
+    'is_default',
     'spam_score_threshold',
     'honeypot_enabled',
     'min_fill_enabled',
@@ -28,6 +30,7 @@ class FormHubSettings extends Model
             'spam_score_threshold' => 'float',
             'honeypot_enabled' => 'boolean',
             'min_fill_enabled' => 'boolean',
+            'is_default' => 'boolean',
         ];
     }
 }

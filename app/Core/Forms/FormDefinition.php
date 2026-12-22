@@ -18,11 +18,24 @@ final readonly class FormDefinition
 
     public const TYPE_TICKET = 'ticket';
 
-    public const TYPE_ACCOUNT = 'account';
+    public const TYPE_BOOKINGS = 'bookings';
 
     public const TYPE_RECRUITMENT = 'recruitment';
 
-    public const TYPE_EXTERNAL = 'external';
+    public const TYPE_CUSTOM = 'custom';
+
+    public const TYPE_SYSTEM = 'system';
+
+    /**
+     * @var list<string>
+     */
+    public const TYPES = [
+        self::TYPE_TICKET,
+        self::TYPE_BOOKINGS,
+        self::TYPE_RECRUITMENT,
+        self::TYPE_CUSTOM,
+        self::TYPE_SYSTEM,
+    ];
 
     /**
      * @param  string  $key  Stable registry key (for example tickets.open-a-ticket)
@@ -36,6 +49,7 @@ final readonly class FormDefinition
      * @param  bool  $embeddable  Whether this form can be embedded on other sites
      * @param  bool  $external  External / read-only (for example Bookings)
      * @param  (\Closure(): ?int)|null  $submissionsCount  Submissions in the last 30 days
+     * @param  bool  $isDefault  Ready-made starting form that can be paused but not deleted
      */
     public function __construct(
         public string $key,
@@ -49,7 +63,38 @@ final readonly class FormDefinition
         public bool $embeddable = false,
         public bool $external = false,
         public ?\Closure $submissionsCount = null,
+        public bool $isDefault = false,
     ) {}
+
+    /**
+     * Embedding column on the Forms list (#1148).
+     */
+    public function hubEmbeddingState(): string
+    {
+        if ($this->external || $this->type === self::TYPE_BOOKINGS) {
+            return 'link';
+        }
+
+        if ($this->status === self::STATUS_PAUSED && $this->embeddable) {
+            return 'paused';
+        }
+
+        if ($this->embeddable) {
+            return 'ready';
+        }
+
+        return 'not_embeddable';
+    }
+
+    public function canCopyFromHub(): bool
+    {
+        return $this->key === 'tickets.open-a-ticket'
+            || str_starts_with($this->key, 'tickets.embed.')
+            || str_starts_with($this->key, 'recruitment.form.')
+            || $this->key === 'custom.contact-us'
+            || str_starts_with($this->key, 'custom.form.')
+            || $this->key === 'core.bookings';
+    }
 
     public function submissionsInLast30Days(): ?int
     {

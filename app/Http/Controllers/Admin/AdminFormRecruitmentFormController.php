@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Admin\FormHubAudit;
+use App\Services\Forms\DefaultFormInstaller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -115,7 +116,8 @@ class AdminFormRecruitmentFormController extends Controller
 
         if ($next === RecruitmentForm::STATUS_LIVE) {
             $role = $record->recruitmentRole;
-            if ($role === null || ! $role->isOpen() || $role->category !== 'volunteer') {
+            $isDefault = app(DefaultFormInstaller::class)->isDefaultKey($form);
+            if (! $isDefault && ($role === null || ! $role->isOpen() || $role->category !== 'volunteer')) {
                 return back()->withErrors([
                     'recruitment_role_id' => __('admin.forms.volunteer.not_open'),
                 ]);

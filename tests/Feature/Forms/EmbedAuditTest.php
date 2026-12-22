@@ -44,27 +44,22 @@ class EmbedAuditTest extends TestCase
         ]);
     }
 
-    public function test_switching_embedding_records_before_and_after_for_an_administrator(): void
+    public function test_saving_the_same_websites_does_not_record_an_allowlist_change(): void
     {
         $this->actingAs($this->admin)
             ->put(route('admin.forms.embedding.update', $this->key()), [
-                'embedding_enabled' => '0',
                 'allowed_origins' => 'https://www.apes.org.uk',
             ])
             ->assertRedirect();
 
-        $entry = $this->latest('admin.forms.embedding_switched');
-        $this->assertSame('administrator', $entry->context['actor_capacity']);
-        $this->assertTrue($entry->context['before']['embedding_enabled']);
-        $this->assertFalse($entry->context['after']['embedding_enabled']);
         $this->assertNull($this->latestOrNull('admin.forms.embedding_allowlist_updated'));
+        $this->assertNull($this->latestOrNull('admin.forms.embedding_switched'));
     }
 
     public function test_a_forms_manager_allowlist_change_records_their_capacity(): void
     {
         $this->actingAs($this->formsHolder())
             ->put(route('admin.forms.embedding.update', $this->key()), [
-                'embedding_enabled' => '1',
                 'allowed_origins' => "https://www.apes.org.uk\nhttps://www.example.org",
             ])
             ->assertRedirect();

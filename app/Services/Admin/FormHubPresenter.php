@@ -3,12 +3,12 @@
 namespace App\Services\Admin;
 
 use App\Core\BotProtection\BotProtection;
+use App\Core\Embed\Contracts\EmbeddableForm;
 use App\Core\Forms\FormDefinition;
 use App\Core\Forms\FormHubDetailsRegistry;
 use App\Core\Forms\FormHubTab;
 use App\Core\Integrations\CoreIntegrations;
 use App\Core\Integrations\IntegrationRegistry;
-use App\Core\Embed\Contracts\EmbeddableForm;
 
 /**
  * View model for Admin → Forms show (#991).
@@ -130,6 +130,10 @@ final class FormHubPresenter
 
         if ($form->key === 'recruitment.job-application' || str_starts_with($form->key, 'recruitment.form.')) {
             return BotProtection::RECRUITMENT;
+        }
+
+        if ($form->type === FormDefinition::TYPE_CUSTOM) {
+            return BotProtection::CUSTOM;
         }
 
         return null;

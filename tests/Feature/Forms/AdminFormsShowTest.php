@@ -65,10 +65,16 @@ class AdminFormsShowTest extends TestCase
     public function test_tab_query_parameter_selects_fields(): void
     {
         $this->actingAs($this->admin)
-            ->get(route('admin.forms.show', ['form' => 'core.register', 'tab' => 'fields']))
+            ->get(route('admin.forms.show', ['form' => 'tickets.open-a-ticket', 'tab' => 'fields']))
             ->assertOk()
-            ->assertSeeText(__('auth.register.first_name'))
-            ->assertSee('<code>first_name</code>', false);
+            ->assertSee('<code>', false);
+    }
+
+    public function test_registration_form_detail_redirects_to_the_list(): void
+    {
+        $this->actingAs($this->admin)
+            ->get(route('admin.forms.show', ['form' => 'core.register', 'tab' => 'fields']))
+            ->assertRedirect(route('admin.forms.index'));
     }
 
     public function test_unknown_form_returns_404(): void
