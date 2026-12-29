@@ -272,11 +272,11 @@ class DemoDataSeeder extends Seeder
             return;
         }
 
-        $accounts = KnowledgeBaseCategory::query()->updateOrCreate(
+        $accounts = KnowledgeBaseCategory::updateOrCreate(
             ['slug' => 'accounts-and-sign-in'],
             ['name' => 'Accounts and sign-in', 'description' => 'Opening and using your account', 'sort_order' => 1],
         );
-        $tickets = KnowledgeBaseCategory::query()->updateOrCreate(
+        $tickets = KnowledgeBaseCategory::updateOrCreate(
             ['slug' => 'tickets'],
             ['name' => 'Tickets', 'description' => 'Getting help from APES', 'sort_order' => 2],
         );
