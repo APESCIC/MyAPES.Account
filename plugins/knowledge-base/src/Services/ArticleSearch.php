@@ -4,7 +4,9 @@ namespace Plugins\KnowledgeBase\Services;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseArticleStat;
 
 final class ArticleSearch
 {
@@ -57,13 +59,27 @@ final class ArticleSearch
     /**
      * @return Collection<int, KnowledgeBaseArticle>
      */
-    public function popular(?string $service = null, int $limit = 5): Collection
+    public function popular(?string $service = null, int $limit = 5, int $viewDays = 30): Collection
     {
-        $query = $this->baseQuery($service, null);
+        $from = now()->subDays($viewDays)->toDateString();
+        $table = (new KnowledgeBaseArticle)->getTable();
+        $statsTable = (new KnowledgeBaseArticleStat)->getTable();
+
+        $viewTotals = KnowledgeBaseArticleStat::query()
+            ->select('knowledge_base_article_id', DB::raw('COALESCE(SUM(views), 0) as recent_views'))
+            ->where('date', '>=', $from)
+            ->groupBy('knowledge_base_article_id');
+
+        $query = $this->baseQuery($service, null)
+            ->select("{$table}.*")
+            ->leftJoinSub($viewTotals, 'kb_view_totals', function ($join) use ($table): void {
+                $join->on('kb_view_totals.knowledge_base_article_id', '=', "{$table}.id");
+            });
 
         return $query
-            ->orderByDesc('published_at')
-            ->orderByDesc('id')
+            ->orderByDesc('recent_views')
+            ->orderByDesc("{$table}.published_at")
+            ->orderByDesc("{$table}.id")
             ->limit($limit)
             ->get();
     }

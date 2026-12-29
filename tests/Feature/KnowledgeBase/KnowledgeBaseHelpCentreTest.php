@@ -3,7 +3,9 @@
 namespace Tests\Feature\KnowledgeBase;
 
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseArticleStat;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
+use Plugins\KnowledgeBase\Services\ArticleSearch;
 
 class KnowledgeBaseHelpCentreTest extends KnowledgeBaseTestCase
 {
@@ -73,5 +75,41 @@ class KnowledgeBaseHelpCentreTest extends KnowledgeBaseTestCase
         $this->get(route('help'))
             ->assertOk()
             ->assertSee(route('help-centre.index'), false);
+    }
+
+    public function test_popular_articles_rank_by_recent_view_counts(): void
+    {
+        $lessPopular = KnowledgeBaseArticle::factory()->published()->create([
+            'title' => 'Newer but quiet',
+            'published_at' => now(),
+        ]);
+        $morePopular = KnowledgeBaseArticle::factory()->published()->create([
+            'title' => 'Older but busy',
+            'published_at' => now()->subYear(),
+        ]);
+
+        KnowledgeBaseArticleStat::query()->create([
+            'knowledge_base_article_id' => $lessPopular->id,
+            'date' => now()->toDateString(),
+            'views' => 1,
+        ]);
+        KnowledgeBaseArticleStat::query()->create([
+            'knowledge_base_article_id' => $morePopular->id,
+            'date' => now()->toDateString(),
+            'views' => 50,
+        ]);
+
+        $popular = app(ArticleSearch::class)->popular('apes-cic', 5)->pluck('title')->all();
+
+        $this->assertSame(['Older but busy', 'Newer but quiet'], $popular);
+    }
+
+    public function test_help_centre_layout_includes_csrf_token_meta(): void
+    {
+        KnowledgeBaseArticle::factory()->published()->create(['title' => 'Visible article']);
+
+        $this->get(route('help-centre.index'))
+            ->assertOk()
+            ->assertSee('name="csrf-token"', false);
     }
 }
