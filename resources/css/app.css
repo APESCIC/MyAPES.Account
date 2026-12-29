@@ -3124,8 +3124,8 @@ caption {
     padding: 0.75rem 1rem;
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-sg-card, 0.75rem);
-    background: var(--surface-raised);
-    color: var(--ink);
+    background: var(--color-sg-base);
+    color: var(--color-sg-ink);
 }
 
 .ticket-register-note h2 {

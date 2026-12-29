@@ -11,6 +11,7 @@ use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Testing\TestResponse;
 use Plugins\Tickets\Models\SupportTicket;
 use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\Tickets\Models\TicketEmbedVerification;
@@ -169,7 +170,15 @@ class EmbedRegistrationTest extends TestCase
         $this->assertFalse(User::query()->where('email', 'guest@example.com')->exists());
     }
 
-    private function showForm(): mixed
+    public function test_help_explains_registration_on_both_paths(): void
+    {
+        $this->get(route('help'))
+            ->assertOk()
+            ->assertSeeText('We create a Public Account for you')
+            ->assertSeeText('we create their Public Account, link the ticket to it and email their sign-in details');
+    }
+
+    private function showForm(): TestResponse
     {
         return $this->withHeader('Origin', $this->embedOrigin())
             ->get(route('embed.forms.show', [

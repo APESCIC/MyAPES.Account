@@ -7,6 +7,8 @@
 
 Ticket, Custom and Recruitment forms are ready to embed. There is no switch to turn embedding on. **Open a ticket** has its own embed code, separate from its copies. People do not sign in on the guest ticket form. They agree to the privacy notice before they can send it, then confirm their email. Staff are told only after that, and the ticket shows which website it came from. System forms cannot be embedded. Bookings stays a link.
 
+From v0.94.0, a guest on an embedded ticket form registers as they go. Their consent covers the privacy notice and creating a Public Account. Once they confirm their email, they get an invited Public Account linked to the ticket and an email with their sign-in details. If they already have a Public Account, the ticket is linked to it instead. While registration is closed, the form still takes tickets but creates no new accounts. This applies only to ticket forms.
+
 ## Where to find it
 
 Open **Admin → Forms** (or **Forms** in the staff menu when that is all you can open). Choose the form, then the **Embedding** tab.

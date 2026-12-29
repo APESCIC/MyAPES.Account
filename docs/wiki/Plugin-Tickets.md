@@ -33,6 +33,10 @@ Other APES websites can show a **guest** ticket form (no MyAPES sign-in). **Open
 1. List each **Allowed website** (one https address per line). On the local Herd site you can also use `http://myapes-account.test`.
 2. Copy the **Script snippet** or the **Iframe fallback** and paste it on an allowed page. Check **Live preview** first. Nothing typed in the preview is saved.
 3. Guests submit their details with consent. They confirm their email before staff are notified. The ticket records the website it came from.
+   - From v0.94.0, confirming the email also registers the guest. A new email gets an invited Public Account and profile linked to the ticket, and receives sign-in details with a temporary password. Nothing is created until the email is confirmed.
+   - An email that already has a Public Account is linked to that account, so no duplicate is created. Profile matching runs for new accounts as it does on `/open-a-ticket`.
+   - Staff see whether the account is **Invited** and whether the email is confirmed at the top of the ticket. Account creation and ticket linking are recorded in the audit log.
+   - When registration is closed in **Admin → Settings → General**, embedded forms keep taking tickets without creating accounts. Existing accounts are still linked.
 4. Logged-in ticket screens are never embedded. Staff cannot use the guest embed as themselves.
 
 Codes issued in v0.69.0 still load on `/embed/tickets/…`. New snippets use `/embed/forms/loader.js`.

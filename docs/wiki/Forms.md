@@ -22,7 +22,7 @@ Recruitment and Tickets each have **Manage forms** on the plugin page, and on th
 Recruitment and Tickets ship a **form-set Extension**. The extension is how the plugin adds its forms to the shared hub.
 
 - **Recruitment** — volunteer forms. Questions stay on the volunteer role. Create, publish and pause the form from the plugin’s forms list or from Admin → Forms.
-- **Tickets** — the guest ticket form and embed copies. How to place a form on another APES website is in [[Embedding forms|Embedding-forms]].
+- **Tickets** — the guest ticket form and embed copies. Both let a guest register while opening a ticket: `/open-a-ticket` creates the Public Account when the form is sent, and embedded forms create or link it after the guest confirms their email. How to place a form on another APES website is in [[Embedding forms|Embedding-forms]].
 
 ## Pause and turning a plugin off
 

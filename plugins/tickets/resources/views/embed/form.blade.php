@@ -55,12 +55,12 @@
                 </p>
                 <p>
                     <label for="last_name">{{ __('tickets::public.fields.last_name') }}</label>
-                    <input id="last_name" name="last_name" value="{{ old('last_name') }}" autocomplete="family-name" required maxlength="255">
+                    <input id="last_name" name="last_name" value="{{ old('last_name') }}" autocomplete="family-name" required maxlength="255" @error('last_name') aria-invalid="true" @enderror>
                 </p>
                 <p>
                     <label for="date_of_birth">{{ __('tickets::public.fields.date_of_birth') }}</label>
-                    <input id="date_of_birth" name="date_of_birth" value="{{ old('date_of_birth') }}" placeholder="{{ __('tickets::public.fields.date_of_birth_placeholder') }}" inputmode="numeric" autocomplete="bday" required>
-                    <span class="muted">{{ __('tickets::public.fields.date_of_birth_hint') }}</span>
+                    <input id="date_of_birth" aria-describedby="date_of_birth_hint" name="date_of_birth" value="{{ old('date_of_birth') }}" placeholder="{{ __('tickets::public.fields.date_of_birth_placeholder') }}" inputmode="numeric" autocomplete="bday" required @error('date_of_birth') aria-invalid="true" @enderror>
+                    <span class="muted" id="date_of_birth_hint">{{ __('tickets::public.fields.date_of_birth_hint') }}</span>
                 </p>
                 <p>
                     <label for="email">{{ __('tickets::public.fields.email') }}</label>
@@ -68,12 +68,12 @@
                 </p>
                 <p>
                     <label for="mobile_number">{{ __('tickets::public.fields.mobile_number') }}</label>
-                    <input id="mobile_number" name="mobile_number" value="{{ old('mobile_number') }}" autocomplete="tel" placeholder="+447..." required maxlength="32">
-                    <span class="muted">{{ __('tickets::public.fields.mobile_hint') }}</span>
+                    <input id="mobile_number" aria-describedby="mobile_hint" name="mobile_number" value="{{ old('mobile_number') }}" autocomplete="tel" placeholder="+447..." required maxlength="32" @error('mobile_number') aria-invalid="true" @enderror>
+                    <span class="muted" id="mobile_hint">{{ __('tickets::public.fields.mobile_hint') }}</span>
                 </p>
                 <p>
                     <label for="address_line_1">{{ __('tickets::public.fields.address_line_1') }}</label>
-                    <input id="address_line_1" name="address_line_1" value="{{ old('address_line_1') }}" autocomplete="address-line1" required maxlength="255">
+                    <input id="address_line_1" name="address_line_1" value="{{ old('address_line_1') }}" autocomplete="address-line1" required maxlength="255" @error('address_line_1') aria-invalid="true" @enderror>
                 </p>
                 <p>
                     <label for="address_line_2">{{ __('tickets::public.fields.address_line_2') }}</label>
@@ -81,7 +81,7 @@
                 </p>
                 <p>
                     <label for="town_city">{{ __('tickets::public.fields.town_city') }}</label>
-                    <input id="town_city" name="town_city" value="{{ old('town_city') }}" autocomplete="address-level2" required maxlength="255">
+                    <input id="town_city" name="town_city" value="{{ old('town_city') }}" autocomplete="address-level2" required maxlength="255" @error('town_city') aria-invalid="true" @enderror>
                 </p>
                 <p>
                     <label for="county">{{ __('tickets::public.fields.county') }}</label>
@@ -89,7 +89,7 @@
                 </p>
                 <p>
                     <label for="postcode">{{ __('tickets::public.fields.postcode') }}</label>
-                    <input id="postcode" name="postcode" value="{{ old('postcode') }}" autocomplete="postal-code" required maxlength="16">
+                    <input id="postcode" name="postcode" value="{{ old('postcode') }}" autocomplete="postal-code" required maxlength="16" @error('postcode') aria-invalid="true" @enderror>
                 </p>
             </div>
         </fieldset>
