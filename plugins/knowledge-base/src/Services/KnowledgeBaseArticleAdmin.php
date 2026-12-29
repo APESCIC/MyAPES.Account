@@ -3,6 +3,9 @@
 namespace Plugins\KnowledgeBase\Services;
 
 use App\Core\Accounts\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Plugins\KnowledgeBase\KnowledgeBaseAudit;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
@@ -21,8 +24,8 @@ final class KnowledgeBaseArticleAdmin
             $article = new KnowledgeBaseArticle($attributes);
             $article->created_by = $actor->id;
             $article->updated_by = $actor->id;
-            if ($article->sort_order === 0) {
-                $article->sort_order = $this->nextSortOrder($article->knowledge_base_category_id);
+            if (! array_key_exists('sort_order', $attributes)) {
+                $article->sort_order = $this->nextArticleSortOrder($article->knowledge_base_category_id);
             }
             $article->save();
 
@@ -95,38 +98,21 @@ final class KnowledgeBaseArticleAdmin
     {
         $direction = $direction === 'up' ? 'up' : 'down';
 
-        $swap = KnowledgeBaseArticle::query()
-            ->when(
-                $article->knowledge_base_category_id === null,
-                fn ($query) => $query->whereNull('knowledge_base_category_id'),
-                fn ($query) => $query->where('knowledge_base_category_id', $article->knowledge_base_category_id),
-            )
-            ->when(
-                $direction === 'up',
-                fn ($query) => $query
-                    ->where('sort_order', '<', $article->sort_order)
-                    ->orderByDesc('sort_order'),
-                fn ($query) => $query
-                    ->where('sort_order', '>', $article->sort_order)
-                    ->orderBy('sort_order'),
-            )
-            ->first();
+        $query = KnowledgeBaseArticle::query()->when(
+            $article->knowledge_base_category_id === null,
+            fn (Builder $builder) => $builder->whereNull('knowledge_base_category_id'),
+            fn (Builder $builder) => $builder->where('knowledge_base_category_id', $article->knowledge_base_category_id),
+        );
 
-        if ($swap === null) {
-            return;
-        }
-
-        $current = $article->sort_order;
-        $article->forceFill(['sort_order' => $swap->sort_order])->save();
-        $swap->forceFill(['sort_order' => $current])->save();
+        $this->moveInOrderedList($article, $direction, $query->orderBy('sort_order')->orderBy('id'));
     }
 
     public function createCategory(User $actor, array $attributes): KnowledgeBaseCategory
     {
         return DB::transaction(function () use ($actor, $attributes): KnowledgeBaseCategory {
             $category = new KnowledgeBaseCategory($attributes);
-            if ($category->sort_order === 0) {
-                $category->sort_order = (int) KnowledgeBaseCategory::query()->max('sort_order') + 1;
+            if (! array_key_exists('sort_order', $attributes)) {
+                $category->sort_order = $this->nextCategorySortOrder();
             }
             $category->save();
 
@@ -166,28 +152,14 @@ final class KnowledgeBaseArticleAdmin
     {
         $direction = $direction === 'up' ? 'up' : 'down';
 
-        $swap = KnowledgeBaseCategory::query()
-            ->when(
-                $direction === 'up',
-                fn ($query) => $query
-                    ->where('sort_order', '<', $category->sort_order)
-                    ->orderByDesc('sort_order'),
-                fn ($query) => $query
-                    ->where('sort_order', '>', $category->sort_order)
-                    ->orderBy('sort_order'),
-            )
-            ->first();
-
-        if ($swap === null) {
-            return;
-        }
-
-        $current = $category->sort_order;
-        $category->forceFill(['sort_order' => $swap->sort_order])->save();
-        $swap->forceFill(['sort_order' => $current])->save();
+        $this->moveInOrderedList(
+            $category,
+            $direction,
+            KnowledgeBaseCategory::query()->orderBy('sort_order')->orderBy('id'),
+        );
     }
 
-    private function nextSortOrder(?int $categoryId): int
+    private function nextArticleSortOrder(?int $categoryId): int
     {
         $query = KnowledgeBaseArticle::query();
         if ($categoryId === null) {
@@ -197,5 +169,59 @@ final class KnowledgeBaseArticleAdmin
         }
 
         return (int) $query->max('sort_order') + 1;
+    }
+
+    private function nextCategorySortOrder(): int
+    {
+        return (int) KnowledgeBaseCategory::query()->max('sort_order') + 1;
+    }
+
+    /**
+     * @param  Builder<KnowledgeBaseArticle>|Builder<KnowledgeBaseCategory>  $orderedQuery
+     */
+    private function moveInOrderedList(Model $item, string $direction, Builder $orderedQuery): void
+    {
+        $itemKey = (int) $item->getKey();
+
+        /** @var EloquentCollection<int, Model> $items */
+        $items = $orderedQuery->get();
+        $index = $items->search(static fn (Model $row): bool => (int) $row->getKey() === $itemKey);
+
+        if ($index === false) {
+            return;
+        }
+
+        $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
+        if ($targetIndex < 0 || $targetIndex >= $items->count()) {
+            return;
+        }
+
+        $current = $items[$index];
+        $neighbor = $items[$targetIndex];
+
+        if ((int) $current->getAttribute('sort_order') === (int) $neighbor->getAttribute('sort_order')) {
+            foreach ($items->values() as $position => $row) {
+                $row->forceFill(['sort_order' => $position + 1])->saveQuietly();
+            }
+
+            $items = $orderedQuery->get();
+            $index = $items->search(static fn (Model $row): bool => (int) $row->getKey() === $itemKey);
+            if ($index === false) {
+                return;
+            }
+
+            $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
+            if ($targetIndex < 0 || $targetIndex >= $items->count()) {
+                return;
+            }
+
+            $current = $items[$index];
+            $neighbor = $items[$targetIndex];
+        }
+
+        $currentOrder = (int) $current->getAttribute('sort_order');
+        $neighborOrder = (int) $neighbor->getAttribute('sort_order');
+        $current->forceFill(['sort_order' => $neighborOrder])->save();
+        $neighbor->forceFill(['sort_order' => $currentOrder])->save();
     }
 }

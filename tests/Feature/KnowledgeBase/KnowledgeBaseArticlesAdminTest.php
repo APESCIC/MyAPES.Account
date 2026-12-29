@@ -90,6 +90,87 @@ class KnowledgeBaseArticlesAdminTest extends KnowledgeBaseTestCase
             ->assertSee('Second', false);
     }
 
+    public function test_new_categories_receive_the_next_sort_order(): void
+    {
+        $admin = $this->admin();
+        KnowledgeBaseCategory::factory()->create(['sort_order' => 2]);
+        KnowledgeBaseCategory::factory()->create(['sort_order' => 5]);
+
+        $this->actingAs($admin)->post(route('admin.knowledge-base.categories.store'), [
+            'name' => 'Billing',
+            'description' => 'Payments',
+        ])->assertRedirect();
+
+        $billing = KnowledgeBaseCategory::query()->where('name', 'Billing')->firstOrFail();
+        $this->assertSame(6, $billing->sort_order);
+        $this->assertNotEmpty($billing->slug);
+    }
+
+    public function test_categories_with_tied_sort_order_can_still_be_moved(): void
+    {
+        $admin = $this->admin();
+        $first = KnowledgeBaseCategory::factory()->create(['name' => 'Alpha', 'sort_order' => 0]);
+        $second = KnowledgeBaseCategory::factory()->create(['name' => 'Beta', 'sort_order' => 0]);
+
+        $this->actingAs($admin)->post(route('admin.knowledge-base.categories.move', $second), [
+            'direction' => 'up',
+        ])->assertRedirect();
+
+        $ordered = KnowledgeBaseCategory::query()->ordered()->pluck('name')->all();
+        $this->assertSame(['Beta', 'Alpha'], $ordered);
+    }
+
+    public function test_new_articles_without_sort_order_are_appended_in_the_category(): void
+    {
+        $admin = $this->admin();
+        $category = KnowledgeBaseCategory::factory()->create();
+        KnowledgeBaseArticle::factory()->create([
+            'knowledge_base_category_id' => $category->id,
+            'sort_order' => 3,
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.knowledge-base.articles.store'), [
+            'title' => 'New tail article',
+            'summary' => null,
+            'body' => '<p>Body</p>',
+            'keywords' => null,
+            'service' => 'apes-cic',
+            'knowledge_base_category_id' => $category->id,
+        ])->assertRedirect();
+
+        $article = KnowledgeBaseArticle::query()->where('title', 'New tail article')->firstOrFail();
+        $this->assertSame(4, $article->sort_order);
+    }
+
+    public function test_articles_with_tied_sort_order_can_still_be_moved(): void
+    {
+        $admin = $this->admin();
+        $category = KnowledgeBaseCategory::factory()->create();
+        $first = KnowledgeBaseArticle::factory()->create([
+            'knowledge_base_category_id' => $category->id,
+            'title' => 'First tied',
+            'sort_order' => 0,
+        ]);
+        $second = KnowledgeBaseArticle::factory()->create([
+            'knowledge_base_category_id' => $category->id,
+            'title' => 'Second tied',
+            'sort_order' => 0,
+        ]);
+
+        $this->actingAs($admin)->post(route('admin.knowledge-base.articles.move', $second), [
+            'direction' => 'up',
+        ])->assertRedirect();
+
+        $ordered = KnowledgeBaseArticle::query()
+            ->where('knowledge_base_category_id', $category->id)
+            ->ordered()
+            ->pluck('title')
+            ->all();
+
+        $this->assertSame(['Second tied', 'First tied'], $ordered);
+        $this->assertNotSame($first->id, $second->id);
+    }
+
     public function test_rich_text_is_sanitised_on_save_and_display(): void
     {
         $admin = $this->admin();
