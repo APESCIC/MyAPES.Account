@@ -97,6 +97,9 @@
                 @if($canCommentTicket)
                     <label for="message">{{ __('tickets::ui.show.blade.add_message') }}</label>
                     <x-rich-text-editor name="message" :value="old('message')" />
+                    @if(!empty($ticketKnowledgeBaseReplyTools))
+                        {!! $ticketKnowledgeBaseReplyTools !!}
+                    @endif
                     @if($canChooseVisibility)
                         <label for="visibility">{{ __('tickets::ui.show.blade.visibility') }}</label>
                         <select id="visibility" name="visibility">

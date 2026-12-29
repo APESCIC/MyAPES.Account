@@ -135,6 +135,9 @@ Route::get('/email/change/confirm/{user}/{hash}', [EmailChangeController::class,
 Route::middleware('plugin.enabled:apes-cic,recruitment')->group(function (): void {
     require base_path('plugins/recruitment/routes/public.php');
 });
+Route::middleware('plugin.enabled:apes-cic,knowledge-base')->group(function (): void {
+    require base_path('plugins/knowledge-base/routes/public.php');
+});
 require base_path('plugins/tickets/routes/public.php');
 require base_path('plugins/tickets/routes/embed.php');
 Route::get('/forms/c/{publicKey}', [PublicCustomFormController::class, 'show'])
@@ -284,6 +287,13 @@ Route::middleware([
     Route::get('/workspace/search/records', WorkspaceRecordSearchController::class)
         ->middleware('throttle:60,1')
         ->name('workspace.search.records');
+
+    Route::middleware(['plugin.enabled:apes-cic,knowledge-base', 'can:apes-cic.knowledge-base.view'])
+        ->prefix('knowledge-base/staff')
+        ->name('knowledge-base.staff.')
+        ->group(function (): void {
+            require base_path('plugins/knowledge-base/routes/staff.php');
+        });
     Route::get('/help/staff', [HelpController::class, 'staff'])->name('help.staff');
     Route::get('/help/admin', [HelpController::class, 'admin'])->name('help.admin');
     Route::get('/staff/report-problem', [StaffReportProblemController::class, 'create'])
@@ -949,6 +959,10 @@ Route::middleware([
                     ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embed-preview');
             });
+            Route::middleware(['plugin.enabled:apes-cic,knowledge-base', 'can:apes-cic.knowledge-base.manage'])
+                ->group(function (): void {
+                    require base_path('plugins/knowledge-base/routes/admin.php');
+                });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');

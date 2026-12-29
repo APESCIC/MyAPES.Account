@@ -4,6 +4,7 @@ namespace Tests\Feature\Navigation;
 
 use App\Core\Accounts\User;
 use App\Core\Extensions\Models\ModuleInstallation;
+use App\Services\ModuleInstallationSynchronizer;
 use App\Support\Navigation\NavItem;
 use App\Support\Navigation\WorkspaceMenu;
 use App\Support\Navigation\WorkspaceNavigation;
@@ -20,6 +21,12 @@ class TopMenuFilteringTest extends TestCase
 {
     use CreatesClinicalPersonas;
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app(ModuleInstallationSynchronizer::class)->synchronize();
+    }
 
     /**
      * @return array<string, array{0: string}>
@@ -138,7 +145,7 @@ class TopMenuFilteringTest extends TestCase
         $keys = array_map(static fn ($top) => $top->key, $this->menuFor($admin, 'admin.index')->topItems);
 
         $this->assertSame(
-            ['admin.overview', 'admin.people', 'admin.security', 'admin.modules', 'admin.communication', 'admin.forms', 'admin.system'],
+            ['admin.overview', 'admin.people', 'admin.security', 'admin.modules', 'admin.communication', 'admin.forms', 'admin.knowledge-base', 'admin.system'],
             $keys,
         );
     }

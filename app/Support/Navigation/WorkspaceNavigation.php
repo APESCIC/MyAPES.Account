@@ -48,6 +48,7 @@ final class WorkspaceNavigation
         private readonly ModuleMegaMenuBuilder $megaMenus,
         private readonly StaffTopMenuBuilder $staffTopMenus,
         private readonly MyAccountMenuBuilder $myAccountMenu,
+        private readonly AdminPluginNavigationRegistry $adminPlugins,
     ) {}
 
     public function forRequest(?User $user, Request $request): WorkspaceMenu
@@ -516,6 +517,25 @@ final class WorkspaceNavigation
             'system' => __('workspace.groups.system'),
             'support' => __('workspace.groups.support'),
         ];
+
+        $contributed = [];
+        foreach ($this->adminPlugins->items() as $entry) {
+            $groupKey = $entry->key;
+            $contributed[$groupKey] = [[
+                'admin.'.$entry->key,
+                $entry->label,
+                route($entry->routeName),
+                $entry->icon,
+                $entry->abilities,
+                $entry->patterns,
+            ]];
+            $headings[$groupKey] = $entry->label;
+            $keywords['admin.'.$entry->key] = $entry->keywords;
+        }
+        $systemAt = (int) array_search('system', array_keys($definitions), true);
+        $definitions = array_slice($definitions, 0, $systemAt, true)
+            + $contributed
+            + array_slice($definitions, $systemAt, null, true);
 
         $groups = [];
         foreach ($definitions as $groupKey => $items) {

@@ -7,6 +7,9 @@
         <p class="eyebrow">{{ __('help.admin.eyebrow') }}</p>
         <h1>{{ __('help.admin.title') }}</h1>
         <p class="muted">{{ __('help.admin.intro') }}</p>
+        @if (Route::has('help-centre.index'))
+            <p><a href="{{ route('help-centre.index') }}">{{ __('knowledge_base::ui.public.help_link') }}</a></p>
+        @endif
         <x-mascot-tip />
         <nav aria-label="{{ __('public.legal._nav.blade.legal_and_help_pages') }}">
             <ul class="legal-nav">
@@ -63,6 +66,13 @@
             <h2>{{ __('help.admin.recruitment.heading') }}</h2>
             <p>{{ __('help.admin.recruitment.body') }}</p>
         </section>
+
+        @if (Route::has('admin.knowledge-base.index'))
+            <section id="knowledge-base">
+                <h2>{{ __('help.admin.knowledge_base.heading') }}</h2>
+                <p>{{ __('help.admin.knowledge_base.body') }}</p>
+            </section>
+        @endif
 
         <section id="forms">
             <h2>{{ __('help.admin.forms.heading') }}</h2>

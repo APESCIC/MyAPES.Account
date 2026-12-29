@@ -15,7 +15,10 @@ use Plugins\Consultations\Models\PetCareConsultation;
 use Plugins\PetProfiles\Models\PetProfile;
 use Plugins\Recruitment\Models\RecruitmentApplication;
 use Plugins\Recruitment\Models\RecruitmentRole;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
 use Plugins\Tickets\Models\SupportTicket;
+use App\Services\ModuleInstallationSynchronizer;
 use Tests\TestCase;
 
 class DemoDataSeederTest extends TestCase
@@ -141,6 +144,21 @@ class DemoDataSeederTest extends TestCase
                 $this->assertTrue($user->hasRole($login['job_role']), "{$email} is missing {$login['job_role']}.");
             }
         }
+    }
+
+    public function test_demo_knowledge_base_seed_includes_slugs_and_search_text(): void
+    {
+        $this->app['env'] = 'local';
+        app(ModuleInstallationSynchronizer::class)->synchronize();
+        $this->seed(DemoDataSeeder::class);
+
+        $accounts = KnowledgeBaseCategory::query()->where('slug', 'accounts-and-sign-in')->first();
+        $this->assertNotNull($accounts);
+        $this->assertSame('accounts-and-sign-in', $accounts->slug);
+
+        $article = KnowledgeBaseArticle::query()->where('slug', 'reset-your-password')->first();
+        $this->assertNotNull($article);
+        $this->assertStringContainsString('Forgot password', (string) $article->search_text);
     }
 
     public function test_member_and_staff_demo_logins_sign_in(): void

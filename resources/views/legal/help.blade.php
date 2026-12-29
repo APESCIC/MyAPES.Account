@@ -9,6 +9,17 @@
         <p class="eyebrow">{{ __('public.legal.help.blade.public_guide') }}</p>
         <h1>{{ __('public.chrome.app.blade.help') }}</h1>
         <p class="muted">{{ __('public.legal.help.blade.short_answers_for_public_accounts_staff_sign_in_and_how') }}</p>
+        @if (Route::has('help-centre.index'))
+            <p><a href="{{ route('help-centre.index') }}">{{ __('knowledge_base::ui.public.help_link') }}</a></p>
+        @endif
+        @if (!empty($kbHelpSearchSuggestionsUrl))
+            <form method="get" action="{{ route('help-centre.search') }}" class="panel" data-help-kb-search data-kb-suggest-url="{{ $kbHelpSearchSuggestionsUrl }}">
+                <label for="help-kb-search">{{ __('knowledge_base::ui.public.search_label') }}</label>
+                <input id="help-kb-search" name="q" type="search" autocomplete="off">
+                <button type="submit">{{ __('knowledge_base::ui.public.search') }}</button>
+                <ul data-kb-subject-results hidden></ul>
+            </form>
+        @endif
         <x-mascot-tip />
         @include('legal._nav')
         @if($showStaffGuideLink ?? false)

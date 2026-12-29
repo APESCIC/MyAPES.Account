@@ -9,6 +9,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-skin="{{ $appearance['skin'] }}" data-appearance-mode="{{ $appearanceMode }}" data-theme="{{ $resolvedTheme }}" @auth data-appearance-source="server" @endauth @if($appearance['calm']) data-calm="true" @endif>
 <head>
     <meta charset="utf-8">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <x-seo />
     <meta name="theme-color" content="#d2f4fa">

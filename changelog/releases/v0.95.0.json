@@ -1,0 +1,56 @@
+{
+    "version": "0.95.0",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Knowledge base plugin",
+    "summary": "Staff can publish help articles in Admin, and anyone can browse and search them on a new public help centre. Articles can be suggested on Open a ticket and inserted into staff ticket replies.",
+    "changes": [
+        "Admin → Knowledge base lets authorised staff manage categories and articles with sanitised rich text, publish, archive and restore actions.",
+        "The public help centre at /help-centre lists categories and published articles, with search, breadcrumbs and links from Help.",
+        "Staff ticket replies gain an Insert article control that searches published articles and inserts a link at the cursor.",
+        "Open a ticket and Help search suggest up to three matching published articles without storing the query text.",
+        "Visitors can record whether an article was helpful once per article per visit; admins see 30-day views and helpfulness.",
+        "Added the Plugin Knowledge base wiki page, admin Help guidance and in-app tests for the help centre flows."
+    ],
+    "affected_areas": [
+        "Knowledge base",
+        "Help",
+        "Tickets",
+        "Admin",
+        "Wiki"
+    ],
+    "categories": [
+        "added"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: adds the Knowledge base plugin and public /help-centre without breaking existing ticket or account flows.",
+    "validation": [
+        "php -d memory_limit=-1 vendor/bin/phpunit: Knowledge base feature tests (21), ThemeContrastTest, LayoutOverflowGuardTest and architecture tests passed.",
+        "npm run test:frontend, npm run build and php artisan lang:check --fail-on-missing succeeded.",
+        "php artisan myapes:changelog-validate --base-ref=origin/main.",
+        "Herd preview at https://myapes-account.test of Admin → Knowledge base, /help-centre, ticket insert and suggestion flows at desktop and 390px widths."
+    ],
+    "known_limitations": [
+        "Live chat integration is planned for v0.96.0; this release does not add chat buttons or external knowledge tools.",
+        "Suggested articles on embedded ticket forms are unchanged from v0.94.0.",
+        "Article statistics are daily totals only; they do not identify visitors."
+    ],
+    "rollback": "Redeploy the previous release tag v0.94.0. This release adds new tables only; disabling the plugin hides routes and UI slots.",
+    "provenance": "Milestone v0.95.0 / Epic #1146 / PR #1184.",
+    "references": [
+        {
+            "label": "Issue #1146",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1146"
+        },
+        {
+            "label": "Pull request #1184",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1184"
+        }
+    ],
+    "slug": "release-v0-95-0",
+    "previous_version": "0.94.0"
+}

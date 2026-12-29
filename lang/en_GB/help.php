@@ -172,5 +172,9 @@ return [
             'embedding_heading' => 'Embedding a form',
             'embedding' => 'On an embeddable form, open the Embedding tab. The form is ready to embed. Allowed websites is one https address per line, with no wildcards or paths, up to 20. Save embedding stores that list. Pause embedding hides the form on every website and keeps the list and the code. Embed code has a script snippet and an iframe fallback, each with a copy button. Theme inside the embed is Glassy, in light, dark, or match the visitor’s device. The preview updates before you save. Live preview offers Desktop, Mobile and Open sample page. Nothing typed in the preview is saved or sent. Only an administrator sees Rotate key. Rotating the key stops the old code from working, so every website must paste the new code.',
         ],
+        'knowledge_base' => [
+            'heading' => 'Knowledge base',
+            'body' => 'Admin → Knowledge base lists articles and categories. Publish an article before it appears on the public Help centre at /help-centre. Copy the public link from the article editor. Staff with the view permission see Insert article when replying to a ticket and suggested articles while someone types a ticket subject.',
+        ],
     ],
 ];

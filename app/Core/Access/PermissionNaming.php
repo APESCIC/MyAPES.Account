@@ -32,6 +32,7 @@ final class PermissionNaming
         'recruitment',
         'consultations',
         'pet-profiles',
+        'knowledge-base',
     ];
 
     /**

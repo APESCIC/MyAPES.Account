@@ -39,7 +39,7 @@ class StructureContractsWave1Test extends TestCase
         );
         $this->assertSame('/apes-cic', $modules->module('apes-cic')->routePrefix);
         $this->assertSame(
-            ['cases', 'consultations', 'pet-profiles', 'recruitment', 'tickets'],
+            ['cases', 'consultations', 'knowledge-base', 'pet-profiles', 'recruitment', 'tickets'],
             array_keys($plugins->plugins()),
         );
 

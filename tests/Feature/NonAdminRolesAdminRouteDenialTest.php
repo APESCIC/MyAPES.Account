@@ -3,12 +3,17 @@
 namespace Tests\Feature;
 
 use App\Core\Accounts\User;
+use App\Core\Extensions\Models\ModuleInstallation;
+use App\Services\ModuleInstallationSynchronizer;
+use App\Core\Extensions\Plugins\PluginEnablement;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Plugins\Tickets\Models\TicketEmbedForm;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -18,9 +23,17 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
 
     private int $denialMatrixEmbedId;
 
+    private int $denialMatrixArticleId;
+
+    private int $denialMatrixCategoryId;
+
     protected function setUp(): void
     {
         parent::setUp();
+
+        app(ModuleInstallationSynchronizer::class)->synchronize();
+        $this->enableKnowledgeBasePlugin();
+        $this->seedKnowledgeBaseDenialMatrixRecords();
 
         $this->denialMatrixEmbedId = TicketEmbedForm::query()->create([
             'name' => 'Denial matrix embed',
@@ -38,7 +51,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
      * Every /admin and legacy /superadmin route. A new admin route must raise
      * this number so it is covered by the denial matrix below.
      */
-    private const ADMIN_ROUTE_COUNT = 163;
+    private const ADMIN_ROUTE_COUNT = 176;
 
     /**
      * @var array<string, string>
@@ -130,7 +143,11 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
         foreach ($this->adminRoutes() as $route) {
             $uri = preg_replace_callback(
                 '/\{(\w+)\??\}/',
-                static fn (array $match): string => self::PARAMETER_VALUES[$match[1]] ?? '1',
+                fn (array $match): string => match ($match[1]) {
+                    'article' => (string) $this->denialMatrixArticleId,
+                    'category' => (string) $this->denialMatrixCategoryId,
+                    default => self::PARAMETER_VALUES[$match[1]] ?? '1',
+                },
                 $route->uri(),
             );
 
@@ -155,5 +172,34 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
         }
 
         return $requests;
+    }
+
+    private function seedKnowledgeBaseDenialMatrixRecords(): void
+    {
+        $category = KnowledgeBaseCategory::factory()->create(['name' => 'Denial matrix category']);
+        $article = KnowledgeBaseArticle::factory()->create([
+            'knowledge_base_category_id' => $category->id,
+            'title' => 'Denial matrix article',
+        ]);
+
+        $this->denialMatrixCategoryId = $category->id;
+        $this->denialMatrixArticleId = $article->id;
+    }
+
+    private function enableKnowledgeBasePlugin(): void
+    {
+        $enablement = app(PluginEnablement::class);
+
+        if ($enablement->isEnabled('apes-cic', 'knowledge-base')) {
+            return;
+        }
+
+        $admin = User::factory()->accessLevel(User::ROLE_ADMIN)->create();
+        $installation = ModuleInstallation::query()
+            ->where('sub_core_key', 'apes-cic')
+            ->where('module_key', 'knowledge-base')
+            ->firstOrFail();
+
+        $enablement->enable($admin, 'apes-cic', 'knowledge-base', (int) $installation->lock_version);
     }
 }

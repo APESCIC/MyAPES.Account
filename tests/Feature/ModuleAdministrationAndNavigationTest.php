@@ -131,7 +131,7 @@ class ModuleAdministrationAndNavigationTest extends TestCase
         $response->assertSee(route('admin.modules.settings.edit', ['apes-cic', 'tickets']));
         $response->assertSeeText('Settings');
         $this->assertSame(
-            15,
+            18,
             substr_count($response->getContent(), 'data-module-cell='),
         );
         $this->assertSame(
