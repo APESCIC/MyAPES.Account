@@ -135,6 +135,9 @@ Route::get('/email/change/confirm/{user}/{hash}', [EmailChangeController::class,
 Route::middleware('plugin.enabled:apes-cic,recruitment')->group(function (): void {
     require base_path('plugins/recruitment/routes/public.php');
 });
+Route::middleware('plugin.enabled:apes-cic,knowledge-base')->group(function (): void {
+    require base_path('plugins/knowledge-base/routes/public.php');
+});
 require base_path('plugins/tickets/routes/public.php');
 require base_path('plugins/tickets/routes/embed.php');
 Route::get('/forms/c/{publicKey}', [PublicCustomFormController::class, 'show'])

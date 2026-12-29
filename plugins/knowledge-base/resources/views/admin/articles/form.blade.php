@@ -9,6 +9,13 @@
             <h1>{{ $article->exists ? __('knowledge_base::ui.admin.edit_article') : __('knowledge_base::ui.admin.new_article') }}</h1>
         </header>
 
+        @if ($article->exists && $article->isPublished())
+            <p class="kb-public-link muted">
+                {{ __('knowledge_base::ui.admin.public_url_copied') }}
+                <code>{{ route('help-centre.articles.show', $article->slug) }}</code>
+            </p>
+        @endif
+
         @if ($article->exists)
             <p class="kb-article-meta muted">
                 {{ __('knowledge_base::ui.admin.fields.status') }}: {{ $article->statusLabel() }}

@@ -7,6 +7,9 @@
         <p class="eyebrow">{{ __('help.staff.eyebrow') }}</p>
         <h1>{{ __('help.staff.title') }}</h1>
         <p class="muted">{{ __('help.staff.intro') }}</p>
+        @if (Route::has('help-centre.index'))
+            <p><a href="{{ route('help-centre.index') }}">{{ __('knowledge_base::ui.public.help_link') }}</a></p>
+        @endif
         <x-mascot-tip />
         <nav aria-label="{{ __('public.legal._nav.blade.legal_and_help_pages') }}">
             <ul class="legal-nav">
