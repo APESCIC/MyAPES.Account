@@ -1,0 +1,57 @@
+{
+    "version": "0.94.0",
+    "date": "2026-12-29",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Register while opening a ticket",
+    "summary": "Guests can now get a Public Account while opening a ticket, both on MyAPES Account and on ticket forms embedded on other APES websites.",
+    "changes": [
+        "The Open a ticket form tells guests that a Public Account will be created, and groups the ticket questions under About your ticket.",
+        "Embedded ticket forms create an invited Public Account and email sign-in details after the guest confirms their email.",
+        "If the guest already has a Public Account, the embedded ticket is linked to that account once they confirm.",
+        "The consent box on embedded ticket forms names APES CIC and covers creating a Public Account.",
+        "Staff can see on a ticket whether the guest's account is still invited and whether their email is confirmed.",
+        "Account creation and ticket linking from embedded forms are recorded in the audit log.",
+        "Updated the Tickets, Forms and Embedding forms wiki pages and Help to explain registering while opening a ticket."
+    ],
+    "affected_areas": [
+        "Tickets",
+        "Form embedding",
+        "Public accounts",
+        "Help and wiki"
+    ],
+    "categories": [
+        "added",
+        "changed"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: adds registration from embedded ticket forms and keeps the existing Open a ticket behaviour and embed snippets.",
+    "validation": [
+        "php -d memory_limit=-1 vendor/bin/phpunit: 4016 tests, 4000 passed, 16 skipped, including GuestOpenTicketFormTest, EmbedRegistrationTest, EmbedConsentPrivacyTest, EmbedAccessibilityTest and ThemeContrastTest.",
+        "npm run test:frontend, npm run build and php artisan lang:check --fail-on-missing succeeded.",
+        "php artisan myapes:changelog-validate --base-ref=origin/main.",
+        "Herd preview at https://myapes-account.test of Open a ticket, an embedded ticket form, the staff ticket view and Help, at desktop and phone widths."
+    ],
+    "known_limitations": [
+        "While public registration is closed, embedded ticket forms keep accepting tickets but do not create new accounts.",
+        "Embedded tickets sent before this release and confirmed afterwards stay guest tickets.",
+        "Registering while opening a ticket applies to ticket forms only. Custom, Recruitment and Bookings forms are unchanged."
+    ],
+    "rollback": "Redeploy the previous release tag v0.93.1. This release adds one optional column and removes nothing.",
+    "provenance": "Milestone v0.94.0 / Epic #1145 / PR #1183.",
+    "references": [
+        {
+            "label": "Issue #1145",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1145"
+        },
+        {
+            "label": "Pull request #1183",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1183"
+        }
+    ],
+    "slug": "release-v0-94-0",
+    "previous_version": "0.93.1"
+}

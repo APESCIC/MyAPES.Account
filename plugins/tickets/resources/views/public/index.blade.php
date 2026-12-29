@@ -79,34 +79,38 @@
                     @if($showGuestSignUp)
                         <fieldset data-guest-profile-fields>
                             <legend>{{ __('tickets::public.profile_heading') }}</legend>
+                            <p class="ticket-register-note" role="note" data-register-note>
+                                <strong>{{ __('tickets::public.register_note_heading') }}</strong>
+                                {{ __('tickets::public.register_note_body') }}
+                            </p>
                             <div class="row">
                                 <div>
                                     <label for="first_name">{{ __('tickets::public.fields.first_name') }}</label>
-                                    <input id="first_name" name="first_name" value="{{ $field('first_name') }}" autocomplete="given-name" required>
+                                    <input id="first_name" name="first_name" value="{{ $field('first_name') }}" autocomplete="given-name" required @error('first_name') aria-invalid="true" @enderror>
                                     @error('first_name')<p class="error">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
                                     <label for="last_name">{{ __('tickets::public.fields.last_name') }}</label>
-                                    <input id="last_name" name="last_name" value="{{ $field('last_name') }}" autocomplete="family-name" required>
+                                    <input id="last_name" name="last_name" value="{{ $field('last_name') }}" autocomplete="family-name" required @error('last_name') aria-invalid="true" @enderror>
                                     @error('last_name')<p class="error">{{ $message }}</p>@enderror
                                 </div>
                             </div>
                             <label for="date_of_birth">{{ __('tickets::public.fields.date_of_birth') }}</label>
-                            <input id="date_of_birth" name="date_of_birth" value="{{ $field('date_of_birth') }}" placeholder="{{ __('tickets::public.fields.date_of_birth_placeholder') }}" inputmode="numeric" autocomplete="bday" required>
-                            <p class="muted">{{ __('tickets::public.fields.date_of_birth_hint') }}</p>
+                            <input id="date_of_birth" aria-describedby="date_of_birth_hint" name="date_of_birth" value="{{ $field('date_of_birth') }}" placeholder="{{ __('tickets::public.fields.date_of_birth_placeholder') }}" inputmode="numeric" autocomplete="bday" required @error('date_of_birth') aria-invalid="true" @enderror>
+                            <p class="muted" id="date_of_birth_hint">{{ __('tickets::public.fields.date_of_birth_hint') }}</p>
                             @error('date_of_birth')<p class="error">{{ $message }}</p>@enderror
 
                             <label for="email">{{ __('tickets::public.fields.email') }}</label>
-                            <input id="email" type="email" name="email" value="{{ $field('email') }}" autocomplete="email" required>
+                            <input id="email" type="email" name="email" value="{{ $field('email') }}" autocomplete="email" required @error('email') aria-invalid="true" @enderror>
                             @error('email')<p class="error">{{ $message }}</p>@enderror
 
                             <label for="mobile_number">{{ __('tickets::public.fields.mobile_number') }}</label>
-                            <input id="mobile_number" name="mobile_number" value="{{ $field('mobile_number') }}" autocomplete="tel" placeholder="+447..." required>
-                            <p class="muted">{{ __('tickets::public.fields.mobile_hint') }}</p>
+                            <input id="mobile_number" aria-describedby="mobile_hint" name="mobile_number" value="{{ $field('mobile_number') }}" autocomplete="tel" placeholder="+447..." required @error('mobile_number') aria-invalid="true" @enderror>
+                            <p class="muted" id="mobile_hint">{{ __('tickets::public.fields.mobile_hint') }}</p>
                             @error('mobile_number')<p class="error">{{ $message }}</p>@enderror
 
                             <label for="address_line_1">{{ __('tickets::public.fields.address_line_1') }}</label>
-                            <input id="address_line_1" name="address_line_1" value="{{ $field('address_line_1') }}" autocomplete="address-line1" required>
+                            <input id="address_line_1" name="address_line_1" value="{{ $field('address_line_1') }}" autocomplete="address-line1" required @error('address_line_1') aria-invalid="true" @enderror>
                             @error('address_line_1')<p class="error">{{ $message }}</p>@enderror
 
                             <label for="address_line_2">{{ __('tickets::public.fields.address_line_2') }}</label>
@@ -115,12 +119,12 @@
                             <div class="row">
                                 <div>
                                     <label for="town_city">{{ __('tickets::public.fields.town_city') }}</label>
-                                    <input id="town_city" name="town_city" value="{{ $field('town_city') }}" autocomplete="address-level2" required>
+                                    <input id="town_city" name="town_city" value="{{ $field('town_city') }}" autocomplete="address-level2" required @error('town_city') aria-invalid="true" @enderror>
                                     @error('town_city')<p class="error">{{ $message }}</p>@enderror
                                 </div>
                                 <div>
                                     <label for="postcode">{{ __('tickets::public.fields.postcode') }}</label>
-                                    <input id="postcode" name="postcode" value="{{ $field('postcode') }}" autocomplete="postal-code" required>
+                                    <input id="postcode" name="postcode" value="{{ $field('postcode') }}" autocomplete="postal-code" required @error('postcode') aria-invalid="true" @enderror>
                                     @error('postcode')<p class="error">{{ $message }}</p>@enderror
                                 </div>
                             </div>
@@ -129,6 +133,9 @@
                         </fieldset>
                     @endif
 
+                    @if($showGuestSignUp)
+                        <h3 data-guest-ticket-fields>{{ __('tickets::public.ticket_heading') }}</h3>
+                    @endif
                     <div class="row">
                         <div>
                             <label for="service">{{ __('tickets::public.service_label') }}</label>
@@ -199,6 +206,7 @@
                                     value="1"
                                     @checked((bool) $field('registration_consent'))
                                     required
+                                    @error('registration_consent') aria-invalid="true" @enderror
                                 >
                                 <span>
                                     {{ __('tickets::public.consent_prefix') }}
@@ -207,14 +215,14 @@
                                     <a
                                         href="{{ $privacyNoticeUrl }}"
                                         @if ($privacyOpensExternally) target="_blank" rel="noopener noreferrer" @endif
-                                    >{{ __('tickets::public.privacy_notice') }}</a>.
+                                    >{{ __('tickets::public.privacy_notice') }}</a>{{ __('tickets::public.consent_account') }}
                                 </span>
                             </label>
                             @error('registration_consent')<p class="error">{{ $message }}</p>@enderror
                         </fieldset>
                     @endif
 
-                    <button type="submit">{{ __('tickets::ui.index.blade.create_ticket') }}</button>
+                    <button type="submit">{{ $showGuestSignUp ? __('tickets::public.guest_submit') : __('tickets::ui.index.blade.create_ticket') }}</button>
                 </form>
             </div>
 

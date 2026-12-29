@@ -16,6 +16,17 @@
                 <dt>{{ __('tickets::ui.index.blade.owner') }}</dt>
                 <dd>{{ $ticket->user?->name ?? '—' }}@if($ticket->user)<br><small class="muted">{{ $ticket->user->email }}</small>@endif</dd>
             </div>
+            @if ($revealAssigneeIdentity && $ticket->embed_form_id !== null)
+                @php($embedAccountState = $ticket->user?->account_state ?? 'none')
+                <div data-embed-account>
+                    <dt>{{ __('tickets::ui.show.blade.embed_account') }}</dt>
+                    <dd>{{ __("tickets::ui.show.blade.embed_account_{$embedAccountState}") }}</dd>
+                </div>
+                <div data-embed-email-confirmation>
+                    <dt>{{ __('tickets::ui.show.blade.embed_email') }}</dt>
+                    <dd>{{ $ticket->guest_email_verified_at ? __('tickets::ui.show.blade.embed_email_confirmed') : __('tickets::ui.show.blade.embed_email_waiting') }}</dd>
+                </div>
+            @endif
             <div>
                 <dt>{{ __('tickets::ui.show.blade.assigned_staff') }}</dt>
                 <dd>

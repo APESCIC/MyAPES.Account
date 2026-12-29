@@ -57,6 +57,44 @@ class EmbedAccessibilityTest extends TestCase
         $this->assertStringContainsString('.sg-embed-ticket', $css);
     }
 
+    public function test_both_registration_forms_label_fields_and_link_their_hints(): void
+    {
+        $form = $this->makeLiveEmbed();
+        $pages = [
+            (string) $this->get(route('tickets.public.index'))->assertOk()->getContent(),
+            (string) $this->withHeader('Origin', $this->embedOrigin())
+                ->get(route('embed.forms.show', [
+                    'publicKey' => $form->public_key,
+                    'token' => EmbedSessionToken::mint($form, $this->embedOrigin()),
+                    'parent_origin' => $this->embedOrigin(),
+                ]))
+                ->assertOk()
+                ->getContent(),
+        ];
+
+        foreach ($pages as $html) {
+            $this->assertMatchesRegularExpression('/class="ticket-register-note" role="note" data-register-note/', $html);
+            foreach (['first_name', 'last_name', 'date_of_birth', 'email', 'mobile_number', 'address_line_1', 'town_city', 'postcode', 'registration_consent'] as $field) {
+                $this->assertStringContainsString('for="'.$field.'"', $html);
+            }
+            foreach (['date_of_birth_hint', 'mobile_hint'] as $hint) {
+                $this->assertStringContainsString('aria-describedby="'.$hint.'"', $html);
+                $this->assertStringContainsString('id="'.$hint.'"', $html);
+            }
+            preg_match('/<p class="ticket-register-note".*?<\/p>/s', $html, $note);
+            $this->assertStringNotContainsString('Cloudron', $note[0]);
+        }
+
+        $errors = (string) $this->postEmbed($form, $this->embedPayload($form, $this->embedOrigin(), ['postcode' => 'nope']))
+            ->assertStatus(422)
+            ->getContent();
+        $this->assertMatchesRegularExpression('/<input id="postcode"[^>]*aria-invalid="true"/', $errors);
+
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+        $this->assertMatchesRegularExpression('/\[data-ticket-embed\]\.sg-embed-ticket,\s*\[data-ticket-embed\] \.sg-embed-ticket__main\s*\{[^}]*max-width:\s*none;[^}]*overflow:\s*visible/s', $css);
+        $this->assertStringContainsString('data-ticket-embed', $pages[1]);
+    }
+
     public function test_errors_are_summarised_with_links_and_focus_moves_to_the_result(): void
     {
         $form = $this->makeLiveEmbed();

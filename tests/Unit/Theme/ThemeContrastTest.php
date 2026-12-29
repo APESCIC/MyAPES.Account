@@ -184,6 +184,30 @@ class ThemeContrastTest extends TestCase
         $this->assertStringContainsString('--sg-line-strong: #6fa882;', $appCss);
     }
 
+    public function test_ticket_registration_surfaces_use_aa_tokens(): void
+    {
+        $appCss = (string) file_get_contents(base_path('resources/css/app.css'));
+
+        $this->assertMatchesRegularExpression(
+            '/\.ticket-register-note\s*\{[^}]*background:\s*var\(--color-sg-base\);[^}]*color:\s*var\(--color-sg-ink\)/s',
+            $appCss,
+            'The registration note must paint ink on the theme base (#1159).',
+        );
+        $this->assertMatchesRegularExpression(
+            '/\[data-ticket-embed\]\s*\{[^}]*--sg-field-placeholder:\s*var\(--color-sg-muted\);[^}]*background:\s*var\(--color-sg-base\);[^}]*color:\s*var\(--color-sg-ink\)/s',
+            $appCss,
+            'Ticket embeds must paint body text and placeholders with the AA theme tokens (#1159).',
+        );
+
+        foreach ([
+            '/\[data-theme=\'dark\'\] \[data-ticket-embed\]\s*\{[^}]*--sg-field-surface:\s*#0e1e23;[^}]*--sg-line-strong:\s*#7aa8ae/s',
+            '/\[data-skin=\'jungle\'\] \[data-ticket-embed\]\s*\{[^}]*--sg-line-strong:\s*#4a7a58/s',
+            '/\[data-skin=\'jungle\'\]\[data-theme=\'dark\'\] \[data-ticket-embed\]\s*\{[^}]*--sg-field-surface:\s*#0c1610;[^}]*--sg-line-strong:\s*#6fa882/s',
+        ] as $pattern) {
+            $this->assertMatchesRegularExpression($pattern, $appCss);
+        }
+    }
+
     public function test_contrast_ratio_orders_lighter_and_darker_correctly(): void
     {
         $ratio = ThemeContrast::contrastRatio('#ffffff', '#000000');

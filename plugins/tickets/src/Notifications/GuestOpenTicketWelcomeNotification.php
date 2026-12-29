@@ -42,7 +42,10 @@ class GuestOpenTicketWelcomeNotification extends Notification
             ->markdown('tickets::mail.guest-open-ticket-welcome', [
                 'name' => $this->recipientName($notifiable),
                 'username' => $username,
-                'temporaryPassword' => $this->temporaryPassword,
+                'temporaryPassword' => implode('', array_map(
+                    static fn (string $character): string => '&#'.mb_ord($character).';',
+                    mb_str_split($this->temporaryPassword),
+                )),
                 'ttlHours' => app(SecuritySettings::class)->temporaryPasswordTtlHours(),
                 'reference' => $reference,
                 'loginUrl' => route('public.login'),

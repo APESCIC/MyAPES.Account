@@ -58,6 +58,23 @@ class GuestOpenTicketFormTest extends TestCase
         ], $overrides);
     }
 
+    public function test_guest_form_explains_that_a_public_account_will_be_created(): void
+    {
+        $this->get(route('tickets.public.index'))
+            ->assertOk()
+            ->assertSee('data-register-note', false)
+            ->assertSeeText(__('tickets::public.register_note_body'))
+            ->assertSeeText(__('tickets::public.ticket_heading'))
+            ->assertSeeText(__('tickets::public.consent_account'))
+            ->assertSeeText(__('tickets::public.guest_submit'));
+
+        $member = User::factory()->protectedRole(AuthorizationProfile::ROLE_SERVICE_USER)->create();
+        $this->actingAs($member)->get(route('tickets.public.index'))
+            ->assertOk()
+            ->assertDontSee('data-register-note', false)
+            ->assertDontSeeText(__('tickets::public.guest_submit'));
+    }
+
     public function test_guest_submit_creates_ticket_account_and_profile(): void
     {
         $this->post(route('tickets.public.store'), $this->guestPayload())
@@ -78,7 +95,15 @@ class GuestOpenTicketFormTest extends TestCase
         $this->assertSame($user->id, $ticket->user_id);
         $this->assertSame('open', $ticket->status);
 
-        Notification::assertSentTo($user, GuestOpenTicketWelcomeNotification::class);
+        Notification::assertSentTo($user, GuestOpenTicketWelcomeNotification::class, function (GuestOpenTicketWelcomeNotification $mail) use ($user): bool {
+            $html = (string) $mail->toMail($user)->render();
+
+            return str_contains(html_entity_decode($html, ENT_QUOTES | ENT_HTML5), $mail->temporaryPassword);
+        });
+
+        $awkward = '*Ab_c*d_&<e>';
+        $html = (string) (new GuestOpenTicketWelcomeNotification($awkward, $ticket))->toMail($user)->render();
+        $this->assertStringContainsString($awkward, html_entity_decode($html, ENT_QUOTES | ENT_HTML5));
     }
 
     public function test_existing_email_creates_draft_with_identical_check_email_page(): void
@@ -90,7 +115,7 @@ class GuestOpenTicketFormTest extends TestCase
         $this->post(route('tickets.public.store'), $this->guestPayload())
             ->assertRedirect(route('tickets.public.check-email'));
 
-        $this->assertNull(User::query()->where('email', 'jamie.taylor@example.com')->where('id', '!=', $holder->id)->first());
+        $this->assertSame(1, User::query()->where('email', 'jamie.taylor@example.com')->count());
 
         $ticket = SupportTicket::query()->where('subject', 'Guest needs help')->first();
         $this->assertNotNull($ticket);

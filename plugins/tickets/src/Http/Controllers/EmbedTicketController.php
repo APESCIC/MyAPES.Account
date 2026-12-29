@@ -220,6 +220,8 @@ class EmbedTicketController extends Controller
                 'registration_consent.accepted' => __('tickets::embed.validation.consent'),
             ]));
 
+            $creator->refuseStaffEmail($validated['email']);
+
             $service = $validated['service'];
             $definition = $this->ticketServices->for($service);
             if (! in_array($validated['service_area'], $definition->serviceAreas, true)) {
@@ -253,7 +255,8 @@ class EmbedTicketController extends Controller
             'service' => $service,
             'service_area' => $validated['service_area'],
             'subject' => $validated['subject'],
-            'details' => $this->descriptionWithContact($validated),
+            'details' => $validated['description'],
+            'profile' => $validated,
             'priority' => $validated['priority'],
             'sub_category' => $validated['sub_category'] ?? null,
             'affected_website_key' => $validated['affected_website_key'] ?? null,
@@ -261,17 +264,22 @@ class EmbedTicketController extends Controller
             'source_website' => OriginNormaliser::websiteLabel($origin),
         ], $auditLogger);
 
+        $theme = $this->themeChoice($request, $form);
+
         return response()
             ->view('tickets::embed.success', [
                 'form' => $form,
                 'ticket' => $ticket,
                 'parentOrigin' => $origin,
+                'themeSkin' => $theme['skin'],
+                'themeMode' => $theme['mode'],
+                'registrationOpen' => $creator->registrationOpen(),
             ]);
     }
 
-    public function verify(string $token, AuditLogger $auditLogger): View
+    public function verify(Request $request, string $token, AuditLogger $auditLogger): View
     {
-        $ticket = app(GuestTicketCreator::class)->verifyEmail($token, $auditLogger);
+        $ticket = app(GuestTicketCreator::class)->verifyEmail($token, $auditLogger, $request->ip());
 
         return view('tickets::embed.verified', [
             'ticket' => $ticket,
@@ -314,6 +322,7 @@ class EmbedTicketController extends Controller
             'cicWebsites' => $form->allowsService('apes-cic')
                 ? $this->categories->websites('apes-cic')
                 : [],
+            'registrationOpen' => app(GuestTicketCreator::class)->registrationOpen(),
             'privacyNoticeUrl' => PrivacyNotice::url(),
             'privacyOpensExternally' => true,
             'submitToken' => $preview || $origin === ''
@@ -409,31 +418,6 @@ class EmbedTicketController extends Controller
         if ($user !== null && $this->accounts->isStaffSide($user)) {
             abort(403, __('tickets::embed.staff_blocked'));
         }
-    }
-
-    /**
-     * Keep the guest identity on the ticket. Embed tickets have no profile columns,
-     * so the contact lines travel with the description.
-     *
-     * @param  array<string, mixed>  $validated
-     */
-    private function descriptionWithContact(array $validated): string
-    {
-        $address = implode(', ', array_values(array_filter([
-            $validated['address_line_1'] ?? null,
-            $validated['address_line_2'] ?? null,
-            $validated['town_city'] ?? null,
-            $validated['county'] ?? null,
-            $validated['postcode'] ?? null,
-        ], static fn (mixed $part): bool => is_string($part) && trim($part) !== '')));
-
-        $contact = implode("\n", array_filter([
-            'Date of birth: '.(string) ($validated['date_of_birth'] ?? ''),
-            'Mobile: '.(string) ($validated['mobile_number'] ?? ''),
-            $address !== '' ? 'Address: '.$address : null,
-        ]));
-
-        return trim((string) $validated['description']."\n\n".$contact);
     }
 
     /**

@@ -5,7 +5,7 @@
 
 {{ __('tickets::public.mail.welcome.username_label') }}: **{{ $username }}**
 
-{{ __('tickets::public.mail.welcome.password_label') }}: **{{ $temporaryPassword }}**
+{{ __('tickets::public.mail.welcome.password_label') }}: <strong>{!! $temporaryPassword !!}</strong>
 
 {{ __('tickets::public.mail.welcome.expiry', ['hours' => $ttlHours]) }}
 
