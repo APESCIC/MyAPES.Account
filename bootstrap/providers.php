@@ -14,6 +14,7 @@ use Modules\PetCareClinic\PetCareClinicServiceProvider;
 use Modules\ShelterRescue\ShelterRescueServiceProvider;
 use Plugins\Cases\CasesServiceProvider;
 use Plugins\Consultations\ConsultationsServiceProvider;
+use Plugins\KnowledgeBase\KnowledgeBaseServiceProvider;
 use Plugins\PetProfiles\PetProfilesServiceProvider;
 use Plugins\Recruitment\RecruitmentServiceProvider;
 use Plugins\Tickets\TicketsServiceProvider;
@@ -36,4 +37,5 @@ return [
     RecruitmentServiceProvider::class,
     ConsultationsServiceProvider::class,
     PetProfilesServiceProvider::class,
+    KnowledgeBaseServiceProvider::class,
 ];

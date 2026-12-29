@@ -31,7 +31,7 @@ class StructureModulesWave4Test extends TestCase
         $this->assertSame('/apes-cic', $apesCic->routePrefix);
         $this->assertSame('apes-cic.', $apesCic->routeNamePrefix);
         $this->assertSame('apes-cic.index', $apesCic->hubRouteName);
-        $this->assertSame(['tickets', 'cases', 'recruitment'], $apesCic->plugins);
+        $this->assertSame(['tickets', 'cases', 'recruitment', 'knowledge-base'], $apesCic->plugins);
         $this->assertTrue($modules->isEnabled('apes-cic'));
         $this->assertFileExists(base_path('modules/apes-cic/module.php'));
 

@@ -33,6 +33,7 @@ class PluginTranslationNamespacesTest extends TestCase
             'recruitment' => 'Recruitment',
             'consultations' => 'Consultations',
             'pet_profiles' => 'Pet Profiles',
+            'knowledge_base' => 'Knowledge base',
         ];
 
         foreach ($expected as $namespace => $name) {
@@ -42,7 +43,7 @@ class PluginTranslationNamespacesTest extends TestCase
         }
 
         $registry = app(PluginRegistry::class);
-        foreach (['cases', 'tickets', 'recruitment', 'consultations', 'pet-profiles'] as $slug) {
+        foreach (['cases', 'tickets', 'recruitment', 'consultations', 'pet-profiles', 'knowledge-base'] as $slug) {
             $manifest = $registry->plugin($slug);
             $ns = str_replace('-', '_', $slug);
             $this->assertSame($ns.'::plugin.name', $manifest->nameKey);

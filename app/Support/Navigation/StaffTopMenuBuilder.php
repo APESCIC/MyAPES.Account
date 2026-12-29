@@ -187,8 +187,16 @@ final class StaffTopMenuBuilder
             'system' => 'settings',
         ];
 
+        $contributed = [];
+        foreach ($adminPanel->groups as $group) {
+            if (! isset($icons[$group->key]) && $group->key !== 'support' && ! $group->isEmpty()) {
+                $contributed[] = $group->key;
+                $icons[$group->key] = $group->items[0]->icon;
+            }
+        }
+
         $items = [];
-        foreach (['overview', 'people', 'security', 'modules', 'communication', 'forms', 'system'] as $sectionKey) {
+        foreach (['overview', 'people', 'security', 'modules', 'communication', 'forms', ...$contributed, 'system'] as $sectionKey) {
             $group = collect($adminPanel->groups)->first(
                 static fn (NavGroup $group): bool => $group->key === $sectionKey && ! $group->isEmpty(),
             );

@@ -949,6 +949,10 @@ Route::middleware([
                     ->where('form', '(?:tickets\.open-a-ticket|tickets\.embed\.\d+|recruitment\.form\.\d+|custom\.contact-us|custom\.form\.\d+)')
                     ->name('forms.embed-preview');
             });
+            Route::middleware(['plugin.enabled:apes-cic,knowledge-base', 'can:apes-cic.knowledge-base.manage'])
+                ->group(function (): void {
+                    require base_path('plugins/knowledge-base/routes/admin.php');
+                });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')
                 ->name('tickets.embed-forms.index');

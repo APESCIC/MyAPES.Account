@@ -42,6 +42,7 @@
             "Plugins\\Recruitment\\": "plugins/recruitment/src/",
             "Plugins\\Consultations\\": "plugins/consultations/src/",
             "Plugins\\PetProfiles\\": "plugins/pet-profiles/src/",
+            "Plugins\\KnowledgeBase\\": "plugins/knowledge-base/src/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }

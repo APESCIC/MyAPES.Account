@@ -46,6 +46,8 @@ final class MorphMap
             'consultation' => 'Plugins\\Consultations\\Models\\PetCareConsultation',
             'recruitment_role' => 'Plugins\\Recruitment\\Models\\RecruitmentRole',
             'recruitment_application' => 'Plugins\\Recruitment\\Models\\RecruitmentApplication',
+            'knowledge_base_article' => 'Plugins\\KnowledgeBase\\Models\\KnowledgeBaseArticle',
+            'knowledge_base_category' => 'Plugins\\KnowledgeBase\\Models\\KnowledgeBaseCategory',
             'maintenance_window' => MaintenanceWindow::class,
             'role' => Role::class,
             'permission' => Permission::class,

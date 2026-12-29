@@ -18,6 +18,7 @@ use App\Modules\FirstPartyModuleRegistry;
 use App\Services\AuthorizationProfile;
 use App\Services\DatabaseModuleLifecycleManager;
 use App\Services\RegistryModuleNavigationProvider;
+use App\Support\Navigation\AdminPluginNavigationRegistry;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -34,6 +35,7 @@ class ExtensionRegistryServiceProvider extends ServiceProvider
         $this->app->singleton(PluginRegistry::class);
         $this->app->singleton(PublicNavigationRegistry::class);
         $this->app->singleton(StaffPluginNavigationRegistry::class);
+        $this->app->singleton(AdminPluginNavigationRegistry::class);
         $this->app->singleton(ManagedListRegistry::class);
         $this->app->singleton(FormRegistry::class);
         $this->app->singleton(FormHubDetailsRegistry::class);

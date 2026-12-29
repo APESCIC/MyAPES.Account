@@ -126,7 +126,7 @@ class ModuleLifecycleTest extends TestCase
             }
         }
 
-        $this->assertDatabaseCount('module_plugins', 9);
+        $this->assertDatabaseCount('module_plugins', 10);
     }
 
     public function test_install_recreates_an_available_shipped_instance_with_actor_provenance(): void
@@ -390,8 +390,9 @@ class ModuleLifecycleTest extends TestCase
             /** @var ModuleActiveRecordDetector $detector */
             $detector = app($instance->module->activeRecordDetector);
 
-            // Recruitment has no persisted records until Wave 1 CRUD.
-            $expected = $module === 'recruitment' ? 0 : 1;
+            // Recruitment has no persisted records until Wave 1 CRUD; knowledge base
+            // articles are content and never block disabling the plugin.
+            $expected = in_array($module, ['recruitment', 'knowledge-base'], true) ? 0 : 1;
             $this->assertSame($expected, $detector->count($instance), $key);
         }
     }

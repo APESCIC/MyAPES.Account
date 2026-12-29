@@ -7,6 +7,7 @@ use App\Core\Accounts\Role;
 use App\Core\Accounts\RoleSource;
 use App\Core\Accounts\User;
 use App\Services\AuthorizationRoleMaterializer;
+use App\Services\ModuleInstallationSynchronizer;
 use App\Support\Navigation\NavGroup;
 use App\Support\Navigation\NavItem;
 use App\Support\Navigation\NavPanel;
@@ -20,6 +21,12 @@ use Tests\TestCase;
 class WorkspaceNavigationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        app(ModuleInstallationSynchronizer::class)->synchronize();
+    }
 
     /**
      * @return array<string, array{0: ?string, 1: list<string>, 2: string}>
@@ -107,7 +114,7 @@ class WorkspaceNavigationTest extends TestCase
         $groupKeys = array_map(static fn (NavGroup $group): string => $group->key, $adminPanel->groups);
 
         $this->assertSame(
-            ['overview', 'people', 'security', 'modules', 'communication', 'forms', 'system', 'support'],
+            ['overview', 'people', 'security', 'modules', 'communication', 'forms', 'knowledge-base', 'system', 'support'],
             $groupKeys,
         );
 

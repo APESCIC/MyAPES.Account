@@ -23,7 +23,7 @@ return new ModuleManifest(
     icon: 'building-2',
     sortOrder: 10,
     staffArea: new ModuleStaffArea('apes-cic.index'),
-    plugins: ['tickets', 'cases', 'recruitment'],
+    plugins: ['tickets', 'cases', 'recruitment', 'knowledge-base'],
     pluginDefaults: is_array($defaults) ? $defaults : [],
     hubView: 'sub-cores.show',
     packagePath: __DIR__,
