@@ -216,6 +216,7 @@
 
 @media (min-width: 80rem) {
     .workspace-shell,
+    [data-ticket-embed],
     [data-recruitment-embed] {
         --sg-content-gutter: 1.5rem; /* 24px from 1280px */
     }

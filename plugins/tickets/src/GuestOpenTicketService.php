@@ -18,6 +18,7 @@ use App\Services\ProfileMatchSuggestionService;
 use App\Services\TemporaryPasswordService;
 use App\Support\ClientIdentityRules;
 use App\Support\PersonName;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
@@ -353,41 +354,9 @@ final class GuestOpenTicketService
     {
         $policyVersion = (string) config('myapes.consent.policy_version');
         $displayName = PersonName::display($validated['first_name'], $validated['last_name']);
-        $username = $this->temporaryPasswords->generateUsername(
-            $validated['first_name'],
-            $validated['last_name'],
-        );
-        $pin = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
 
-        $result = DB::transaction(function () use ($validated, $displayName, $username, $pin, $policyVersion): array {
-            $user = new User([
-                'name' => $displayName,
-                'username' => $username,
-                'email' => strtolower(trim($validated['email'])),
-                'password' => Str::password(32),
-                'identity_type' => User::IDENTITY_LOCAL,
-                'account_state' => User::ACCOUNT_STATE_INVITED,
-                'email_verified_at' => now(),
-            ]);
-            $user->registration_consented_at = now();
-            $user->registration_consent_policy_version = $policyVersion;
-            $user->save();
-
-            $this->accounts->grantPublicBaseline($user);
-            $user->contactPreference()->create([]);
-            $user->profile()->create([
-                'first_name' => $validated['first_name'],
-                'last_name' => $validated['last_name'],
-                'date_of_birth' => $validated['date_of_birth'],
-                'address_line_1' => $validated['address_line_1'],
-                'address_line_2' => $validated['address_line_2'] ?? null,
-                'town_city' => $validated['town_city'],
-                'county' => $validated['county'] ?? null,
-                'postcode' => $validated['postcode'],
-                'mobile_number' => $validated['mobile_number'],
-                'phone' => $validated['mobile_number'],
-            ]);
-            $this->pins->set($user, $pin);
+        $result = DB::transaction(function () use ($validated, $displayName, $policyVersion): array {
+            $user = $this->createInvitedAccount($validated, $policyVersion, now());
 
             $ticket = SupportTicket::query()->create([
                 'service_area' => $validated['service_area'],
@@ -436,9 +405,7 @@ final class GuestOpenTicketService
         /** @var SupportTicket $ticket */
         $ticket = $result['ticket'];
 
-        $this->runMatching($user, $validated, $request);
-        $plain = $this->temporaryPasswords->issue($user, null, 'temporary_password.issued');
-        $user->notify(new GuestOpenTicketWelcomeNotification($plain, $ticket));
+        $this->welcomeInvitedAccount($user, $ticket, $validated, $request->ip());
         $this->notifier->notify(
             $ticket,
             $user,
@@ -451,9 +418,65 @@ final class GuestOpenTicketService
     }
 
     /**
+     * Create an invited Public Account and its profile. Call inside a transaction.
+     *
      * @param  array<string, mixed>  $validated
      */
-    private function runMatching(User $user, array $validated, Request $request): void
+    public function createInvitedAccount(array $validated, string $policyVersion, CarbonInterface $consentedAt): User
+    {
+        $pin = str_pad((string) random_int(0, 9999), 4, '0', STR_PAD_LEFT);
+
+        $user = new User([
+            'name' => PersonName::display($validated['first_name'], $validated['last_name']),
+            'username' => $this->temporaryPasswords->generateUsername(
+                $validated['first_name'],
+                $validated['last_name'],
+            ),
+            'email' => strtolower(trim($validated['email'])),
+            'password' => Str::password(32),
+            'identity_type' => User::IDENTITY_LOCAL,
+            'account_state' => User::ACCOUNT_STATE_INVITED,
+            'email_verified_at' => now(),
+        ]);
+        $user->registration_consented_at = $consentedAt;
+        $user->registration_consent_policy_version = mb_substr($policyVersion, 0, 32);
+        $user->save();
+
+        $this->accounts->grantPublicBaseline($user);
+        $user->contactPreference()->create([]);
+        $user->profile()->create([
+            'first_name' => $validated['first_name'],
+            'last_name' => $validated['last_name'],
+            'date_of_birth' => $validated['date_of_birth'],
+            'address_line_1' => $validated['address_line_1'],
+            'address_line_2' => $validated['address_line_2'] ?? null,
+            'town_city' => $validated['town_city'],
+            'county' => $validated['county'] ?? null,
+            'postcode' => $validated['postcode'],
+            'mobile_number' => $validated['mobile_number'],
+            'phone' => $validated['mobile_number'],
+        ]);
+        $this->pins->set($user, $pin);
+
+        return $user;
+    }
+
+    /**
+     * Match the new profile and email sign-in details. Call after the transaction commits.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    public function welcomeInvitedAccount(User $user, SupportTicket $ticket, array $validated, ?string $ip): void
+    {
+        $this->runMatching($user, $validated, $ip);
+        $plain = $this->temporaryPasswords->issue($user, null, 'temporary_password.issued');
+        $user->notify(new GuestOpenTicketWelcomeNotification($plain, $ticket));
+    }
+
+    /**
+     * @param  array<string, mixed>  $validated
+     */
+    private function runMatching(User $user, array $validated, ?string $ip): void
     {
         $input = $this->matcher->normaliseInput([
             'first_name' => $validated['first_name'],
@@ -468,7 +491,7 @@ final class GuestOpenTicketService
         $exact = $this->matcher->findExact($input, $user->id);
         if ($exact !== null) {
             $this->links->link($user, $exact->user, $user, 'guest_open_ticket');
-            $this->matchAttempts->record($user, $request->ip(), ProfileMatchAttempt::OUTCOME_EXACT);
+            $this->matchAttempts->record($user, $ip, ProfileMatchAttempt::OUTCOME_EXACT);
 
             return;
         }
@@ -476,11 +499,11 @@ final class GuestOpenTicketService
         $partials = $this->matcher->findPartial($input, $user->id);
         if ($partials->isNotEmpty()) {
             $this->suggestions->suggestPartials($user, $partials);
-            $this->matchAttempts->record($user, $request->ip(), ProfileMatchAttempt::OUTCOME_PARTIAL);
+            $this->matchAttempts->record($user, $ip, ProfileMatchAttempt::OUTCOME_PARTIAL);
 
             return;
         }
 
-        $this->matchAttempts->record($user, $request->ip(), ProfileMatchAttempt::OUTCOME_NONE);
+        $this->matchAttempts->record($user, $ip, ProfileMatchAttempt::OUTCOME_NONE);
     }
 }
