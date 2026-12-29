@@ -1,3 +1,5 @@
+import { readCsrfToken } from './csrf-token.js';
+
 const MAX_RESULTS = 8;
 
 export const buildArticleLinkHtml = (title, url) =>
@@ -101,7 +103,7 @@ export const initKnowledgeBaseInsertArticle = (doc = document, win = window) => 
 
             return;
         }
-        const csrf = doc.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+        const csrf = readCsrfToken(doc);
         const payload = await fetchJson(suggestUrl, {
             method: 'POST',
             headers: {

@@ -1,3 +1,5 @@
+import { readCsrfToken } from './csrf-token.js';
+
 const MIN_LENGTH = 3;
 const DEBOUNCE_MS = 300;
 
@@ -31,7 +33,7 @@ export const initKnowledgeBaseSubjectSuggestions = (doc = document, win = window
       list.hidden = (articles ?? []).length === 0;
     };
     const fetchSuggestions = async (term) => {
-      const csrf = doc.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+      const csrf = readCsrfToken(doc);
       const response = await win.fetch(url, {
         method: 'POST',
         headers: {
@@ -80,7 +82,7 @@ export const initKnowledgeBaseSubjectSuggestions = (doc = document, win = window
           return;
         }
         timer = win.setTimeout(async () => {
-          const csrf = doc.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+          const csrf = readCsrfToken(doc);
           const response = await win.fetch(url, {
             method: 'POST',
             headers: {
