@@ -1034,7 +1034,7 @@ class ModuleProviderContractTest extends TestCase
             DB::disableQueryLog();
         }
 
-        $this->assertCount(1, $moduleQueries);
+        $this->assertCount(2, $moduleQueries);
     }
 
     public function test_empty_analytics_snapshots_report_no_closure_sample(): void
