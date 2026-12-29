@@ -4,6 +4,7 @@ namespace Plugins\KnowledgeBase\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
 use Plugins\KnowledgeBase\Services\ArticleSearch;
@@ -17,6 +18,24 @@ class HelpCentreController extends Controller
         private readonly HelpCentreService $helpCentre,
         private readonly KnowledgeBaseState $state,
     ) {}
+
+    public function publicSuggest(Request $request): JsonResponse
+    {
+        $this->abortUnlessEnabled();
+
+        $term = $request->validate([
+            'q' => ['required', 'string', 'max:200'],
+        ])['q'];
+
+        $articles = $this->search->published($term, $this->helpCentre->serviceFromRequest($request), null, 3);
+
+        return response()->json([
+            'articles' => $articles->map(static fn ($article): array => [
+                'title' => $article->title,
+                'url' => route('help-centre.articles.show', $article->slug),
+            ])->values()->all(),
+        ]);
+    }
 
     public function index(Request $request): View
     {

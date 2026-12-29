@@ -11,6 +11,8 @@ use App\Support\Navigation\AdminPluginNavigationRegistry;
 use Illuminate\Support\Facades\View;
 use Plugins\KnowledgeBase\Dashboard\KnowledgeBaseActiveRecordDetector;
 use Plugins\KnowledgeBase\Support\KnowledgeBaseState;
+use Plugins\KnowledgeBase\View\HelpSearchSuggestionsComposer;
+use Plugins\KnowledgeBase\View\OpenTicketSuggestionsComposer;
 use Plugins\KnowledgeBase\View\TicketReplyKnowledgeBaseComposer;
 
 class KnowledgeBaseServiceProvider extends PluginServiceProvider
@@ -23,6 +25,7 @@ class KnowledgeBaseServiceProvider extends PluginServiceProvider
 
         $this->registerAdminNavigation();
         $this->registerTicketReplyTools();
+        $this->registerSubjectSuggestions();
     }
 
     protected function manifest(): PluginManifest
@@ -57,6 +60,15 @@ class KnowledgeBaseServiceProvider extends PluginServiceProvider
     private function registerTicketReplyTools(): void
     {
         View::composer('tickets::tickets.show', TicketReplyKnowledgeBaseComposer::class);
+    }
+
+    private function registerSubjectSuggestions(): void
+    {
+        View::composer(
+            ['tickets::public.index', 'tickets::tickets.index'],
+            OpenTicketSuggestionsComposer::class,
+        );
+        View::composer('legal.help', HelpSearchSuggestionsComposer::class);
     }
 
     private function registerAdminNavigation(): void

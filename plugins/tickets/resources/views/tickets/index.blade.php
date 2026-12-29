@@ -139,8 +139,11 @@
                         </select>
                     </div>
                 @endif
-                <label for="subject">{{ __('tickets::ui.index.blade.subject') }}</label>
-                <input id="subject" name="subject" value="{{ old('subject') }}" required>
+                <div @if(!empty($kbSubjectSuggestionsUrl)) data-kb-subject-suggest data-kb-suggest-url="{{ $kbSubjectSuggestionsUrl }}" @endif>
+                    <label for="subject">{{ __('tickets::ui.index.blade.subject') }}</label>
+                    <input id="subject" name="subject" value="{{ old('subject') }}" required>
+                    <ul data-kb-subject-results hidden></ul>
+                </div>
                 <label for="description">{{ __('tickets::ui.index.blade.description') }}</label>
                 <x-rich-text-editor name="description" :value="old('description')" required />
                 @if(($uploadsEnabled ?? false) && $usesHierarchicalCategories)

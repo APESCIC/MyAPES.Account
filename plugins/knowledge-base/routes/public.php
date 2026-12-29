@@ -9,6 +9,9 @@ use Plugins\KnowledgeBase\Http\Controllers\HelpCentreController;
 */
 
 Route::prefix('help-centre')->name('help-centre.')->group(function (): void {
+    Route::post('/suggest', [HelpCentreController::class, 'publicSuggest'])
+        ->middleware('throttle:30,1')
+        ->name('suggest');
     Route::get('/', [HelpCentreController::class, 'index'])->name('index');
     Route::get('/search', [HelpCentreController::class, 'search'])->name('search');
     Route::get('/categories/{slug}', [HelpCentreController::class, 'category'])->name('categories.show');
