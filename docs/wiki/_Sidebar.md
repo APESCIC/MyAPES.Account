@@ -28,6 +28,7 @@
 - [[Cases|Plugin-Cases]]
 - [[Recruitment|Plugin-Recruitment]]
 - [[Consultations|Plugin-Consultations]]
+- [[Knowledge base|Plugin-Knowledge-base]]
 
 **Developers**
 - [[Local setup (Herd)|Dev-Local-setup-Herd]]

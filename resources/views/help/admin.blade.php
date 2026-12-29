@@ -67,6 +67,13 @@
             <p>{{ __('help.admin.recruitment.body') }}</p>
         </section>
 
+        @if (Route::has('admin.knowledge-base.index'))
+            <section id="knowledge-base">
+                <h2>{{ __('help.admin.knowledge_base.heading') }}</h2>
+                <p>{{ __('help.admin.knowledge_base.body') }}</p>
+            </section>
+        @endif
+
         <section id="forms">
             <h2>{{ __('help.admin.forms.heading') }}</h2>
             <p>{{ __('help.admin.forms.hub') }}</p>
