@@ -12,6 +12,7 @@ use App\Core\Attachments\SupportAttachment;
 use App\Services\AuthorizationMetadataSynchronizer;
 use App\Services\AuthorizationProfile;
 use App\Services\AuthorizationRoleMaterializer;
+use App\Core\Extensions\Plugins\PluginEnablement;
 use App\Services\ModuleInstallationSynchronizer;
 use App\Support\DefaultJobRoles;
 use Carbon\CarbonImmutable;
@@ -30,6 +31,8 @@ use Plugins\Consultations\Models\PetCareConsultation;
 use Plugins\PetProfiles\Models\PetProfile;
 use Plugins\Recruitment\Models\RecruitmentApplication;
 use Plugins\Recruitment\Models\RecruitmentRole;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
+use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
 use Plugins\Tickets\Models\SupportTicket;
 
 /**
@@ -260,6 +263,66 @@ class DemoDataSeeder extends Seeder
         $this->seedRecruitment($logins['hr@example.test'], $serviceUsers);
         $this->seedCallLogs($serviceUsers, $staff);
         $this->seedAttachments($apesCicTickets);
+        $this->seedKnowledgeBase();
+    }
+
+    private function seedKnowledgeBase(): void
+    {
+        if (! app(PluginEnablement::class)->isEnabled('apes-cic', 'knowledge-base')) {
+            return;
+        }
+
+        $accounts = KnowledgeBaseCategory::query()->updateOrCreate(
+            ['slug' => 'accounts-and-sign-in'],
+            ['name' => 'Accounts and sign-in', 'description' => 'Opening and using your account', 'sort_order' => 1],
+        );
+        $tickets = KnowledgeBaseCategory::query()->updateOrCreate(
+            ['slug' => 'tickets'],
+            ['name' => 'Tickets', 'description' => 'Getting help from APES', 'sort_order' => 2],
+        );
+
+        KnowledgeBaseArticle::query()->updateOrCreate(
+            ['slug' => 'reset-your-password'],
+            [
+                'knowledge_base_category_id' => $accounts->id,
+                'title' => 'Reset your password',
+                'summary' => 'What to do when you cannot sign in.',
+                'body' => '<p>Use <strong>Forgot password</strong> on the sign-in page.</p>',
+                'keywords' => 'password, sign in',
+                'service' => 'apes-cic',
+                'status' => KnowledgeBaseArticle::STATUS_PUBLISHED,
+                'sort_order' => 1,
+                'published_at' => $this->baseTime->subDays(30),
+            ],
+        );
+
+        KnowledgeBaseArticle::query()->updateOrCreate(
+            ['slug' => 'open-a-ticket'],
+            [
+                'knowledge_base_category_id' => $tickets->id,
+                'title' => 'Open a ticket',
+                'summary' => 'How to ask APES for help.',
+                'body' => '<p>Choose <strong>Open a ticket</strong> from the menu and describe your question.</p>',
+                'keywords' => 'ticket, support',
+                'service' => 'apes-cic',
+                'status' => KnowledgeBaseArticle::STATUS_PUBLISHED,
+                'sort_order' => 1,
+                'published_at' => $this->baseTime->subDays(20),
+            ],
+        );
+
+        KnowledgeBaseArticle::query()->updateOrCreate(
+            ['slug' => 'draft-article-placeholder'],
+            [
+                'knowledge_base_category_id' => $accounts->id,
+                'title' => 'Draft article (demo only)',
+                'summary' => 'This article stays in draft for admin testing.',
+                'body' => '<p>Not shown on the public help centre.</p>',
+                'service' => 'apes-cic',
+                'status' => KnowledgeBaseArticle::STATUS_DRAFT,
+                'sort_order' => 2,
+            ],
+        );
     }
 
     /**
