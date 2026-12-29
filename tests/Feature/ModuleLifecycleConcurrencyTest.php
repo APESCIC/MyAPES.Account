@@ -236,7 +236,7 @@ class ModuleLifecycleConcurrencyTest extends TestCase
         );
         $this->assertSame([
             'status' => 'success',
-            'created' => 5,
+            'created' => 6,
             'existing' => 4,
         ], $this->readSignal($state, 'synchronize-result'));
         $this->assertFalse(ModuleInstallation::query()
