@@ -281,13 +281,14 @@ class DemoDataSeeder extends Seeder
             ['name' => 'Tickets', 'description' => 'Getting help from APES', 'sort_order' => 2],
         );
 
-        KnowledgeBaseArticle::query()->updateOrCreate(
+        KnowledgeBaseArticle::updateOrCreate(
             ['slug' => 'reset-your-password'],
             [
                 'knowledge_base_category_id' => $accounts->id,
                 'title' => 'Reset your password',
                 'summary' => 'What to do when you cannot sign in.',
                 'body' => '<p>Use <strong>Forgot password</strong> on the sign-in page.</p>',
+                'search_text' => KnowledgeBaseArticle::plainText('<p>Use <strong>Forgot password</strong> on the sign-in page.</p>'),
                 'keywords' => 'password, sign in',
                 'service' => 'apes-cic',
                 'status' => KnowledgeBaseArticle::STATUS_PUBLISHED,
@@ -296,13 +297,14 @@ class DemoDataSeeder extends Seeder
             ],
         );
 
-        KnowledgeBaseArticle::query()->updateOrCreate(
+        KnowledgeBaseArticle::updateOrCreate(
             ['slug' => 'open-a-ticket'],
             [
                 'knowledge_base_category_id' => $tickets->id,
                 'title' => 'Open a ticket',
                 'summary' => 'How to ask APES for help.',
                 'body' => '<p>Choose <strong>Open a ticket</strong> from the menu and describe your question.</p>',
+                'search_text' => KnowledgeBaseArticle::plainText('<p>Choose <strong>Open a ticket</strong> from the menu and describe your question.</p>'),
                 'keywords' => 'ticket, support',
                 'service' => 'apes-cic',
                 'status' => KnowledgeBaseArticle::STATUS_PUBLISHED,
@@ -311,13 +313,14 @@ class DemoDataSeeder extends Seeder
             ],
         );
 
-        KnowledgeBaseArticle::query()->updateOrCreate(
+        KnowledgeBaseArticle::updateOrCreate(
             ['slug' => 'draft-article-placeholder'],
             [
                 'knowledge_base_category_id' => $accounts->id,
                 'title' => 'Draft article (demo only)',
                 'summary' => 'This article stays in draft for admin testing.',
                 'body' => '<p>Not shown on the public help centre.</p>',
+                'search_text' => KnowledgeBaseArticle::plainText('<p>Not shown on the public help centre.</p>'),
                 'service' => 'apes-cic',
                 'status' => KnowledgeBaseArticle::STATUS_DRAFT,
                 'sort_order' => 2,
