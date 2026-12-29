@@ -26,6 +26,7 @@ return [
     'details' => 'Details',
     'consent' => 'I agree to APES processing this information to handle my ticket, as described in the privacy notice.',
     'consent_body' => 'I agree that APES CIC may use these details to handle my request, as described in the',
+    'consent_account_body' => 'I agree to APES CIC creating my Public Account and using these details to handle my request, as described in the',
     'privacy_link' => 'Privacy notice',
     'recaptcha_note' => 'This form uses Google reCAPTCHA to reduce spam.',
     'errors_heading' => 'Check the form',

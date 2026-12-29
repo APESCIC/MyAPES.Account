@@ -165,7 +165,7 @@
                         @if (filled($shownConsent))
                             {{ $shownConsent }}
                         @endif
-                        {{ __('tickets::embed.consent_body') }}
+                        {{ ($registrationOpen ?? false) ? __('tickets::embed.consent_account_body') : __('tickets::embed.consent_body') }}
                         <a href="{{ $privacyNoticeUrl }}" target="_blank" rel="noopener noreferrer">{{ __('tickets::embed.privacy_link') }}</a>.
                         @unless ($preview)
                             {{ __('tickets::embed.recaptcha_note') }}

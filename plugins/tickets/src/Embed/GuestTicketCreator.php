@@ -188,7 +188,8 @@ final class GuestTicketCreator
                 }
             }
 
-            $owner = $ticket->user_id !== null ? $ticket->user : ($created ?? $matched);
+            $alreadyOwned = $ticket->user_id !== null;
+            $owner = $alreadyOwned ? $ticket->user : ($created ?? $matched);
             $ticket->forceFill([
                 'guest_email_verified_at' => now(),
                 'user_id' => $owner?->id,
@@ -201,6 +202,19 @@ final class GuestTicketCreator
                 ]));
             }
             $ticket->save();
+
+            if ($owner !== null && ! $alreadyOwned) {
+                $context = [
+                    'target_user_id' => $owner->id,
+                    'ticket_id' => $ticket->id,
+                    'embed_form_id' => $ticket->embed_form_id,
+                    'consent_policy_version' => $ticket->guest_consent_policy_version,
+                ];
+                if ($created !== null) {
+                    $auditLogger->record('auth.embed_account_created', null, $created, $context);
+                }
+                $auditLogger->record('tickets.embed_linked', $owner, $ticket, $context);
+            }
 
             if ($created !== null) {
                 $ticket->messages()->create([
