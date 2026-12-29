@@ -77,6 +77,7 @@ import { initGuidedTour } from './workspace/guided-tour.js';
 import { initNotificationBell } from './workspace/notification-bell.js';
 import { initQaSwitcher } from './workspace/qa-switcher.js';
 import { initRichTextEditors } from './workspace/rich-text-editor.js';
+import { initKnowledgeBaseInsertArticle } from './knowledge-base/insert-article.js';
 import { applyAppearance, initThemeSwitcher, readAppearanceFromDocument } from './workspace/theme-switcher.js';
 import { initToasts } from './workspace/toasts.js';
 
@@ -154,6 +155,7 @@ initFormActions();
 initEmbedCopyButtons();
 initFileUploads();
 initRichTextEditors();
+initKnowledgeBaseInsertArticle();
 
 const drawer = initWorkspaceDrawer({
     onOpen: () => applyAppearance(readAppearanceFromDocument()),

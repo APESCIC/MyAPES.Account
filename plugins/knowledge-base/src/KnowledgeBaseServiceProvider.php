@@ -8,8 +8,10 @@ use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Support\Navigation\AdminPluginNavigationItem;
 use App\Support\Navigation\AdminPluginNavigationRegistry;
+use Illuminate\Support\Facades\View;
 use Plugins\KnowledgeBase\Dashboard\KnowledgeBaseActiveRecordDetector;
 use Plugins\KnowledgeBase\Support\KnowledgeBaseState;
+use Plugins\KnowledgeBase\View\TicketReplyKnowledgeBaseComposer;
 
 class KnowledgeBaseServiceProvider extends PluginServiceProvider
 {
@@ -20,6 +22,7 @@ class KnowledgeBaseServiceProvider extends PluginServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'knowledge_base');
 
         $this->registerAdminNavigation();
+        $this->registerTicketReplyTools();
     }
 
     protected function manifest(): PluginManifest
@@ -49,6 +52,11 @@ class KnowledgeBaseServiceProvider extends PluginServiceProvider
                 dirname(__DIR__).'/routes/admin.php',
             ],
         );
+    }
+
+    private function registerTicketReplyTools(): void
+    {
+        View::composer('tickets::tickets.show', TicketReplyKnowledgeBaseComposer::class);
     }
 
     private function registerAdminNavigation(): void

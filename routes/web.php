@@ -287,6 +287,13 @@ Route::middleware([
     Route::get('/workspace/search/records', WorkspaceRecordSearchController::class)
         ->middleware('throttle:60,1')
         ->name('workspace.search.records');
+
+    Route::middleware(['plugin.enabled:apes-cic,knowledge-base', 'can:apes-cic.knowledge-base.view'])
+        ->prefix('knowledge-base/staff')
+        ->name('knowledge-base.staff.')
+        ->group(function (): void {
+            require base_path('plugins/knowledge-base/routes/staff.php');
+        });
     Route::get('/help/staff', [HelpController::class, 'staff'])->name('help.staff');
     Route::get('/help/admin', [HelpController::class, 'admin'])->name('help.admin');
     Route::get('/staff/report-problem', [StaffReportProblemController::class, 'create'])

@@ -11,6 +11,12 @@ return [
         'published' => 'Published',
         'archived' => 'Archived',
     ],
+    'staff' => [
+        'insert_article' => 'Insert article',
+        'search_articles' => 'Search published articles',
+        'no_articles' => 'No published articles matched.',
+        'suggested_heading' => 'Suggested articles',
+    ],
     'public' => [
         'title' => 'Help centre',
         'heading' => 'Help centre',
