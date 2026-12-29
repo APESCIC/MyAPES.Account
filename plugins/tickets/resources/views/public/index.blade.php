@@ -79,6 +79,10 @@
                     @if($showGuestSignUp)
                         <fieldset data-guest-profile-fields>
                             <legend>{{ __('tickets::public.profile_heading') }}</legend>
+                            <p class="ticket-register-note" role="note" data-register-note>
+                                <strong>{{ __('tickets::public.register_note_heading') }}</strong>
+                                {{ __('tickets::public.register_note_body') }}
+                            </p>
                             <div class="row">
                                 <div>
                                     <label for="first_name">{{ __('tickets::public.fields.first_name') }}</label>
@@ -129,6 +133,9 @@
                         </fieldset>
                     @endif
 
+                    @if($showGuestSignUp)
+                        <h3 data-guest-ticket-fields>{{ __('tickets::public.ticket_heading') }}</h3>
+                    @endif
                     <div class="row">
                         <div>
                             <label for="service">{{ __('tickets::public.service_label') }}</label>
@@ -207,14 +214,14 @@
                                     <a
                                         href="{{ $privacyNoticeUrl }}"
                                         @if ($privacyOpensExternally) target="_blank" rel="noopener noreferrer" @endif
-                                    >{{ __('tickets::public.privacy_notice') }}</a>.
+                                    >{{ __('tickets::public.privacy_notice') }}</a>{{ __('tickets::public.consent_account') }}
                                 </span>
                             </label>
                             @error('registration_consent')<p class="error">{{ $message }}</p>@enderror
                         </fieldset>
                     @endif
 
-                    <button type="submit">{{ __('tickets::ui.index.blade.create_ticket') }}</button>
+                    <button type="submit">{{ $showGuestSignUp ? __('tickets::public.guest_submit') : __('tickets::ui.index.blade.create_ticket') }}</button>
                 </form>
             </div>
 

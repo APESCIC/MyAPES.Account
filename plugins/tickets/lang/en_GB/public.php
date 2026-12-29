@@ -16,6 +16,10 @@ return [
     'intro_form' => 'Pick the service and area, then tell us what you need. We will open the ticket in that service for you straight away.',
     'form_heading' => 'Your ticket',
     'profile_heading' => 'Your details',
+    'ticket_heading' => 'About your ticket',
+    'register_note_heading' => 'New to MyAPES?',
+    'register_note_body' => "We'll create your Public Account from these details, so you can follow your ticket and reply. We'll email your sign-in details.",
+    'guest_submit' => 'Send ticket and create my account',
     'service_label' => 'Service',
     'select_service' => 'Select a service',
     'select_area' => 'Select an area',
@@ -32,6 +36,7 @@ return [
     'terms_of_use' => 'terms of use',
     'consent_and' => 'and',
     'privacy_notice' => 'privacy notice',
+    'consent_account' => ', and to APES creating my Public Account.',
     'fields' => [
         'first_name' => 'First name',
         'last_name' => 'Last name',
@@ -48,7 +53,7 @@ return [
         'postcode' => 'Postcode',
     ],
     'validation' => [
-        'consent_required' => 'You must accept the terms of use and privacy notice to open a ticket.',
+        'consent_required' => 'You must accept the terms of use, the privacy notice and the creation of your Public Account to open a ticket.',
         'email_required' => 'Enter your email address so we can send your ticket and sign-in details.',
         'staff_email' => 'Staff email addresses cannot open a public ticket here. Use the staff ticket screens instead.',
         'registration_closed' => 'Public registration is closed. Sign in with your existing account to open a ticket.',
@@ -57,7 +62,7 @@ return [
     ],
     'check_email' => [
         'title' => 'Check your email',
-        'body' => 'If we can open a ticket with the details you gave, we have sent the next steps to that email address. Check your inbox and spam folder.',
+        'body' => 'We have sent the next steps to the email address you gave. If you are new to MyAPES, the email has your ticket reference and sign-in details. If you already have an account, the email asks you to sign in and confirm the ticket. Check your inbox and spam folder.',
         'sign_in' => 'Public Login',
         'home' => 'Back to home',
     ],
@@ -71,7 +76,7 @@ return [
         'welcome' => [
             'subject' => 'Ticket :reference and your MyAPES Account sign-in details',
             'greeting' => 'Hello :name,',
-            'intro' => 'We opened ticket :reference and created a MyAPES Account for you. Use the details below to sign in. You must choose a new permanent password on first sign-in.',
+            'intro' => 'We opened ticket :reference and created a MyAPES Public Account for you. Use the details below to sign in, follow your ticket and reply.',
             'username_label' => 'Username',
             'password_label' => 'Temporary password',
             'expiry' => 'This temporary password expires in :hours hours and can only be used to sign in once before you change it.',
