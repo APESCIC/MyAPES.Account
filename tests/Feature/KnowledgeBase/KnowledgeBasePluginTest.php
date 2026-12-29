@@ -7,6 +7,8 @@ use App\Core\Accounts\AuditLog;
 use App\Core\Extensions\Plugins\PluginEnablement;
 use Plugins\KnowledgeBase\KnowledgeBaseAbilities;
 use Plugins\KnowledgeBase\KnowledgeBaseAudit;
+use App\Http\Controllers\SitemapController;
+use Illuminate\Support\Facades\Cache;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
 
 class KnowledgeBasePluginTest extends KnowledgeBaseTestCase
@@ -26,6 +28,10 @@ class KnowledgeBasePluginTest extends KnowledgeBaseTestCase
         $this->actingAs($admin)->get(route('admin.index'))
             ->assertOk()
             ->assertDontSee(route('admin.knowledge-base.index'), false);
+
+        Cache::forget(SitemapController::CACHE_KEY);
+        $sitemap = $this->get('/sitemap.xml')->assertOk()->getContent();
+        $this->assertStringNotContainsString(route('help-centre.index'), $sitemap);
 
         $enablement->enable($admin, 'apes-cic', 'knowledge-base', (int) $disabled->lock_version);
         $this->assertTrue($enablement->isEnabled('apes-cic', 'knowledge-base'));

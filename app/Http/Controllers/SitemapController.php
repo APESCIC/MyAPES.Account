@@ -7,6 +7,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
+use Plugins\KnowledgeBase\Support\KnowledgeBaseState;
 use Plugins\Recruitment\Models\RecruitmentRole;
 
 class SitemapController extends Controller
@@ -54,7 +55,8 @@ class SitemapController extends Controller
             }
 
             try {
-                if (\Illuminate\Support\Facades\Route::has('help-centre.index')) {
+                if (\Illuminate\Support\Facades\Route::has('help-centre.index')
+                    && app(KnowledgeBaseState::class)->enabled()) {
                     $urls[] = ['loc' => route('help-centre.index'), 'lastmod' => null];
 
                     $categories = KnowledgeBaseCategory::query()->orderBy('sort_order')->get(['slug', 'updated_at']);
