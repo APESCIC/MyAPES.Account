@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
 use Plugins\KnowledgeBase\Services\ArticleSearch;
+use Plugins\KnowledgeBase\Services\ArticleStatsRecorder;
 use Plugins\KnowledgeBase\Support\HelpCentreService;
 use Plugins\KnowledgeBase\Support\KnowledgeBaseState;
 
@@ -17,6 +18,7 @@ class HelpCentreController extends Controller
         private readonly ArticleSearch $search,
         private readonly HelpCentreService $helpCentre,
         private readonly KnowledgeBaseState $state,
+        private readonly ArticleStatsRecorder $stats,
     ) {}
 
     public function publicSuggest(Request $request): JsonResponse
@@ -108,10 +110,17 @@ class HelpCentreController extends Controller
 
         abort_if($article === null, 404);
 
+        $viewKey = 'kb_article_view_'.$article->id;
+        if (! $request->session()->get($viewKey, false)) {
+            $this->stats->recordView((int) $article->id);
+            $request->session()->put($viewKey, true);
+        }
+
         return view('knowledge_base::public.article', [
             'service' => $service,
             'article' => $article,
             'related' => $this->search->related($article),
+            'feedbackGiven' => (bool) $request->session()->get('kb_article_feedback_'.$article->id, false),
         ]);
     }
 

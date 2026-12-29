@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Plugins\KnowledgeBase\Http\Controllers\ArticleFeedbackController;
 use Plugins\KnowledgeBase\Http\Controllers\HelpCentreController;
 
 /*
@@ -16,4 +17,7 @@ Route::prefix('help-centre')->name('help-centre.')->group(function (): void {
     Route::get('/search', [HelpCentreController::class, 'search'])->name('search');
     Route::get('/categories/{slug}', [HelpCentreController::class, 'category'])->name('categories.show');
     Route::get('/articles/{slug}', [HelpCentreController::class, 'article'])->name('articles.show');
+    Route::post('/articles/{slug}/feedback', [ArticleFeedbackController::class, 'store'])
+        ->middleware('throttle:30,1')
+        ->name('articles.feedback');
 });

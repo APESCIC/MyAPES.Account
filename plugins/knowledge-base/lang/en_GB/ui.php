@@ -39,6 +39,11 @@ return [
         'still_need_help' => 'Still need help?',
         'open_ticket' => 'Open a ticket',
         'public_url' => 'Public link',
+        'feedback_heading' => 'Was this article helpful?',
+        'feedback_prompt' => 'Your answer is anonymous and is only counted once during this visit.',
+        'feedback_yes' => 'Yes',
+        'feedback_no' => 'No',
+        'feedback_thanks' => 'Thank you for your feedback.',
     ],
     'admin' => [
         'intro' => 'Write and publish help articles for the public. Staff can insert any published article into a ticket reply.',
@@ -70,6 +75,8 @@ return [
         'move_down' => 'Move down',
         'status_summary' => 'Article counts by status',
         'published_at' => 'Published :date',
+        'stats_views' => 'Views (30 days)',
+        'stats_helpful' => 'Helpful',
         'filters' => [
             'search' => 'Search',
             'status' => 'Status',

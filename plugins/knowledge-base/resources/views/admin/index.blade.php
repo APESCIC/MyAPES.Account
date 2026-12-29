@@ -110,6 +110,8 @@
                                 <th scope="col">{{ __('knowledge_base::ui.admin.fields.category') }}</th>
                                 <th scope="col">{{ __('knowledge_base::ui.admin.fields.status') }}</th>
                                 <th scope="col">{{ __('knowledge_base::ui.admin.fields.service') }}</th>
+                                <th scope="col">{{ __('knowledge_base::ui.admin.stats_views') }}</th>
+                                <th scope="col">{{ __('knowledge_base::ui.admin.stats_helpful') }}</th>
                                 <th scope="col">{{ __('knowledge_base::ui.admin.actions') }}</th>
                             </tr>
                         </thead>
@@ -122,6 +124,9 @@
                                     <td>{{ $article->category?->name ?? __('knowledge_base::ui.admin.uncategorised') }}</td>
                                     <td>{{ $article->statusLabel() }}</td>
                                     <td>{{ $article->serviceLabel() }}</td>
+                                    @php($stat = $articleStats[$article->id] ?? ['views' => 0, 'helpful_percent' => null])
+                                    <td>{{ (int) $stat['views'] }}</td>
+                                    <td>{{ $stat['helpful_percent'] === null ? '—' : $stat['helpful_percent'].'%' }}</td>
                                     <td class="actions">
                                         <a href="{{ route('admin.knowledge-base.articles.edit', $article) }}">{{ __('knowledge_base::ui.admin.edit') }}</a>
                                         <form method="post" action="{{ route('admin.knowledge-base.articles.move', $article) }}" class="kb-inline-actions">

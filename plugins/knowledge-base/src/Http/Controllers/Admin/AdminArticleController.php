@@ -10,11 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
+use Plugins\KnowledgeBase\Services\ArticleStatsRecorder;
 use Plugins\KnowledgeBase\Services\KnowledgeBaseArticleAdmin;
 
 class AdminArticleController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, ArticleStatsRecorder $stats): View
     {
         $filters = [
             'q' => trim((string) $request->query('q', '')),
@@ -50,8 +51,14 @@ class AdminArticleController extends Controller
             ->groupBy('status')
             ->pluck('aggregate', 'status');
 
+        $articleStats = [];
+        foreach ($articles as $article) {
+            $articleStats[$article->id] = $stats->totalsForArticle((int) $article->id);
+        }
+
         return view('knowledge_base::admin.index', [
             'articles' => $articles,
+            'articleStats' => $articleStats,
             'categories' => KnowledgeBaseCategory::query()->ordered()->withCount('articles')->get(),
             'filters' => $filters,
             'statusCounts' => $statusCounts,
