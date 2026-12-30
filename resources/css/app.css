@@ -3734,6 +3734,14 @@ html[data-live-chat-embed] body {
     gap: 0.35rem;
 }
 
+[data-live-chat-embed] .live-chat-hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 [data-live-chat-embed] .live-chat-start {
     display: grid;
     gap: 0.35rem;

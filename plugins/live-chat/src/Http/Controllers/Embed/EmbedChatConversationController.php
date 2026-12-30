@@ -8,7 +8,9 @@ use Illuminate\Http\Request;
 use Plugins\LiveChat\Models\LiveChatConversation;
 use Plugins\LiveChat\Models\LiveChatMessage;
 use Plugins\LiveChat\Support\LiveChatConversationService;
+use Plugins\LiveChat\Support\LiveChatLog;
 use Plugins\LiveChat\Support\LiveChatSettings;
+use Plugins\LiveChat\Support\LiveChatSpamGuard;
 use Plugins\LiveChat\Support\LiveChatState;
 use Plugins\LiveChat\Support\LiveChatVisitorIdentity;
 
@@ -20,9 +22,12 @@ class EmbedChatConversationController extends Controller
         LiveChatSettings $settings,
         LiveChatConversationService $conversations,
         LiveChatVisitorIdentity $identity,
+        LiveChatSpamGuard $spam,
+        LiveChatLog $log,
     ): JsonResponse {
         abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
         abort_unless($settings->isOpenNow(), 409);
+        $spam->assertAllowed($request);
 
         $validated = $request->validate([
             'name' => ['nullable', 'string', 'max:120'],
@@ -44,6 +49,12 @@ class EmbedChatConversationController extends Controller
             $request->headers->get('Origin') ?: $request->headers->get('Referer'),
             $visitor['user_id'],
         );
+
+        $log->info('conversation_started', [
+            'conversation_id' => $started['conversation']->id,
+            'origin' => $started['conversation']->source_origin,
+            'signed_in' => $visitor['user_id'] !== null,
+        ]);
 
         return response()->json([
             'public_id' => $started['conversation']->public_id,
@@ -69,9 +80,12 @@ class EmbedChatConversationController extends Controller
         Request $request,
         string $publicId,
         LiveChatConversationService $conversations,
+        LiveChatSpamGuard $spam,
+        LiveChatLog $log,
     ): JsonResponse {
         $conversation = $this->visitorConversation($request, $publicId, $conversations);
         abort_if($conversation->status === LiveChatConversation::STATUS_CLOSED, 409);
+        $spam->assertAllowed($request, (string) $request->headers->get('X-Live-Chat-Token', ''));
 
         $validated = $request->validate([
             'message' => ['required', 'string', 'max:4000'],
@@ -84,6 +98,11 @@ class EmbedChatConversationController extends Controller
             null,
             LiveChatMessage::VISIBILITY_PUBLIC,
         );
+
+        $log->info('visitor_message', [
+            'conversation_id' => $conversation->id,
+            'message_id' => $message->id,
+        ]);
 
         return response()->json([
             'message' => [

@@ -11,6 +11,7 @@ use App\Core\Extensions\Plugins\PluginServiceProvider;
 use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Support\Navigation\AdminPluginNavigationItem;
 use App\Support\Navigation\AdminPluginNavigationRegistry;
+use Plugins\LiveChat\Console\PruneLiveChatTranscriptsCommand;
 use Plugins\LiveChat\Dashboard\LiveChatActiveRecordDetector;
 use Plugins\LiveChat\Support\LiveChatState;
 
@@ -24,6 +25,10 @@ class LiveChatServiceProvider extends PluginServiceProvider
 
         $this->registerAdminNavigation();
         $this->registerStaffNavigation();
+
+        if ($this->app->runningInConsole()) {
+            $this->commands([PruneLiveChatTranscriptsCommand::class]);
+        }
     }
 
     protected function manifest(): PluginManifest

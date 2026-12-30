@@ -6,6 +6,7 @@ use App\Core\Accounts\User;
 use App\Core\Extensions\Models\ModuleInstallation;
 use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\RateLimiter;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Tests\TestCase;
 
@@ -17,6 +18,7 @@ abstract class LiveChatTestCase extends TestCase
     {
         parent::setUp();
         app(ModuleInstallationSynchronizer::class)->synchronize();
+        RateLimiter::clear('live-chat:ip:127.0.0.1');
     }
 
     protected function admin(): User

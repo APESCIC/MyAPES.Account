@@ -118,6 +118,7 @@
                 body: JSON.stringify({
                     name: data.get('name'),
                     email: data.get('email'),
+                    company: data.get('company'),
                     message: message,
                 }),
             }).then(function (response) {
@@ -137,7 +138,10 @@
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: headers(true),
-                body: JSON.stringify({ message: message }),
+                body: JSON.stringify({
+                    message: message,
+                    company: data.get('company'),
+                }),
             }).then(function (response) {
                 return response.json().then(function (payload) {
                     if (!response.ok) {

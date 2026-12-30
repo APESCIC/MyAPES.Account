@@ -51,6 +51,7 @@ return [
         'start' => 'Start chat',
         'suggestions' => 'Suggested articles',
         'signed_in' => 'Signed in as :name',
+        'company' => 'Company',
     ],
     'console' => [
         'heading' => 'Live chat',

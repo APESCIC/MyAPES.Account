@@ -29,6 +29,10 @@
         @if ($open)
             <ol class="live-chat-transcript" data-live-chat-transcript></ol>
             <form class="stacked-form live-chat-start" data-live-chat-start>
+                <div class="live-chat-hp" aria-hidden="true">
+                    <label for="live-chat-company">{{ __('live_chat::ui.embed.company') }}</label>
+                    <input id="live-chat-company" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+                </div>
                 @if ($signedIn)
                     <p data-live-chat-signed-in>{{ __('live_chat::ui.embed.signed_in', ['name' => $signedIn->name]) }}</p>
                 @else
