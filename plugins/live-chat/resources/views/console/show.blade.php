@@ -10,6 +10,24 @@
                 <h1>{{ $conversation->visitor_name ?: __('live_chat::ui.console.visitor') }}</h1>
                 <p>{{ __('live_chat::ui.console.status') }}: {{ $conversation->status }}
                     · {{ __('live_chat::ui.console.assigned') }}: {{ $conversation->assignee?->name ?: __('live_chat::ui.console.unassigned') }}</p>
+                <dl class="live-chat-visitor-panel">
+                    <div>
+                        <dt>{{ __('live_chat::ui.console.visitor_name') }}</dt>
+                        <dd>{{ $conversation->visitor_name ?: __('live_chat::ui.console.visitor') }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ __('live_chat::ui.console.visitor_email') }}</dt>
+                        <dd>{{ $conversation->visitor_email ?: __('live_chat::ui.console.not_given') }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ __('live_chat::ui.console.account') }}</dt>
+                        <dd>{{ $conversation->visitor?->name ?: __('live_chat::ui.console.guest') }}</dd>
+                    </div>
+                    <div>
+                        <dt>{{ __('live_chat::ui.console.website') }}</dt>
+                        <dd>{{ $conversation->source_origin ?: __('live_chat::ui.console.not_given') }}</dd>
+                    </div>
+                </dl>
             </div>
             <div class="live-chat-console-actions">
                 <form method="post" action="{{ route('live-chat.presence') }}">
@@ -25,6 +43,20 @@
                     <form method="post" action="{{ route('live-chat.close', $conversation) }}">
                         @csrf
                         <button type="submit">{{ __('live_chat::ui.console.close') }}</button>
+                    </form>
+                @endif
+                @if ($conversation->ticket_id)
+                    <p>{{ __('live_chat::ui.console.ticket_linked', ['id' => $conversation->ticket_id]) }}</p>
+                @else
+                    <form method="post" action="{{ route('live-chat.ticket', $conversation) }}">
+                        @csrf
+                        <button type="submit">{{ __('live_chat::ui.console.turn_into_ticket') }}</button>
+                    </form>
+                @endif
+                @if ($conversation->visitor_email)
+                    <form method="post" action="{{ route('live-chat.transcript', $conversation) }}">
+                        @csrf
+                        <button type="submit">{{ __('live_chat::ui.console.email_transcript') }}</button>
                     </form>
                 @endif
             </div>

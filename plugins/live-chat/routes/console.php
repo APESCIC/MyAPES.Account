@@ -15,6 +15,8 @@ Route::post('/presence', [StaffLiveChatConsoleController::class, 'presence'])->n
 Route::get('/{conversation}', [StaffLiveChatConsoleController::class, 'show'])->name('show');
 Route::post('/{conversation}/replies', [StaffLiveChatConsoleController::class, 'reply'])->name('replies');
 Route::post('/{conversation}/insert-article', [StaffLiveChatConsoleController::class, 'insertArticle'])->name('insert-article');
+Route::post('/{conversation}/ticket', [StaffLiveChatConsoleController::class, 'turnIntoTicket'])->name('ticket');
+Route::post('/{conversation}/transcript', [StaffLiveChatConsoleController::class, 'emailTranscript'])->name('transcript');
 Route::post('/{conversation}/notes', [StaffLiveChatConsoleController::class, 'note'])->name('notes');
 Route::post('/{conversation}/assign', [StaffLiveChatConsoleController::class, 'assign'])->name('assign');
 Route::post('/{conversation}/close', [StaffLiveChatConsoleController::class, 'close'])->name('close');

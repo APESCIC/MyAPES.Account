@@ -10,6 +10,7 @@ use Illuminate\Http\Response;
 use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Plugins\LiveChat\Support\LiveChatState;
+use Plugins\LiveChat\Support\LiveChatVisitorIdentity;
 
 class EmbedChatController extends Controller
 {
@@ -52,8 +53,13 @@ class EmbedChatController extends Controller
             ->header('Vary', 'Origin');
     }
 
-    public function show(Request $request, LiveChatState $state, LiveChatSettings $settings, PublishedArticleLookup $articles): View
-    {
+    public function show(
+        Request $request,
+        LiveChatState $state,
+        LiveChatSettings $settings,
+        PublishedArticleLookup $articles,
+        LiveChatVisitorIdentity $identity,
+    ): View {
         abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
 
         $origin = $this->requestOrigin($request);
@@ -62,12 +68,14 @@ class EmbedChatController extends Controller
         }
 
         $current = $settings->current();
+        $signedIn = $identity->signedInPublicUser($request);
 
         return view('live_chat::embed.widget', [
             'settings' => $current,
             'open' => $settings->isOpenNow(),
             'privacyUrl' => url('/privacy'),
             'suggestions' => $settings->isOpenNow() ? $articles->suggest(null, 3) : [],
+            'signedIn' => $signedIn,
         ]);
     }
 

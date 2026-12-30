@@ -7,12 +7,16 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Notification;
 use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\LiveChat\Models\LiveChatAgentPresence;
 use Plugins\LiveChat\Models\LiveChatConversation;
 use Plugins\LiveChat\Models\LiveChatMessage;
 use Plugins\LiveChat\Models\LiveChatSavedReply;
+use Plugins\LiveChat\Notifications\LiveChatTranscriptNotification;
 use Plugins\LiveChat\Support\LiveChatConversationService;
+use Plugins\LiveChat\Support\LiveChatTranscript;
+use Plugins\Tickets\Contracts\ChatTicketWriter;
 
 class StaffLiveChatConsoleController extends Controller
 {
@@ -56,12 +60,57 @@ class StaffLiveChatConsoleController extends Controller
         );
 
         return view('live_chat::console.show', [
-            'conversation' => $conversation->load(['assignee', 'messages']),
+            'conversation' => $conversation->load(['assignee', 'messages', 'visitor']),
             'messages' => $conversations->messagesAfter($conversation, 0, true),
             'savedReplies' => LiveChatSavedReply::query()->orderBy('sort_order')->orderBy('id')->get(),
             'presence' => $presence,
             'articles' => $articles->suggest(null, 3),
         ]);
+    }
+
+    public function turnIntoTicket(
+        LiveChatConversation $conversation,
+        LiveChatTranscript $transcripts,
+        ChatTicketWriter $tickets,
+    ): RedirectResponse {
+        abort_if($conversation->ticket_id !== null, 409);
+
+        $email = trim((string) $conversation->visitor_email);
+        abort_if($conversation->user_id === null && $email === '', 422);
+
+        $ticketId = $tickets->createFromChat([
+            'user_id' => $conversation->user_id,
+            'name' => $conversation->visitor_name,
+            'email' => $email !== '' ? $email : null,
+            'subject' => __('live_chat::ui.console.ticket_subject', [
+                'name' => $conversation->visitor_name ?: __('live_chat::ui.console.visitor'),
+            ]),
+            'transcript' => $transcripts->publicText($conversation),
+            'origin' => $conversation->source_origin,
+        ]);
+
+        $conversation->forceFill(['ticket_id' => $ticketId])->save();
+
+        return redirect()
+            ->route('live-chat.show', $conversation)
+            ->with('status', __('live_chat::ui.console.ticket_created'));
+    }
+
+    public function emailTranscript(
+        LiveChatConversation $conversation,
+        LiveChatTranscript $transcripts,
+    ): RedirectResponse {
+        $email = strtolower(trim((string) $conversation->visitor_email));
+        abort_if($email === '', 422);
+
+        Notification::route('mail', $email)->notify(new LiveChatTranscriptNotification(
+            $conversation->visitor_name ?: __('live_chat::ui.console.visitor'),
+            $transcripts->publicText($conversation),
+        ));
+
+        return redirect()
+            ->route('live-chat.show', $conversation)
+            ->with('status', __('live_chat::ui.console.transcript_sent'));
     }
 
     public function insertArticle(

@@ -29,13 +29,17 @@
         @if ($open)
             <ol class="live-chat-transcript" data-live-chat-transcript></ol>
             <form class="stacked-form live-chat-start" data-live-chat-start>
-                @if ($settings->ask_name)
-                    <label for="live-chat-name">{{ __('live_chat::ui.embed.name') }}</label>
-                    <input id="live-chat-name" name="name" type="text" maxlength="120" autocomplete="name">
-                @endif
-                @if ($settings->ask_email)
-                    <label for="live-chat-email">{{ __('live_chat::ui.embed.email') }}</label>
-                    <input id="live-chat-email" name="email" type="email" maxlength="255" autocomplete="email">
+                @if ($signedIn)
+                    <p data-live-chat-signed-in>{{ __('live_chat::ui.embed.signed_in', ['name' => $signedIn->name]) }}</p>
+                @else
+                    @if ($settings->ask_name)
+                        <label for="live-chat-name">{{ __('live_chat::ui.embed.name') }}</label>
+                        <input id="live-chat-name" name="name" type="text" maxlength="120" autocomplete="name" required>
+                    @endif
+                    @if ($settings->ask_email)
+                        <label for="live-chat-email">{{ __('live_chat::ui.embed.email') }}</label>
+                        <input id="live-chat-email" name="email" type="email" maxlength="255" autocomplete="email" required>
+                    @endif
                 @endif
                 <label for="live-chat-message">{{ __('live_chat::ui.embed.message') }}</label>
                 <textarea id="live-chat-message" name="message" rows="3" maxlength="4000" required></textarea>

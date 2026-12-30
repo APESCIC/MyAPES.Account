@@ -3711,6 +3711,21 @@ html[data-live-chat-embed] body {
     background: var(--sg-field-surface);
 }
 
+.live-chat-visitor-panel {
+    display: grid;
+    gap: 0.5rem 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    margin: 1rem 0;
+}
+
+.live-chat-visitor-panel dt {
+    font-weight: 600;
+}
+
+.live-chat-visitor-panel dd {
+    margin: 0.15rem 0 0;
+}
+
 [data-live-chat-embed] .live-chat-suggestions ul {
     list-style: none;
     margin: 0.5rem 0 0.75rem;

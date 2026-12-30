@@ -10,6 +10,7 @@ use Plugins\LiveChat\Models\LiveChatMessage;
 use Plugins\LiveChat\Support\LiveChatConversationService;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Plugins\LiveChat\Support\LiveChatState;
+use Plugins\LiveChat\Support\LiveChatVisitorIdentity;
 
 class EmbedChatConversationController extends Controller
 {
@@ -18,6 +19,7 @@ class EmbedChatConversationController extends Controller
         LiveChatState $state,
         LiveChatSettings $settings,
         LiveChatConversationService $conversations,
+        LiveChatVisitorIdentity $identity,
     ): JsonResponse {
         abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
         abort_unless($settings->isOpenNow(), 409);
@@ -28,11 +30,19 @@ class EmbedChatConversationController extends Controller
             'message' => ['required', 'string', 'max:4000'],
         ]);
 
-        $started = $conversations->start(
+        $visitor = $identity->resolve(
+            $request,
+            $settings,
             $validated['name'] ?? null,
             $validated['email'] ?? null,
+        );
+
+        $started = $conversations->start(
+            $visitor['name'],
+            $visitor['email'],
             $validated['message'],
             $request->headers->get('Origin') ?: $request->headers->get('Referer'),
+            $visitor['user_id'],
         );
 
         return response()->json([

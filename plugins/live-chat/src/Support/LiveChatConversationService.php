@@ -11,7 +11,7 @@ final class LiveChatConversationService
     /**
      * @return array{conversation: LiveChatConversation, token: string}
      */
-    public function start(?string $name, ?string $email, string $body, ?string $origin): array
+    public function start(?string $name, ?string $email, string $body, ?string $origin, ?int $userId = null): array
     {
         $token = Str::lower(Str::random(40));
 
@@ -19,6 +19,7 @@ final class LiveChatConversationService
             'public_id' => 'lc_'.Str::lower(Str::random(24)),
             'visitor_token_hash' => hash('sha256', $token),
             'status' => LiveChatConversation::STATUS_WAITING,
+            'user_id' => $userId,
             'visitor_name' => $name,
             'visitor_email' => $email,
             'source_origin' => $origin,
