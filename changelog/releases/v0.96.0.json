@@ -1,0 +1,57 @@
+{
+    "version": "0.96.0",
+    "date": "2026-12-30",
+    "channel": "stable",
+    "type": "minor",
+    "title": "Live chat plugin",
+    "summary": "APES websites can show a live chat widget, and staff answer those chats in MyAPES Account. Visitors can start a chat during opening hours, see suggested help articles, and staff can turn a chat into a ticket.",
+    "changes": [
+        "Admin → Live chat lets administrators turn the widget on or off, set messages, opening hours, visitor name and email, allowed websites, transcript retention and saved replies.",
+        "Allowed websites load the chat from one script tag. The widget shows suggested knowledge base articles, a privacy notice link, and an offline message outside opening hours.",
+        "Staff with the answer permission open Live chat, reply, add internal notes, assign chats, insert published articles, email a transcript to the visitor, and turn a chat into an APES CIC ticket.",
+        "Signed-in public accounts are recognised in chat. Guests give the name and email required in settings.",
+        "Widget messages are rate limited, transcripts older than the retention period are deleted daily, and chat logs omit message text, passwords and tokens.",
+        "Added the Plugin Live chat wiki page, Help guidance, privacy wording and accessibility checks for the widget, console and settings."
+    ],
+    "affected_areas": [
+        "Live chat",
+        "Knowledge base",
+        "Tickets",
+        "Help",
+        "Admin",
+        "Wiki"
+    ],
+    "categories": [
+        "added"
+    ],
+    "audiences": [
+        "public-facing",
+        "internal-only"
+    ],
+    "version_rationale": "MINOR: adds the Live chat plugin and embeddable widget without breaking existing ticket, help centre or account flows.",
+    "validation": [
+        "php artisan test --filter LiveChat, ThemeContrastTest, LayoutOverflowGuardTest and tests/Architecture passed.",
+        "npm run test:frontend, npm run build and php artisan lang:check --fail-on-missing succeeded.",
+        "php artisan myapes:changelog-validate --base-ref=origin/main.",
+        "Herd preview at https://myapes-account.test of Admin → Live chat, the widget, staff console reply, knowledge base insert and turn into ticket."
+    ],
+    "known_limitations": [
+        "Chat delivery uses polling about every two seconds; this release does not add a separate realtime server.",
+        "Guest chat transcripts stay on the ticket description because ticket messages require a signed-in account.",
+        "The widget loads only on websites listed in Admin → Live chat."
+    ],
+    "rollback": "Redeploy the previous release tag v0.95.0. This release adds new tables only; disabling the plugin hides the widget and staff console.",
+    "provenance": "Milestone v0.96.0 / Epic #1147 / PR #1185.",
+    "references": [
+        {
+            "label": "Issue #1147",
+            "url": "https://github.com/APESCIC/MyAPES-Account/issues/1147"
+        },
+        {
+            "label": "Pull request #1185",
+            "url": "https://github.com/APESCIC/MyAPES-Account/pull/1185"
+        }
+    ],
+    "slug": "release-v0-96-0",
+    "previous_version": "0.95.0"
+}
