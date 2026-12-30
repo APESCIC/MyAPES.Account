@@ -17,6 +17,7 @@ use App\Core\Forms\FormRegistry;
 use App\Modules\FirstPartyModuleRegistry;
 use App\Services\AuthorizationProfile;
 use App\Services\DatabaseModuleLifecycleManager;
+use App\Services\ModuleState;
 use App\Services\RegistryModuleNavigationProvider;
 use App\Support\Navigation\AdminPluginNavigationRegistry;
 use Illuminate\Support\ServiceProvider;
@@ -46,11 +47,12 @@ class ExtensionRegistryServiceProvider extends ServiceProvider
         );
         $this->app->scoped(ModuleContext::class);
         $this->app->scoped(AuthorizationProfile::class);
+        $this->app->scoped(ModuleState::class);
         $this->app->bind(
             ModuleLifecycleManager::class,
             DatabaseModuleLifecycleManager::class,
         );
-        $this->app->singleton(PluginEnablement::class);
+        $this->app->scoped(PluginEnablement::class);
         $this->app->bind(
             ModuleNavigationProvider::class,
             RegistryModuleNavigationProvider::class,

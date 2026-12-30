@@ -4,16 +4,17 @@ namespace Tests\Feature;
 
 use App\Core\Accounts\User;
 use App\Core\Extensions\Models\ModuleInstallation;
-use App\Services\ModuleInstallationSynchronizer;
 use App\Core\Extensions\Plugins\PluginEnablement;
+use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
 use Illuminate\Routing\Route as RoutingRoute;
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Plugins\Tickets\Models\TicketEmbedForm;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
+use Plugins\LiveChat\Models\LiveChatSavedReply;
+use Plugins\Tickets\Models\TicketEmbedForm;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -27,6 +28,8 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
 
     private int $denialMatrixCategoryId;
 
+    private int $denialMatrixSavedReplyId;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -34,6 +37,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
         app(ModuleInstallationSynchronizer::class)->synchronize();
         $this->enableKnowledgeBasePlugin();
         $this->seedKnowledgeBaseDenialMatrixRecords();
+        $this->seedLiveChatDenialMatrixRecords();
 
         $this->denialMatrixEmbedId = TicketEmbedForm::query()->create([
             'name' => 'Denial matrix embed',
@@ -51,7 +55,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
      * Every /admin and legacy /superadmin route. A new admin route must raise
      * this number so it is covered by the denial matrix below.
      */
-    private const ADMIN_ROUTE_COUNT = 178;
+    private const ADMIN_ROUTE_COUNT = 180;
 
     /**
      * @var array<string, string>
@@ -146,6 +150,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
                 fn (array $match): string => match ($match[1]) {
                     'article' => (string) $this->denialMatrixArticleId,
                     'category' => (string) $this->denialMatrixCategoryId,
+                    'savedReply' => (string) $this->denialMatrixSavedReplyId,
                     default => self::PARAMETER_VALUES[$match[1]] ?? '1',
                 },
                 $route->uri(),
@@ -184,6 +189,15 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
 
         $this->denialMatrixCategoryId = $category->id;
         $this->denialMatrixArticleId = $article->id;
+    }
+
+    private function seedLiveChatDenialMatrixRecords(): void
+    {
+        $this->denialMatrixSavedReplyId = LiveChatSavedReply::query()->create([
+            'title' => 'Denial matrix reply',
+            'body' => 'Thanks for waiting.',
+            'sort_order' => 1,
+        ])->id;
     }
 
     private function enableKnowledgeBasePlugin(): void

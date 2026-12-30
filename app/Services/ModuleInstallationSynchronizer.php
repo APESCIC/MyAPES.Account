@@ -26,6 +26,7 @@ class ModuleInstallationSynchronizer
     public function synchronize(): array
     {
         $this->profile->flushRuntimeCache();
+        app(ModuleState::class)->forget();
         $result = $this->locks->runMany(
             array_map(
                 static fn (ModuleInstanceDefinition $instance): string => $instance->key(),
