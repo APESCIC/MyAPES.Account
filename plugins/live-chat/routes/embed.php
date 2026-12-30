@@ -6,6 +6,8 @@ use Plugins\LiveChat\Http\Middleware\ApplyLiveChatFrameAncestors;
 
 Route::get('/embed/chat/loader.js', [EmbedChatController::class, 'loader'])
     ->name('live-chat.embed.loader');
+Route::get('/embed/chat/widget.js', [EmbedChatController::class, 'widgetScript'])
+    ->name('live-chat.embed.widget');
 
 Route::middleware([ApplyLiveChatFrameAncestors::class])->group(function (): void {
     Route::get('/embed/chat/config', [EmbedChatController::class, 'config'])

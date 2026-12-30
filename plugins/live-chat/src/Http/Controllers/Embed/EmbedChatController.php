@@ -14,13 +14,12 @@ class EmbedChatController extends Controller
 {
     public function loader(): Response
     {
-        $path = dirname(__DIR__, 4).'/resources/js/embed-loader.js';
-        abort_unless(is_file($path), 404);
+        return $this->script('embed-loader.js');
+    }
 
-        return response((string) file_get_contents($path), 200, [
-            'Content-Type' => 'application/javascript; charset=UTF-8',
-            'Cache-Control' => 'public, max-age=300',
-        ]);
+    public function widgetScript(): Response
+    {
+        return $this->script('widget.js');
     }
 
     public function config(Request $request, LiveChatState $state, LiveChatSettings $settings): JsonResponse
@@ -46,6 +45,8 @@ class EmbedChatController extends Controller
             'ask_email' => $current->ask_email,
             'privacy_url' => url('/privacy'),
             'frame_url' => url('/embed/chat'),
+            'launcher_label' => __('live_chat::ui.embed.launcher'),
+            'frame_title' => __('live_chat::plugin.name'),
         ])->header('Access-Control-Allow-Origin', $origin ?? '')
             ->header('Vary', 'Origin');
     }
@@ -65,6 +66,17 @@ class EmbedChatController extends Controller
             'settings' => $current,
             'open' => $settings->isOpenNow(),
             'privacyUrl' => url('/privacy'),
+        ]);
+    }
+
+    private function script(string $file): Response
+    {
+        $path = dirname(__DIR__, 4).'/resources/js/'.$file;
+        abort_unless(is_file($path), 404);
+
+        return response((string) file_get_contents($path), 200, [
+            'Content-Type' => 'application/javascript; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=300',
         ]);
     }
 

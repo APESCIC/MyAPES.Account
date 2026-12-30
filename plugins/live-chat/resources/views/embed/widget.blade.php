@@ -8,12 +8,28 @@
 </head>
 <body class="live-chat-embed">
     <main class="live-chat-panel" data-live-chat-panel>
-        <header>
+        <header class="live-chat-panel__header">
             <h1>{{ $open ? __('live_chat::ui.embed.welcome') : __('live_chat::ui.embed.offline') }}</h1>
-            <button type="button" data-live-chat-close>{{ __('live_chat::ui.embed.close') }}</button>
+            <button type="button" data-live-chat-close data-live-chat-first>{{ __('live_chat::ui.embed.close') }}</button>
         </header>
         <p>{{ $open ? $settings->welcome_message : $settings->offline_message }}</p>
+        @if ($open)
+            <form class="stacked-form live-chat-start" data-live-chat-start>
+                @if ($settings->ask_name)
+                    <label for="live-chat-name">{{ __('live_chat::ui.embed.name') }}</label>
+                    <input id="live-chat-name" name="name" type="text" maxlength="120" autocomplete="name">
+                @endif
+                @if ($settings->ask_email)
+                    <label for="live-chat-email">{{ __('live_chat::ui.embed.email') }}</label>
+                    <input id="live-chat-email" name="email" type="email" maxlength="255" autocomplete="email">
+                @endif
+                <label for="live-chat-message">{{ __('live_chat::ui.embed.message') }}</label>
+                <textarea id="live-chat-message" name="message" rows="3" maxlength="4000" required></textarea>
+                <button type="submit">{{ __('live_chat::ui.embed.start') }}</button>
+            </form>
+        @endif
         <p><a href="{{ $privacyUrl }}" target="_blank" rel="noopener">{{ __('live_chat::ui.embed.privacy') }}</a></p>
     </main>
+    <script src="{{ url('/embed/chat/widget.js') }}" defer></script>
 </body>
 </html>

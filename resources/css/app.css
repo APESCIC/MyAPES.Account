@@ -3648,6 +3648,87 @@ caption {
     box-sizing: border-box;
 }
 
+/* Live chat embed (#1168): full-width panel, theme tokens, no inner scrollbar. */
+[data-live-chat-embed] {
+    --sg-field-surface: var(--color-sg-white);
+    --sg-field-placeholder: var(--color-sg-muted);
+    --sg-line-strong: #5a8589;
+    background: var(--color-sg-base);
+    color: var(--color-sg-ink);
+}
+
+[data-theme='dark'] [data-live-chat-embed] {
+    --sg-field-surface: #0e1e23;
+    --sg-line-strong: #7aa8ae;
+}
+
+[data-skin='jungle'] [data-live-chat-embed] {
+    --sg-line-strong: #4a7a58;
+}
+
+[data-skin='jungle'][data-theme='dark'] [data-live-chat-embed] {
+    --sg-field-surface: #0c1610;
+    --sg-line-strong: #6fa882;
+}
+
+html[data-live-chat-embed],
+html[data-live-chat-embed] body {
+    margin: 0;
+    min-height: 100%;
+    overflow: visible;
+}
+
+[data-live-chat-embed] .live-chat-panel {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0.75rem 1rem 1rem;
+    overflow: visible;
+    box-sizing: border-box;
+}
+
+[data-live-chat-embed] .live-chat-panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: space-between;
+    align-items: center;
+}
+
+[data-live-chat-embed] .live-chat-start {
+    display: grid;
+    gap: 0.35rem;
+}
+
+[data-live-chat-embed] .live-chat-start textarea {
+    min-height: 3.5rem;
+    resize: vertical;
+}
+
+[data-live-chat-embed] input,
+[data-live-chat-embed] textarea,
+[data-live-chat-embed] button {
+    font: inherit;
+}
+
+[data-live-chat-embed] input,
+[data-live-chat-embed] textarea {
+    width: 100%;
+    background: var(--sg-field-surface);
+    color: var(--color-sg-ink);
+    border: 1px solid var(--sg-line-strong);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.65rem;
+}
+
+[data-live-chat-embed] button:focus-visible,
+[data-live-chat-embed] a:focus-visible,
+[data-live-chat-embed] input:focus-visible,
+[data-live-chat-embed] textarea:focus-visible {
+    outline: 3px solid var(--color-sg-focus, #f4b942);
+    outline-offset: 2px;
+}
+
 .ticket-embed-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
