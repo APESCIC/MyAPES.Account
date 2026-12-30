@@ -2348,6 +2348,43 @@ html[data-theme='light'] [data-appearance-icon-dark] {
     margin-bottom: 1rem;
 }
 
+/* Live chat console (#1170) */
+[data-live-chat-console] .live-chat-queues {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+}
+
+[data-live-chat-console] .live-chat-queue-list,
+[data-live-chat-console] .live-chat-console-transcript {
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+[data-live-chat-console] .live-chat-queue-list li,
+[data-live-chat-console] .live-chat-console-transcript li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--sg-line-strong, #5a8589);
+    border-radius: 0.5rem;
+}
+
+[data-live-chat-console] .live-chat-console-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+[data-live-chat-console] [data-internal='true'] {
+    border-style: dashed;
+}
+
 /* Print (#393): content only. */
 @media print {
     .skip-link,

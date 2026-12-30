@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Plugins\LiveChat\LiveChatAudit;
+use Plugins\LiveChat\Models\LiveChatSavedReply;
 use Plugins\LiveChat\Support\LiveChatSettings;
 
 class AdminLiveChatSettingsController extends Controller
@@ -21,6 +22,7 @@ class AdminLiveChatSettingsController extends Controller
             'originsText' => implode("\n", $current->allowed_origins ?? []),
             'snippet' => $this->snippet($current->public_key),
             'days' => ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'],
+            'savedReplies' => LiveChatSavedReply::query()->orderBy('sort_order')->orderBy('id')->get(),
         ]);
     }
 

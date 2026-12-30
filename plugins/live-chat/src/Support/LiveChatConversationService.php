@@ -27,6 +27,8 @@ final class LiveChatConversationService
 
         $this->append($conversation, 'visitor', $body, null, LiveChatMessage::VISIBILITY_PUBLIC);
 
+        app(LiveChatWaitingNotifier::class)->notify($conversation);
+
         return ['conversation' => $conversation->fresh(), 'token' => $token];
     }
 
@@ -80,5 +82,23 @@ final class LiveChatConversationService
             'visibility' => $message->visibility,
             'created_at' => optional($message->created_at)?->toIso8601String(),
         ])->all();
+    }
+
+    public function assign(LiveChatConversation $conversation, int $userId): void
+    {
+        $conversation->forceFill([
+            'assigned_to' => $userId,
+            'status' => $conversation->status === LiveChatConversation::STATUS_CLOSED
+                ? LiveChatConversation::STATUS_CLOSED
+                : LiveChatConversation::STATUS_OPEN,
+        ])->save();
+    }
+
+    public function close(LiveChatConversation $conversation): void
+    {
+        $conversation->forceFill([
+            'status' => LiveChatConversation::STATUS_CLOSED,
+            'closed_at' => now(),
+        ])->save();
     }
 }

@@ -2,6 +2,8 @@
 
 namespace Plugins\LiveChat;
 
+use App\Core\Extensions\Navigation\StaffPluginNavigationItem;
+use App\Core\Extensions\Navigation\StaffPluginNavigationRegistry;
 use App\Core\Extensions\Plugins\PluginAbilityFactory;
 use App\Core\Extensions\Plugins\PluginDependency;
 use App\Core\Extensions\Plugins\PluginManifest;
@@ -21,6 +23,7 @@ class LiveChatServiceProvider extends PluginServiceProvider
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'live_chat');
 
         $this->registerAdminNavigation();
+        $this->registerStaffNavigation();
     }
 
     protected function manifest(): PluginManifest
@@ -69,6 +72,24 @@ class LiveChatServiceProvider extends PluginServiceProvider
                     abilities: [LiveChatAbilities::MANAGE],
                     patterns: ['admin.live-chat.*'],
                     keywords: $this->manifest()->keywords(),
+                ),
+            ];
+        });
+    }
+
+    private function registerStaffNavigation(): void
+    {
+        $this->app->make(StaffPluginNavigationRegistry::class)->contribute(function (): array {
+            return [
+                new StaffPluginNavigationItem(
+                    label: __('live_chat::plugin.name'),
+                    icon: 'messages-square',
+                    order: 36,
+                    routeIsPattern: ['live-chat.*'],
+                    abilities: [LiveChatAbilities::ANSWER],
+                    enabled: $this->app->make(LiveChatState::class)->enabled(),
+                    homeRouteName: 'live-chat.index',
+                    homeAbility: LiveChatAbilities::ANSWER,
                 ),
             ];
         });

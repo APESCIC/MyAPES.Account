@@ -90,6 +90,31 @@
             <button type="submit">{{ __('live_chat::ui.admin.save') }}</button>
         </form>
 
+        <section class="panel" aria-labelledby="live-chat-saved-heading">
+            <h2 id="live-chat-saved-heading">{{ __('live_chat::ui.admin.saved_replies') }}</h2>
+            <ul>
+                @foreach ($savedReplies as $savedReply)
+                    <li>
+                        <strong>{{ $savedReply->title }}</strong>
+                        <p>{{ $savedReply->body }}</p>
+                        <form method="post" action="{{ route('admin.live-chat.saved-replies.destroy', $savedReply) }}">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit">{{ __('live_chat::ui.admin.saved_reply_delete') }}</button>
+                        </form>
+                    </li>
+                @endforeach
+            </ul>
+            <form method="post" action="{{ route('admin.live-chat.saved-replies.store') }}" class="stacked-form">
+                @csrf
+                <label for="live-chat-saved-title">{{ __('live_chat::ui.admin.saved_reply_title') }}</label>
+                <input id="live-chat-saved-title" name="title" maxlength="120" required>
+                <label for="live-chat-saved-body">{{ __('live_chat::ui.admin.saved_reply_body') }}</label>
+                <textarea id="live-chat-saved-body" name="body" rows="3" maxlength="4000" required></textarea>
+                <button type="submit">{{ __('live_chat::ui.admin.saved_reply_add') }}</button>
+            </form>
+        </section>
+
         <section class="panel" aria-labelledby="live-chat-code-heading">
             <h2 id="live-chat-code-heading">{{ __('live_chat::ui.admin.widget_code') }}</h2>
             <p>{{ __('live_chat::ui.admin.widget_code_help') }}</p>

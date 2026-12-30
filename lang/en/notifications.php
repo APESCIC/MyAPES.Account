@@ -28,5 +28,6 @@ return [
         'updated' => 'Updated',
         'created' => 'Created',
         'replied' => 'New reply',
+        'live_chat_waiting' => 'Visitor waiting in live chat',
     ],
 ];
