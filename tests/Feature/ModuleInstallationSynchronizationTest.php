@@ -34,15 +34,16 @@ class ModuleInstallationSynchronizationTest extends TestCase
         ]));
     }
 
-    public function test_synchronization_creates_exactly_the_ten_shipped_defaults(): void
+    public function test_synchronization_creates_exactly_the_eleven_shipped_defaults(): void
     {
         $result = app(ModuleInstallationSynchronizer::class)->synchronize();
 
-        $this->assertSame(['created' => 5, 'existing' => 5], $result);
-        $this->assertDatabaseCount('module_plugins', 10);
+        $this->assertSame(['created' => 6, 'existing' => 5], $result);
+        $this->assertDatabaseCount('module_plugins', 11);
         $this->assertSame([
             'apes-cic:cases',
             'apes-cic:knowledge-base',
+            'apes-cic:live-chat',
             'apes-cic:recruitment',
             'apes-cic:tickets',
             'pet-care-clinic:consultations',
@@ -92,7 +93,7 @@ class ModuleInstallationSynchronizationTest extends TestCase
         $result = $synchronizer->synchronize();
         $actual = $installation->fresh()->getRawOriginal();
 
-        $this->assertSame(['created' => 0, 'existing' => 10], $result);
+        $this->assertSame(['created' => 0, 'existing' => 11], $result);
         $this->assertSame($preserved, $actual);
         $this->assertFalse($installation->fresh()->enabled);
     }
@@ -107,10 +108,10 @@ class ModuleInstallationSynchronizationTest extends TestCase
             ->delete();
 
         $this->assertSame(
-            ['created' => 1, 'existing' => 9],
+            ['created' => 1, 'existing' => 10],
             $synchronizer->synchronize(),
         );
-        $this->assertDatabaseCount('module_plugins', 10);
+        $this->assertDatabaseCount('module_plugins', 11);
         $this->assertDatabaseHas('module_plugins', [
             'sub_core_key' => 'shelter-rescue',
             'module_key' => 'tickets',
@@ -136,7 +137,7 @@ class ModuleInstallationSynchronizationTest extends TestCase
             ->delete();
 
         $this->assertSame(
-            ['created' => 1, 'existing' => 9],
+            ['created' => 1, 'existing' => 10],
             $synchronizer->synchronize(),
         );
         $case = ModuleInstallation::query()
@@ -168,19 +169,19 @@ class ModuleInstallationSynchronizationTest extends TestCase
     public function test_module_lifecycle_commands_validate_and_synchronize_the_registry(): void
     {
         $this->artisan('myapes:modules:preflight')
-            ->expectsOutputToContain('Module registry: ok (3 sub-cores, 6 module types)')
+            ->expectsOutputToContain('Module registry: ok (3 sub-cores, 7 module types)')
             ->assertSuccessful();
 
         $this->artisan('myapes:modules:sync')
-            ->expectsOutputToContain('Module synchronization: ok (5 created, 5 existing)')
+            ->expectsOutputToContain('Module synchronization: ok (6 created, 5 existing)')
             ->assertSuccessful();
 
         $this->artisan('myapes:modules:sync')
-            ->expectsOutputToContain('Module synchronization: ok (0 created, 10 existing)')
+            ->expectsOutputToContain('Module synchronization: ok (0 created, 11 existing)')
             ->assertSuccessful();
 
         $this->artisan('myapes:modules:check')
-            ->expectsOutputToContain('Module integrity: ok (10 installations)')
+            ->expectsOutputToContain('Module integrity: ok (11 installations)')
             ->assertSuccessful();
     }
 }

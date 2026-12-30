@@ -53,4 +53,12 @@ class ModuleCatalogueProjection
 
         return $currentlyEnabled;
     }
+
+    public function forgetRequest(): void
+    {
+        $request = request();
+        if ($request->route() !== null) {
+            $request->attributes->remove(self::REQUEST_ATTRIBUTE);
+        }
+    }
 }

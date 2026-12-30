@@ -138,6 +138,9 @@ Route::middleware('plugin.enabled:apes-cic,recruitment')->group(function (): voi
 Route::middleware('plugin.enabled:apes-cic,knowledge-base')->group(function (): void {
     require base_path('plugins/knowledge-base/routes/public.php');
 });
+Route::middleware('plugin.enabled:apes-cic,live-chat')->group(function (): void {
+    require base_path('plugins/live-chat/routes/embed.php');
+});
 require base_path('plugins/tickets/routes/public.php');
 require base_path('plugins/tickets/routes/embed.php');
 Route::get('/forms/c/{publicKey}', [PublicCustomFormController::class, 'show'])
@@ -293,6 +296,18 @@ Route::middleware([
         ->name('knowledge-base.staff.')
         ->group(function (): void {
             require base_path('plugins/knowledge-base/routes/staff.php');
+        });
+    Route::middleware(['plugin.enabled:apes-cic,live-chat', 'can:apes-cic.live-chat.answer'])
+        ->prefix('live-chat/staff')
+        ->name('live-chat.staff.')
+        ->group(function (): void {
+            require base_path('plugins/live-chat/routes/staff.php');
+        });
+    Route::middleware(['plugin.enabled:apes-cic,live-chat', 'can:apes-cic.live-chat.answer'])
+        ->prefix('live-chat')
+        ->name('live-chat.')
+        ->group(function (): void {
+            require base_path('plugins/live-chat/routes/console.php');
         });
     Route::get('/help/staff', [HelpController::class, 'staff'])->name('help.staff');
     Route::get('/help/admin', [HelpController::class, 'admin'])->name('help.admin');
@@ -962,6 +977,10 @@ Route::middleware([
             Route::middleware(['plugin.enabled:apes-cic,knowledge-base', 'can:apes-cic.knowledge-base.manage'])
                 ->group(function (): void {
                     require base_path('plugins/knowledge-base/routes/admin.php');
+                });
+            Route::middleware(['plugin.enabled:apes-cic,live-chat', 'can:apes-cic.live-chat.manage'])
+                ->group(function (): void {
+                    require base_path('plugins/live-chat/routes/admin.php');
                 });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')

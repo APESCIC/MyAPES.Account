@@ -3,13 +3,13 @@
 namespace App\Services;
 
 use App\Contracts\ModuleRegistry;
-use App\Core\Extensions\Models\ModuleInstallation;
 use App\Exceptions\ModuleLifecycleException;
 
 class ModuleState
 {
     public function __construct(
         private readonly ModuleRegistry $registry,
+        private readonly ModuleCatalogueProjection $projection,
     ) {}
 
     public function enabled(
@@ -23,11 +23,16 @@ class ModuleState
         }
 
         return $instance->isShipped()
-            && ModuleInstallation::query()
-                ->where('sub_core_key', $subCoreKey)
-                ->where('module_key', $moduleKey)
-                ->where('enabled', true)
-                ->exists();
+            && in_array(
+                $subCoreKey.':'.$moduleKey,
+                $this->projection->enabledInstanceKeys(),
+                true,
+            );
+    }
+
+    public function forget(): void
+    {
+        $this->projection->forgetRequest();
     }
 
     public function assertEnabled(

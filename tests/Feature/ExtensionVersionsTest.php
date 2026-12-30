@@ -32,11 +32,11 @@ class ExtensionVersionsTest extends TestCase
         foreach (['apes-cic', 'shelter-rescue', 'pet-care-clinic'] as $module) {
             $response->assertSee('data-version-row="module:'.$module.'"', false);
         }
-        foreach (['tickets', 'cases', 'recruitment', 'pet-profiles', 'consultations', 'knowledge-base'] as $plugin) {
+        foreach (['tickets', 'cases', 'recruitment', 'pet-profiles', 'consultations', 'knowledge-base', 'live-chat'] as $plugin) {
             $response->assertSee('data-version-row="plugin:'.$plugin.'"', false);
         }
 
-        $this->assertSame(9, ExtensionVersion::query()->count());
+        $this->assertSame(10, ExtensionVersion::query()->count());
         $response->assertSeeText('1.0.0');
     }
 

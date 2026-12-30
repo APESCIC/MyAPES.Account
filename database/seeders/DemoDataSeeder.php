@@ -33,6 +33,9 @@ use Plugins\Recruitment\Models\RecruitmentApplication;
 use Plugins\Recruitment\Models\RecruitmentRole;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseCategory;
+use Plugins\LiveChat\Models\LiveChatConversation;
+use Plugins\LiveChat\Models\LiveChatMessage;
+use Plugins\LiveChat\Models\LiveChatSavedReply;
 use Plugins\Tickets\Models\SupportTicket;
 
 /**
@@ -264,6 +267,7 @@ class DemoDataSeeder extends Seeder
         $this->seedCallLogs($serviceUsers, $staff);
         $this->seedAttachments($apesCicTickets);
         $this->seedKnowledgeBase();
+        $this->seedLiveChat($logins['staff@example.test']);
     }
 
     private function seedKnowledgeBase(): void
@@ -843,6 +847,65 @@ class DemoDataSeeder extends Seeder
     private function reseed(string $key): void
     {
         $this->faker->seed(self::SEED + crc32($key));
+    }
+
+    private function seedLiveChat(User $staff): void
+    {
+        if (! app(PluginEnablement::class)->isEnabled('apes-cic', 'live-chat')) {
+            return;
+        }
+
+        LiveChatSavedReply::query()->updateOrCreate(
+            ['title' => 'Thanks for waiting'],
+            ['body' => 'Thanks for waiting. How can we help you today?', 'sort_order' => 1],
+        );
+
+        $waiting = LiveChatConversation::query()->updateOrCreate(
+            ['public_id' => 'lc_demo_waiting'],
+            [
+                'visitor_token_hash' => hash('sha256', 'demo-live-chat-waiting'),
+                'status' => LiveChatConversation::STATUS_WAITING,
+                'visitor_name' => 'Demo Visitor',
+                'visitor_email' => 'visitor@example.test',
+                'source_origin' => 'https://www.apes.org.uk',
+                'last_message_at' => $this->baseTime,
+            ],
+        );
+        LiveChatMessage::query()->updateOrCreate(
+            ['live_chat_conversation_id' => $waiting->id, 'body' => 'Hello, I need help with my account.'],
+            [
+                'author_type' => 'visitor',
+                'visibility' => LiveChatMessage::VISIBILITY_PUBLIC,
+            ],
+        );
+
+        $mine = LiveChatConversation::query()->updateOrCreate(
+            ['public_id' => 'lc_demo_mine'],
+            [
+                'visitor_token_hash' => hash('sha256', 'demo-live-chat-mine'),
+                'status' => LiveChatConversation::STATUS_OPEN,
+                'assigned_to' => $staff->id,
+                'visitor_name' => 'Demo Member',
+                'visitor_email' => 'member.chat@example.test',
+                'source_origin' => 'https://www.apes.org.uk',
+                'last_message_at' => $this->baseTime,
+            ],
+        );
+        LiveChatMessage::query()->updateOrCreate(
+            ['live_chat_conversation_id' => $mine->id, 'body' => 'Can someone check my booking?'],
+            [
+                'author_type' => 'visitor',
+                'visibility' => LiveChatMessage::VISIBILITY_PUBLIC,
+            ],
+        );
+        LiveChatMessage::query()->updateOrCreate(
+            ['live_chat_conversation_id' => $mine->id, 'body' => 'Yes, I am looking at that now.'],
+            [
+                'author_type' => 'agent',
+                'author_user_id' => $staff->id,
+                'visibility' => LiveChatMessage::VISIBILITY_PUBLIC,
+            ],
+        );
     }
 
     private function placeholderPng(): string

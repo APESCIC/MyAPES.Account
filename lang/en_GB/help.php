@@ -106,6 +106,10 @@ return [
             'heading' => 'When something goes wrong',
             'body' => 'If the software looks broken, use Report a problem from the Display and help menu. For anything about a person or a record, follow your service procedure first.',
         ],
+        'live_chat' => [
+            'heading' => 'Live chat',
+            'body' => 'Staff with the answer permission open Live chat from the staff menu. Waiting, Mine and All list the chats. Reply, add an internal note, assign the chat to yourself, insert a published knowledge base article, turn the chat into a ticket, or email the transcript to the visitor. Mark yourself online so waiting-chat alerts reach you.',
+        ],
         'forms' => [
             'heading' => 'Managing forms',
             'body' => 'If you hold Manage forms, you can open forms in two places. Forms in the staff menu, or Admin → Forms, is the full list. On Recruitment or Tickets, Manage forms shows only the forms for that plugin. They are the same forms, not a second copy.',
@@ -175,6 +179,10 @@ return [
         'knowledge_base' => [
             'heading' => 'Knowledge base',
             'body' => 'Admin → Knowledge base lists articles and categories. Publish an article before it appears on the public Help centre at /help-centre. Copy the public link from the article editor. Staff with the view permission see Insert article when replying to a ticket and suggested articles while someone types a ticket subject.',
+        ],
+        'live_chat' => [
+            'heading' => 'Live chat',
+            'body' => 'Admin → Live chat turns the widget on or off, sets the welcome and offline messages, opening hours, whether visitors are asked for a name and email, allowed websites, how long transcripts are kept, and saved replies. Copy the widget script onto each allowed website. Staff answer chats from Live chat in the staff menu.',
         ],
     ],
 ];

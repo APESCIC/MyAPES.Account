@@ -267,6 +267,8 @@ class DatabaseModuleLifecycleManager implements ModuleLifecycleManager
                         throw new ModuleLifecycleException('transition_failed');
                     }
 
+                    app(ModuleState::class)->forget();
+
                     try {
                         $this->cache->invalidate();
                     } catch (Throwable) {

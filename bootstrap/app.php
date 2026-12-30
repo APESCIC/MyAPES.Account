@@ -70,6 +70,7 @@ return Application::configure(basePath: dirname(__DIR__))
             // Embed posts use a one-time signed token instead of the session cookie (#1010).
             'embed/tickets/*',
             'embed/forms/*',
+            'embed/chat/*',
         ]);
 
         $middleware->alias([

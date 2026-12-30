@@ -27,7 +27,7 @@ Signed-in users manage their own record on **My data**, **Profile**, **Security*
 
 ## Public Accounts
 Guides for pet owners, clients and job applicants live in the app, so you never need a GitHub account:
-- Help: [https://myaccount.myapes.me.uk/help](https://myaccount.myapes.me.uk/help)
+- Help: [https://myaccount.myapes.me.uk/help](https://myaccount.myapes.me.uk/help) (includes live chat when an APES website shows **Chat with us**)
 - Privacy: [https://myaccount.myapes.me.uk/privacy](https://myaccount.myapes.me.uk/privacy)
 - Terms: [https://myaccount.myapes.me.uk/terms](https://myaccount.myapes.me.uk/terms)
 - Push notifications: [[Push notifications|Push-notifications]] (wiki; also **Account → Privacy → Notifications** in the app)

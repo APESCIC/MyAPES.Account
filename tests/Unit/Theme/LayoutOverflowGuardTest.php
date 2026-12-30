@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Theme;
 
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -205,7 +206,7 @@ class LayoutOverflowGuardTest extends TestCase
     public function test_representative_routes_exist_for_layout_matrix(string $routeName): void
     {
         $this->assertTrue(
-            \Illuminate\Support\Facades\Route::has($routeName),
+            Route::has($routeName),
             "Route [{$routeName}] must exist for the #1088 layout matrix.",
         );
     }
@@ -234,6 +235,12 @@ class LayoutOverflowGuardTest extends TestCase
         );
 
         $this->assertStringContainsString('[data-recruitment-embed]', $workspaceCss);
+        $this->assertStringContainsString('[data-live-chat-embed]', $workspaceCss);
+        $this->assertMatchesRegularExpression(
+            '/\[data-live-chat-embed\] \.live-chat-panel\s*\{[^}]*max-width:\s*none;[^}]*overflow:\s*visible/s',
+            $appCss,
+            'Live chat embeds must stay full width without an inner scrollbar (#1168).',
+        );
 
         $blades = [
             'resources/views/admin/plugins/forms.blade.php',

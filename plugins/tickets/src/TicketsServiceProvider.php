@@ -28,6 +28,7 @@ use App\Core\Webhooks\WebhookEvents;
 use App\Core\Webhooks\WebhookSources;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
+use Plugins\Tickets\Contracts\ChatTicketWriter;
 use Plugins\Tickets\Dashboard\SupportTicketActiveRecordDetector;
 use Plugins\Tickets\Dashboard\SupportTicketAnalyticsProvider;
 use Plugins\Tickets\Dashboard\SupportTicketAttentionProvider;
@@ -45,6 +46,7 @@ use Plugins\Tickets\PluginExtensions\TicketsFormsExtension;
 use Plugins\Tickets\Policies\SupportTicketPolicy;
 use Plugins\Tickets\Push\TicketsPushRouteServiceLabels;
 use Plugins\Tickets\Search\TicketsRecordSearchProvider;
+use Plugins\Tickets\Support\ChatTicketWriterService;
 
 class TicketsServiceProvider extends PluginServiceProvider
 {
@@ -54,6 +56,7 @@ class TicketsServiceProvider extends PluginServiceProvider
 
         $this->app->singleton(TicketEmbedFormLocator::class);
         $this->app->singleton(TicketEmbedFormRepository::class);
+        $this->app->singleton(ChatTicketWriter::class, ChatTicketWriterService::class);
     }
 
     public function boot(): void

@@ -67,6 +67,11 @@
             <p>{{ __('public.legal.privacy.blade.embedded_forms_body') }}</p>
         </section>
 
+        <section data-privacy-live-chat>
+            <h2>{{ __('public.legal.privacy.blade.live_chat') }}</h2>
+            <p>{{ __('public.legal.privacy.blade.live_chat_body') }}</p>
+        </section>
+
         <section data-privacy-web-push>
             <h2>{{ __('public.legal.privacy.blade.web_push_notifications') }}</h2>
             <p>{{ __('public.legal.privacy.blade.web_push_subscriptions') }}</p>

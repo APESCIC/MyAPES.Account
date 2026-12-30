@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "application_version": "0.95.0",
+  "application_version": "0.96.0",
   "modules": [
     "apes-cic",
     "pet-care-clinic",
@@ -10,6 +10,7 @@
     "cases",
     "consultations",
     "knowledge-base",
+    "live-chat",
     "pet-profiles",
     "recruitment",
     "tickets"
@@ -23,6 +24,7 @@
     "cases",
     "consultations",
     "knowledge-base",
+    "live-chat",
     "pet-profiles",
     "recruitment",
     "tickets"
@@ -31,6 +33,7 @@
     "shipped": [
       "apes-cic:cases",
       "apes-cic:knowledge-base",
+      "apes-cic:live-chat",
       "apes-cic:recruitment",
       "apes-cic:tickets",
       "pet-care-clinic:consultations",
@@ -51,6 +54,7 @@
   "shipped_instances": [
     "apes-cic:cases",
     "apes-cic:knowledge-base",
+    "apes-cic:live-chat",
     "apes-cic:recruitment",
     "apes-cic:tickets",
     "pet-care-clinic:consultations",

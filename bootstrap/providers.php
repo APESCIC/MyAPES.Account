@@ -15,6 +15,7 @@ use Modules\ShelterRescue\ShelterRescueServiceProvider;
 use Plugins\Cases\CasesServiceProvider;
 use Plugins\Consultations\ConsultationsServiceProvider;
 use Plugins\KnowledgeBase\KnowledgeBaseServiceProvider;
+use Plugins\LiveChat\LiveChatServiceProvider;
 use Plugins\PetProfiles\PetProfilesServiceProvider;
 use Plugins\Recruitment\RecruitmentServiceProvider;
 use Plugins\Tickets\TicketsServiceProvider;
@@ -38,4 +39,5 @@ return [
     ConsultationsServiceProvider::class,
     PetProfilesServiceProvider::class,
     KnowledgeBaseServiceProvider::class,
+    LiveChatServiceProvider::class,
 ];

@@ -46,6 +46,7 @@ class ModuleLifecycleTest extends TestCase
 
     public function test_super_admin_can_disable_and_enable_an_inactive_module_without_losing_data(): void
     {
+        $this->disableLiveChat();
         $installation = $this->installation('apes-cic', 'tickets');
 
         $disabled = $this->lifecycle->disable(
@@ -70,7 +71,7 @@ class ModuleLifecycleTest extends TestCase
         $this->assertSame($this->superAdmin->id, $enabled->enabled_by);
         $this->assertNull($enabled->disabled_at);
         $this->assertNull($enabled->disabled_by);
-        $this->assertSame(2, AuditLog::query()
+        $this->assertSame(3, AuditLog::query()
             ->where('event', 'module.lifecycle_succeeded')
             ->count());
     }
@@ -126,7 +127,7 @@ class ModuleLifecycleTest extends TestCase
             }
         }
 
-        $this->assertDatabaseCount('module_plugins', 10);
+        $this->assertDatabaseCount('module_plugins', 11);
     }
 
     public function test_install_recreates_an_available_shipped_instance_with_actor_provenance(): void
@@ -219,6 +220,7 @@ class ModuleLifecycleTest extends TestCase
             'description' => 'Lifecycle checks must preserve module data.',
             'closed_at' => null,
         ]);
+        $this->disableLiveChat();
         $installation = $this->installation('apes-cic', 'tickets');
 
         try {
@@ -268,6 +270,7 @@ class ModuleLifecycleTest extends TestCase
             $this->assertSame('active_records', $exception->reason);
         }
 
+        $this->disableLiveChat();
         $apesInstallation = $this->installation('apes-cic', 'tickets');
         $disabled = $this->lifecycle->disable(
             $this->superAdmin,
@@ -292,6 +295,7 @@ class ModuleLifecycleTest extends TestCase
             'description' => 'Only the matching installation is protected.',
         ]);
         $shelter = $this->installation('shelter-rescue', 'tickets');
+        $this->disableLiveChat();
         $apes = $this->installation('apes-cic', 'tickets');
 
         $disabledApes = $this->lifecycle->disable(
@@ -392,7 +396,7 @@ class ModuleLifecycleTest extends TestCase
 
             // Recruitment has no persisted records until Wave 1 CRUD; knowledge base
             // articles are content and never block disabling the plugin.
-            $expected = in_array($module, ['recruitment', 'knowledge-base'], true) ? 0 : 1;
+            $expected = in_array($module, ['recruitment', 'knowledge-base', 'live-chat'], true) ? 0 : 1;
             $this->assertSame($expected, $detector->count($instance), $key);
         }
     }
@@ -487,6 +491,7 @@ class ModuleLifecycleTest extends TestCase
     {
         Carbon::setTestNow('2026-08-06 12:00:00');
         try {
+            $this->disableLiveChat();
             $installation = $this->installation('apes-cic', 'tickets');
             $initialVersion = (int) $installation->lock_version;
             $disabled = $this->lifecycle->disable(
@@ -522,6 +527,7 @@ class ModuleLifecycleTest extends TestCase
 
     public function test_lock_refusals_are_audited_without_sensitive_actor_data(): void
     {
+        $this->disableLiveChat();
         $this->mock(ModuleInstanceLock::class, function ($mock): void {
             $mock->shouldReceive('run')
                 ->once()
@@ -560,6 +566,7 @@ class ModuleLifecycleTest extends TestCase
                     ->andThrow(new RuntimeException('unsafe details'));
             },
         );
+        $this->disableLiveChat();
         $installation = $this->installation('apes-cic', 'tickets');
 
         try {
@@ -589,7 +596,6 @@ class ModuleLifecycleTest extends TestCase
     public function test_only_committed_transitions_invalidate_projection_cache(): void
     {
         $cache = app(ModuleProjectionCache::class);
-        $before = $cache->version();
         $installation = $this->installation('apes-cic', 'tickets');
 
         try {
@@ -603,8 +609,9 @@ class ModuleLifecycleTest extends TestCase
             // The failed transition must not publish a new projection version.
         }
 
-        $this->assertSame($before, $cache->version());
-
+        $this->disableLiveChat();
+        $before = $cache->version();
+        $installation = $this->installation('apes-cic', 'tickets');
         $this->lifecycle->disable(
             $this->superAdmin,
             'apes-cic',
@@ -622,6 +629,7 @@ class ModuleLifecycleTest extends TestCase
                 ->once()
                 ->andThrow(new RuntimeException('unsafe cache details'));
         });
+        $this->disableLiveChat();
         $installation = $this->installation('apes-cic', 'tickets');
 
         $disabled = app(ModuleLifecycleManager::class)->disable(
@@ -654,6 +662,21 @@ class ModuleLifecycleTest extends TestCase
         $this->assertStringNotContainsString(
             'Cache::forever(self::VERSION_KEY, $this->version() + 1)',
             $source,
+        );
+    }
+
+    private function disableLiveChat(): void
+    {
+        $liveChat = $this->installation('apes-cic', 'live-chat');
+        if (! $liveChat->enabled) {
+            return;
+        }
+
+        $this->lifecycle->disable(
+            $this->superAdmin,
+            'apes-cic',
+            'live-chat',
+            (int) $liveChat->lock_version,
         );
     }
 

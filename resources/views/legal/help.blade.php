@@ -90,6 +90,11 @@
             </ol>
         </section>
 
+        <section id="live-chat">
+            <h2>{{ __('public.legal.help.blade.live_chat') }}</h2>
+            <p>{{ __('public.legal.help.blade.live_chat_body') }}</p>
+        </section>
+
         <section id="bookings">
             <h2>{{ __('public.legal.help.blade.bookings') }}</h2>
             <p>{{ __('public.legal.help.blade.bookings_body') }}</p>
