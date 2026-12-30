@@ -1,0 +1,99 @@
+<?php
+
+namespace Plugins\LiveChat\Http\Controllers\Embed;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Plugins\LiveChat\Models\LiveChatConversation;
+use Plugins\LiveChat\Models\LiveChatMessage;
+use Plugins\LiveChat\Support\LiveChatConversationService;
+use Plugins\LiveChat\Support\LiveChatSettings;
+use Plugins\LiveChat\Support\LiveChatState;
+
+class EmbedChatConversationController extends Controller
+{
+    public function start(
+        Request $request,
+        LiveChatState $state,
+        LiveChatSettings $settings,
+        LiveChatConversationService $conversations,
+    ): JsonResponse {
+        abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
+        abort_unless($settings->isOpenNow(), 409);
+
+        $validated = $request->validate([
+            'name' => ['nullable', 'string', 'max:120'],
+            'email' => ['nullable', 'email', 'max:255'],
+            'message' => ['required', 'string', 'max:4000'],
+        ]);
+
+        $started = $conversations->start(
+            $validated['name'] ?? null,
+            $validated['email'] ?? null,
+            $validated['message'],
+            $request->headers->get('Origin') ?: $request->headers->get('Referer'),
+        );
+
+        return response()->json([
+            'public_id' => $started['conversation']->public_id,
+            'token' => $started['token'],
+            'messages' => $conversations->messagesAfter($started['conversation'], 0, false),
+        ], 201);
+    }
+
+    public function messages(
+        Request $request,
+        string $publicId,
+        LiveChatConversationService $conversations,
+    ): JsonResponse {
+        $conversation = $this->visitorConversation($request, $publicId, $conversations);
+        $afterId = max(0, (int) $request->query('after_id', 0));
+
+        return response()->json([
+            'messages' => $conversations->messagesAfter($conversation, $afterId, false),
+        ]);
+    }
+
+    public function store(
+        Request $request,
+        string $publicId,
+        LiveChatConversationService $conversations,
+    ): JsonResponse {
+        $conversation = $this->visitorConversation($request, $publicId, $conversations);
+        abort_if($conversation->status === LiveChatConversation::STATUS_CLOSED, 409);
+
+        $validated = $request->validate([
+            'message' => ['required', 'string', 'max:4000'],
+        ]);
+
+        $message = $conversations->append(
+            $conversation,
+            'visitor',
+            $validated['message'],
+            null,
+            LiveChatMessage::VISIBILITY_PUBLIC,
+        );
+
+        return response()->json([
+            'message' => [
+                'id' => $message->id,
+                'author_type' => $message->author_type,
+                'body' => $message->body,
+                'visibility' => $message->visibility,
+            ],
+        ], 201);
+    }
+
+    private function visitorConversation(
+        Request $request,
+        string $publicId,
+        LiveChatConversationService $conversations,
+    ): LiveChatConversation {
+        $token = (string) $request->headers->get('X-Live-Chat-Token', '');
+        $conversation = $conversations->conversationForVisitor($publicId, $token);
+        abort_if($conversation === null, 404);
+
+        return $conversation;
+    }
+}

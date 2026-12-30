@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('live_chat::plugin.name') }}</title>
     @vite(['resources/css/app.css'])
 </head>
@@ -14,6 +15,7 @@
         </header>
         <p>{{ $open ? $settings->welcome_message : $settings->offline_message }}</p>
         @if ($open)
+            <ol class="live-chat-transcript" data-live-chat-transcript></ol>
             <form class="stacked-form live-chat-start" data-live-chat-start>
                 @if ($settings->ask_name)
                     <label for="live-chat-name">{{ __('live_chat::ui.embed.name') }}</label>
@@ -30,6 +32,6 @@
         @endif
         <p><a href="{{ $privacyUrl }}" target="_blank" rel="noopener">{{ __('live_chat::ui.embed.privacy') }}</a></p>
     </main>
-    <script src="{{ url('/embed/chat/widget.js') }}" defer></script>
+    <script src="{{ url('/embed/chat/widget.js') }}?v={{ filemtime(base_path('plugins/live-chat/resources/js/widget.js')) }}" defer nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}"></script>
 </body>
 </html>

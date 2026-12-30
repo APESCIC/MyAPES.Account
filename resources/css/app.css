@@ -3695,6 +3695,22 @@ html[data-live-chat-embed] body {
     align-items: center;
 }
 
+[data-live-chat-embed] .live-chat-transcript {
+    list-style: none;
+    margin: 0.75rem 0;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+[data-live-chat-embed] .live-chat-transcript li {
+    margin: 0;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--sg-line-strong);
+    border-radius: 0.5rem;
+    background: var(--sg-field-surface);
+}
+
 [data-live-chat-embed] .live-chat-start {
     display: grid;
     gap: 0.35rem;
