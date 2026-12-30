@@ -42,6 +42,10 @@ Open the form and choose the **Embedding** tab. Full steps, including what a web
 - **Live preview** offers **Desktop**, **Mobile** and **Open sample page**. Nothing typed there is saved or sent.
 - **Rotate key** is for administrators only. The old code stops working, so every website must paste the new code.
 
+## Live chat
+
+**Admin → Live chat** turns the widget on or off, sets messages, opening hours (Europe/London), visitor name and email, allowed websites, transcript retention (12 months by default) and saved replies. Paste the widget script on each allowed website. Staff with **Answer live chats** open **Live chat** in the staff menu. See [[Live chat|Plugin-Live-chat]].
+
 ## Settings and related pages
 
 Admin → Settings (v0.62.0): [[Integrations]] (TinyMCE and Google reCAPTCHA keys), [[API clients|API-clients]] (tokens for APES apps) and [[Webhooks]] (signed change events for APES apps).

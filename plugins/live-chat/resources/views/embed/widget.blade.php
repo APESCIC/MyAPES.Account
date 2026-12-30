@@ -27,7 +27,7 @@
             </section>
         @endif
         @if ($open)
-            <ol class="live-chat-transcript" data-live-chat-transcript></ol>
+            <ol class="live-chat-transcript" data-live-chat-transcript aria-live="polite" aria-relevant="additions"></ol>
             <form class="stacked-form live-chat-start" data-live-chat-start>
                 <div class="live-chat-hp" aria-hidden="true">
                     <label for="live-chat-company">{{ __('live_chat::ui.embed.company') }}</label>

@@ -29,6 +29,7 @@
 - [[Recruitment|Plugin-Recruitment]]
 - [[Consultations|Plugin-Consultations]]
 - [[Knowledge base|Plugin-Knowledge-base]]
+- [[Live chat|Plugin-Live-chat]]
 
 **Developers**
 - [[Local setup (Herd)|Dev-Local-setup-Herd]]

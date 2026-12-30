@@ -99,6 +99,13 @@
             <p>{{ __('help.appearance.calm') }}</p>
         </section>
 
+        @if (Route::has('live-chat.index'))
+            <section id="live-chat">
+                <h2>{{ __('help.staff.live_chat.heading') }}</h2>
+                <p>{{ __('help.staff.live_chat.body') }}</p>
+            </section>
+        @endif
+
         @if ($showManagingForms ?? false)
             <section id="forms">
                 <h2>{{ __('help.staff.forms.heading') }}</h2>

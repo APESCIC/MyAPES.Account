@@ -62,7 +62,7 @@
             </div>
         </header>
 
-        <ol class="live-chat-console-transcript" data-live-chat-console-transcript>
+        <ol class="live-chat-console-transcript" data-live-chat-console-transcript aria-live="polite" aria-relevant="additions">
             @foreach ($messages as $message)
                 <li data-message-id="{{ $message['id'] }}" @if($message['visibility'] === 'internal') data-internal="true" @endif>
                     @if ($message['visibility'] === 'internal')

@@ -48,6 +48,10 @@ Open **Account → Privacy → Notifications** to turn push on for this browser,
 
 See [[Push notifications|Push-notifications]] for unblock steps and what appears on the lock screen.
 
+## Live chat
+
+Staff with **Answer live chats** open **Live chat** in the staff menu. The queues are **Waiting**, **Mine** and **All**. Open a chat to reply, add an internal note, assign it to yourself, insert a published knowledge base article, turn it into a ticket, or email the transcript to the visitor. Mark yourself online so waiting-chat alerts reach you. See [[Live chat|Plugin-Live-chat]].
+
 ## Managing forms
 
 If you hold **Manage forms**, you can open forms in two places. **Forms** in the staff menu, or **Admin → Forms**, is the full list. On Recruitment or Tickets, **Manage forms** shows only the forms for that plugin. They are the same forms, not a second copy.

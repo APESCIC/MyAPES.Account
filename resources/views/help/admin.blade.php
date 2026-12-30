@@ -74,6 +74,13 @@
             </section>
         @endif
 
+        @if (Route::has('admin.live-chat.index'))
+            <section id="live-chat">
+                <h2>{{ __('help.admin.live_chat.heading') }}</h2>
+                <p>{{ __('help.admin.live_chat.body') }}</p>
+            </section>
+        @endif
+
         <section id="forms">
             <h2>{{ __('help.admin.forms.heading') }}</h2>
             <p>{{ __('help.admin.forms.hub') }}</p>
