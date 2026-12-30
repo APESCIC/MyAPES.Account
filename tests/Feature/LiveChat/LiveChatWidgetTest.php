@@ -28,7 +28,8 @@ class LiveChatWidgetTest extends LiveChatTestCase
             ->assertOk()
             ->assertSee('data-live-chat-embed', false)
             ->assertSee('Hello. How can we help you today?', false)
-            ->assertSee(__('live_chat::ui.embed.start'), false);
+            ->assertSee(__('live_chat::ui.embed.start'), false)
+            ->assertSee('name="embed_submit_token"', false);
     }
 
     public function test_the_widget_does_not_load_on_a_website_that_is_not_allowed(): void

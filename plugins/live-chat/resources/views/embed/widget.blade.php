@@ -3,7 +3,6 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ __('live_chat::plugin.name') }}</title>
     @vite(['resources/css/app.css'])
 </head>
@@ -27,8 +26,11 @@
             </section>
         @endif
         @if ($open)
+            <p class="live-chat-closed" data-live-chat-closed hidden>{{ __('live_chat::ui.embed.closed') }}</p>
             <ol class="live-chat-transcript" data-live-chat-transcript aria-live="polite" aria-relevant="additions"></ol>
             <form class="stacked-form live-chat-start" data-live-chat-start>
+                <input type="hidden" name="parent_origin" value="{{ $parentOrigin }}">
+                <input type="hidden" data-live-chat-submit-token name="embed_submit_token" value="{{ $submitToken }}">
                 <div class="live-chat-hp" aria-hidden="true">
                     <label for="live-chat-company">{{ __('live_chat::ui.embed.company') }}</label>
                     <input id="live-chat-company" name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">

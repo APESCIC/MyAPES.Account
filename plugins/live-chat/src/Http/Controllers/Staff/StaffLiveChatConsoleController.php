@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\LiveChat\Models\LiveChatAgentPresence;
@@ -15,6 +16,7 @@ use Plugins\LiveChat\Models\LiveChatMessage;
 use Plugins\LiveChat\Models\LiveChatSavedReply;
 use Plugins\LiveChat\Notifications\LiveChatTranscriptNotification;
 use Plugins\LiveChat\Support\LiveChatConversationService;
+use Plugins\LiveChat\Support\LiveChatSettings;
 use Plugins\LiveChat\Support\LiveChatTranscript;
 use Plugins\Tickets\Contracts\ChatTicketWriter;
 
@@ -53,11 +55,15 @@ class StaffLiveChatConsoleController extends Controller
         LiveChatConversation $conversation,
         LiveChatConversationService $conversations,
         PublishedArticleLookup $articles,
+        LiveChatSettings $settings,
     ): View {
         $presence = LiveChatAgentPresence::query()->firstOrCreate(
             ['user_id' => (int) $request->user()?->id],
             ['online' => false],
         );
+        $chatSettings = $settings->current();
+        $canTurnIntoTicket = $conversation->ticket_id === null
+            && ($conversation->user_id !== null || trim((string) $conversation->visitor_email) !== '');
 
         return view('live_chat::console.show', [
             'conversation' => $conversation->load(['assignee', 'messages', 'visitor']),
@@ -65,6 +71,7 @@ class StaffLiveChatConsoleController extends Controller
             'savedReplies' => LiveChatSavedReply::query()->orderBy('sort_order')->orderBy('id')->get(),
             'presence' => $presence,
             'articles' => $articles->suggest(null, 3),
+            'canTurnIntoTicket' => $canTurnIntoTicket,
         ]);
     }
 
@@ -72,24 +79,40 @@ class StaffLiveChatConsoleController extends Controller
         LiveChatConversation $conversation,
         LiveChatTranscript $transcripts,
         ChatTicketWriter $tickets,
+        LiveChatSettings $settings,
     ): RedirectResponse {
-        abort_if($conversation->ticket_id !== null, 409);
+        $chatSettings = $settings->current();
 
-        $email = trim((string) $conversation->visitor_email);
-        abort_if($conversation->user_id === null && $email === '', 422);
+        DB::transaction(function () use ($conversation, $transcripts, $tickets, $chatSettings): void {
+            $locked = LiveChatConversation::query()
+                ->whereKey($conversation->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-        $ticketId = $tickets->createFromChat([
-            'user_id' => $conversation->user_id,
-            'name' => $conversation->visitor_name,
-            'email' => $email !== '' ? $email : null,
-            'subject' => __('live_chat::ui.console.ticket_subject', [
-                'name' => $conversation->visitor_name ?: __('live_chat::ui.console.visitor'),
-            ]),
-            'transcript' => $transcripts->publicText($conversation),
-            'origin' => $conversation->source_origin,
-        ]);
+            abort_if($locked->ticket_id !== null, 409);
 
-        $conversation->forceFill(['ticket_id' => $ticketId])->save();
+            $email = trim((string) $locked->visitor_email);
+            abort_if(
+                $locked->user_id === null && $email === '' && ! $chatSettings->ask_email,
+                422,
+                __('live_chat::ui.console.ticket_needs_email'),
+            );
+            abort_if($locked->user_id === null && $email === '', 422);
+
+            $ticketId = $tickets->createFromChat([
+                'user_id' => $locked->user_id,
+                'name' => $locked->visitor_name,
+                'email' => $email !== '' ? $email : null,
+                'subject' => __('live_chat::ui.console.ticket_subject', [
+                    'name' => $locked->visitor_name ?: __('live_chat::ui.console.visitor'),
+                ]),
+                'transcript' => $transcripts->publicText($locked),
+                'origin' => $locked->source_origin,
+            ]);
+
+            $locked->forceFill(['ticket_id' => $ticketId])->save();
+            $conversation->ticket_id = $ticketId;
+        });
 
         return redirect()
             ->route('live-chat.show', $conversation)

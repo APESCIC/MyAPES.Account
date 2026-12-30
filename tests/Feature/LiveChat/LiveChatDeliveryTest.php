@@ -12,11 +12,11 @@ class LiveChatDeliveryTest extends LiveChatTestCase
         $this->saveSettings();
         $staff = $this->staff();
 
-        $started = $this->postJson('/embed/chat/conversations', [
+        $started = $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'Hello from the website.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         $publicId = $started->json('public_id');
         $token = $started->json('token');
@@ -45,9 +45,9 @@ class LiveChatDeliveryTest extends LiveChatTestCase
         $this->saveSettings();
         $staff = $this->staff();
 
-        $started = $this->postJson('/embed/chat/conversations', [
+        $started = $this->startVisitorChat([
             'message' => 'First visitor message',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         $publicId = $started->json('public_id');
         $token = $started->json('token');
@@ -87,5 +87,18 @@ class LiveChatDeliveryTest extends LiveChatTestCase
         $this->assertFileDoesNotExist(base_path('plugins/live-chat/src/Console/LiveChatListenCommand.php'));
         $this->assertStringNotContainsString('reverb', strtolower((string) file_get_contents(base_path('composer.json'))));
         $this->assertStringContainsString('setInterval(poll, 2000)', (string) file_get_contents(base_path('plugins/live-chat/resources/js/widget.js')));
+        $this->assertStringContainsString("credentials: 'omit'", (string) file_get_contents(base_path('plugins/live-chat/resources/js/widget.js')));
+    }
+
+    public function test_the_embedding_website_is_stored_from_parent_origin(): void
+    {
+        $this->saveSettings();
+
+        $this->startVisitorChat([
+            'message' => 'Hello from the parent site.',
+        ], 'https://www.apes.org.uk')->assertCreated();
+
+        $conversation = LiveChatConversation::query()->firstOrFail();
+        $this->assertSame('https://www.apes.org.uk', $conversation->source_origin);
     }
 }

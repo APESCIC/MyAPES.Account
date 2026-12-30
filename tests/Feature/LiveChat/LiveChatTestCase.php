@@ -3,10 +3,12 @@
 namespace Tests\Feature\LiveChat;
 
 use App\Core\Accounts\User;
+use App\Core\Embed\EmbedSubmitToken;
 use App\Core\Extensions\Models\ModuleInstallation;
 use App\Services\ModuleInstallationSynchronizer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Testing\TestResponse;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Tests\TestCase;
 
@@ -52,5 +54,19 @@ abstract class LiveChatTestCase extends TestCase
             'allowed_origins' => ['https://www.apes.org.uk'],
             'retention_months' => 12,
         ], $overrides))->save();
+    }
+
+    /**
+     * @param  array<string, mixed>  $payload
+     */
+    protected function startVisitorChat(array $payload = [], string $origin = 'https://www.apes.org.uk'): TestResponse
+    {
+        $settings = app(LiveChatSettings::class)->current();
+
+        return $this->postJson('/embed/chat/conversations', array_merge($payload, [
+            'embed_submit_token' => EmbedSubmitToken::mint($settings, $origin),
+        ]), [
+            'Origin' => $origin,
+        ]);
     }
 }

@@ -52,6 +52,8 @@ return [
         'suggestions' => 'Suggested articles',
         'signed_in' => 'Signed in as :name',
         'company' => 'Company',
+        'submit_token' => 'This chat has expired or is out of date. Reload it and try again.',
+        'closed' => 'This chat has ended. Start a new chat if you still need help.',
     ],
     'console' => [
         'heading' => 'Live chat',
@@ -91,6 +93,7 @@ return [
         'ticket_created' => 'This chat is now a ticket.',
         'ticket_linked' => 'Ticket #:id',
         'transcript_sent' => 'The transcript was emailed to the visitor.',
+        'ticket_needs_email' => 'Turn into ticket needs a visitor email. Ask for email in Live chat settings, or collect it before converting.',
     ],
     'mail' => [
         'waiting_subject' => 'A visitor is waiting in live chat',

@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->boolean('widget_enabled')->default(true);
             $table->string('welcome_message', 500)->default('Hello. How can we help you today?');
-            $table->string('offline_message', 500)->default('We are away just now. Leave a message and we will reply when we are back.');
+            $table->string('offline_message', 500)->default('We are away just now. Please try again during opening hours, or open a ticket on MyAPES Account.');
             $table->json('opening_hours');
             $table->boolean('ask_name')->default(true);
             $table->boolean('ask_email')->default(true);

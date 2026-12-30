@@ -42,11 +42,11 @@ class LiveChatAccessibilityTest extends LiveChatTestCase
 
         $staff = $this->staff();
         $this->actingAs($staff);
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'Hello from the website.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         $conversation = LiveChatConversation::query()->firstOrFail();
 

@@ -27,9 +27,9 @@ class LiveChatIdentityTicketTest extends LiveChatTestCase
             ->assertDontSee(__('live_chat::ui.embed.name'), false);
 
         $this->actingAs($member)
-            ->postJson('/embed/chat/conversations', [
+            ->startVisitorChat([
                 'message' => 'I am signed in.',
-            ], ['Origin' => 'https://www.apes.org.uk'])
+            ])
             ->assertCreated();
 
         $conversation = LiveChatConversation::query()->firstOrFail();
@@ -75,11 +75,11 @@ class LiveChatIdentityTicketTest extends LiveChatTestCase
         $this->saveSettings();
         $staff = $this->staff();
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'Please keep this transcript.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
         $conversation = LiveChatConversation::query()->firstOrFail();
 
         $this->actingAs($staff)
@@ -96,6 +96,8 @@ class LiveChatIdentityTicketTest extends LiveChatTestCase
         $this->assertNotNull($conversation->ticket_id);
 
         $ticket = SupportTicket::query()->findOrFail($conversation->ticket_id);
+        $this->assertSame('other', $ticket->service_area);
+        $this->assertSame('general_support', $ticket->sub_category);
         $this->assertSame('alex@example.test', $ticket->guest_email);
         $this->assertStringContainsString('Please keep this transcript.', (string) $ticket->description);
         $this->assertStringNotContainsString('Internal note must stay off the ticket.', (string) $ticket->description);
@@ -110,11 +112,11 @@ class LiveChatIdentityTicketTest extends LiveChatTestCase
             'email' => 'other.staff@example.test',
         ]);
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'Email this transcript.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
         $conversation = LiveChatConversation::query()->firstOrFail();
 
         $this->actingAs($staff)

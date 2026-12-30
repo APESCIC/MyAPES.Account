@@ -5,6 +5,7 @@ namespace Tests\Feature\LiveChat;
 use App\Core\Accounts\User;
 use Illuminate\Support\Facades\Notification;
 use Plugins\LiveChat\LiveChatAbilities;
+use Plugins\LiveChat\Models\LiveChatAgentPresence;
 use Plugins\LiveChat\Models\LiveChatConversation;
 use Plugins\LiveChat\Models\LiveChatMessage;
 use Plugins\LiveChat\Models\LiveChatSavedReply;
@@ -19,11 +20,11 @@ class LiveChatConsoleTest extends LiveChatTestCase
         $this->actingAs($staff);
         $this->assertTrue($staff->can(LiveChatAbilities::ANSWER));
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'Hello from the website.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         $conversation = LiveChatConversation::query()->firstOrFail();
 
@@ -48,10 +49,10 @@ class LiveChatConsoleTest extends LiveChatTestCase
         $this->saveSettings();
         $staff = $this->staff();
 
-        $started = $this->postJson('/embed/chat/conversations', [
+        $started = $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'message' => 'Hello from the website.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         $publicId = $started->json('public_id');
         $token = $started->json('token');
@@ -97,13 +98,34 @@ class LiveChatConsoleTest extends LiveChatTestCase
         Notification::fake();
         $this->saveSettings();
         $staff = $this->staff();
+        LiveChatAgentPresence::query()->create([
+            'user_id' => $staff->id,
+            'online' => true,
+        ]);
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'message' => 'Hello from the website.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         Notification::assertSentTo($staff, LiveChatWaitingNotification::class);
+    }
+
+    public function test_offline_staff_do_not_receive_waiting_chat_alerts(): void
+    {
+        Notification::fake();
+        $this->saveSettings();
+        $staff = $this->staff();
+        LiveChatAgentPresence::query()->create([
+            'user_id' => $staff->id,
+            'online' => false,
+        ]);
+
+        $this->startVisitorChat([
+            'message' => 'Hello from the website.',
+        ])->assertCreated();
+
+        Notification::assertNotSentTo($staff, LiveChatWaitingNotification::class);
     }
 
     public function test_users_without_the_chat_permission_cannot_open_the_console(): void
@@ -126,9 +148,9 @@ class LiveChatConsoleTest extends LiveChatTestCase
 
         $this->assertSame(1, LiveChatSavedReply::query()->count());
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'message' => 'Hello from the website.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
         $conversation = LiveChatConversation::query()->firstOrFail();
 
         $this->actingAs($staff)

@@ -15,18 +15,18 @@ class LiveChatPrivacyTest extends LiveChatTestCase
         RateLimiter::clear('live-chat:ip:127.0.0.1');
 
         for ($i = 0; $i < LiveChatSpamGuard::MAX_PER_MINUTE; $i++) {
-            $this->postJson('/embed/chat/conversations', [
+            $this->startVisitorChat([
                 'name' => 'Alex Visitor',
                 'email' => 'alex@example.test',
                 'message' => 'Message '.$i,
-            ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+            ])->assertCreated();
         }
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'One too many',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertStatus(429);
+        ])->assertStatus(429);
     }
 
     public function test_transcripts_older_than_the_retention_period_are_deleted_automatically(): void
@@ -82,12 +82,12 @@ class LiveChatPrivacyTest extends LiveChatTestCase
         $this->saveSettings();
         Log::spy();
 
-        $started = $this->postJson('/embed/chat/conversations', [
+        $started = $this->startVisitorChat([
             'name' => 'Alex Visitor',
             'email' => 'alex@example.test',
             'message' => 'Please do not log this body.',
             'password' => 'should-not-be-logged',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
 
         $token = (string) $started->json('token');
         $publicId = (string) $started->json('public_id');

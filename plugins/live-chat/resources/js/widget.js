@@ -21,22 +21,24 @@
 
     var form = document.querySelector('[data-live-chat-start]');
     var transcript = document.querySelector('[data-live-chat-transcript]');
+    var closedBanner = document.querySelector('[data-live-chat-closed]');
     if (!form || !transcript) {
         return;
     }
 
-    var csrf = document.querySelector('meta[name="csrf-token"]');
+    var submitField = document.querySelector('[data-live-chat-submit-token]');
     var state = {
         publicId: sessionStorage.getItem('myapes-live-chat-id') || '',
         token: sessionStorage.getItem('myapes-live-chat-token') || '',
         lastId: 0,
         timer: null,
+        visible: true,
+        closed: false,
     };
 
     function headers(json) {
         var result = {
             Accept: 'application/json',
-            'X-CSRF-TOKEN': csrf ? csrf.getAttribute('content') : '',
             'X-Requested-With': 'XMLHttpRequest',
         };
         if (json) {
@@ -68,19 +70,39 @@
         remember();
     }
 
+    function showClosed(message) {
+        state.closed = true;
+        stopPolling();
+        form.hidden = true;
+        if (closedBanner) {
+            closedBanner.hidden = false;
+            if (message) {
+                closedBanner.textContent = message;
+            }
+        }
+    }
+
     function poll() {
-        if (!state.publicId || !state.token) {
+        if (!state.publicId || !state.token || !state.visible || state.closed) {
             return;
         }
         fetch('/embed/chat/conversations/' + encodeURIComponent(state.publicId) + '/messages?after_id=' + state.lastId, {
-            credentials: 'same-origin',
+            credentials: 'omit',
             headers: headers(false),
         })
             .then(function (response) {
-                return response.ok ? response.json() : { messages: [] };
+                return response.json().then(function (payload) {
+                    if (payload.status === 'closed') {
+                        showClosed();
+                        return null;
+                    }
+                    return response.ok ? payload : { messages: [] };
+                });
             })
             .then(function (payload) {
-                render(payload.messages || []);
+                if (payload) {
+                    render(payload.messages || []);
+                }
             })
             .catch(function () {});
     }
@@ -92,8 +114,15 @@
         }
     }
 
-    function startPolling() {
+    function stopPolling() {
         if (state.timer) {
+            window.clearInterval(state.timer);
+            state.timer = null;
+        }
+    }
+
+    function startPolling() {
+        if (state.timer || state.closed) {
             return;
         }
         hideSuggestions();
@@ -101,8 +130,24 @@
         state.timer = window.setInterval(poll, 2000);
     }
 
+    window.addEventListener('message', function (event) {
+        if (!event.data || event.data.type !== 'myapes-live-chat-visible') {
+            return;
+        }
+        state.visible = Boolean(event.data.visible);
+        if (state.visible && state.publicId && state.token) {
+            poll();
+            startPolling();
+        } else {
+            stopPolling();
+        }
+    });
+
     form.addEventListener('submit', function (event) {
         event.preventDefault();
+        if (state.closed) {
+            return;
+        }
         var data = new FormData(form);
         var message = String(data.get('message') || '').trim();
         if (!message) {
@@ -113,30 +158,33 @@
         if (!state.publicId) {
             request = fetch('/embed/chat/conversations', {
                 method: 'POST',
-                credentials: 'same-origin',
+                credentials: 'omit',
                 headers: headers(true),
                 body: JSON.stringify({
                     name: data.get('name'),
                     email: data.get('email'),
                     company: data.get('company'),
                     message: message,
+                    embed_submit_token: submitField ? submitField.value : '',
                 }),
             }).then(function (response) {
                 return response.json().then(function (payload) {
                     if (!response.ok) {
-                        throw new Error('start failed');
+                        throw new Error(payload.message || 'start failed');
                     }
                     state.publicId = payload.public_id;
                     state.token = payload.token;
                     render(payload.messages || []);
                     remember();
-                    startPolling();
+                    if (state.visible) {
+                        startPolling();
+                    }
                 });
             });
         } else {
             request = fetch('/embed/chat/conversations/' + encodeURIComponent(state.publicId) + '/messages', {
                 method: 'POST',
-                credentials: 'same-origin',
+                credentials: 'omit',
                 headers: headers(true),
                 body: JSON.stringify({
                     message: message,
@@ -144,6 +192,10 @@
                 }),
             }).then(function (response) {
                 return response.json().then(function (payload) {
+                    if (response.status === 409) {
+                        showClosed(payload.message);
+                        throw new Error('closed');
+                    }
                     if (!response.ok) {
                         throw new Error('send failed');
                     }
@@ -156,10 +208,14 @@
 
         request.then(function () {
             form.querySelector('[name="message"]').value = '';
-        }).catch(function () {});
+        }).catch(function (error) {
+            if (error && error.message !== 'closed') {
+                return;
+            }
+        });
     });
 
-    if (state.publicId && state.token) {
+    if (state.publicId && state.token && state.visible) {
         startPolling();
     }
 })();

@@ -2,6 +2,7 @@
 
 namespace Plugins\LiveChat\Http\Controllers\Embed;
 
+use App\Core\Embed\Support\EmbedParentOrigin;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -10,6 +11,7 @@ use Illuminate\Http\Response;
 use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Plugins\LiveChat\Support\LiveChatState;
+use Plugins\LiveChat\Support\LiveChatSubmitGuard;
 use Plugins\LiveChat\Support\LiveChatVisitorIdentity;
 
 class EmbedChatController extends Controller
@@ -69,6 +71,7 @@ class EmbedChatController extends Controller
 
         $current = $settings->current();
         $signedIn = $identity->signedInPublicUser($request);
+        $submitGuard = app(LiveChatSubmitGuard::class);
 
         return view('live_chat::embed.widget', [
             'settings' => $current,
@@ -76,6 +79,8 @@ class EmbedChatController extends Controller
             'privacyUrl' => url('/privacy'),
             'suggestions' => $settings->isOpenNow() ? $articles->suggest(null, 3) : [],
             'signedIn' => $signedIn,
+            'submitToken' => $settings->isOpenNow() ? $submitGuard->mintForRequest($request, $current) : '',
+            'parentOrigin' => EmbedParentOrigin::fromRequest($request) ?? '',
         ]);
     }
 

@@ -7,11 +7,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Plugins\LiveChat\Models\LiveChatConversation;
 use Plugins\LiveChat\Models\LiveChatMessage;
+use App\Core\Embed\Support\EmbedParentOrigin;
 use Plugins\LiveChat\Support\LiveChatConversationService;
 use Plugins\LiveChat\Support\LiveChatLog;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Plugins\LiveChat\Support\LiveChatSpamGuard;
 use Plugins\LiveChat\Support\LiveChatState;
+use Plugins\LiveChat\Support\LiveChatSubmitGuard;
 use Plugins\LiveChat\Support\LiveChatVisitorIdentity;
 
 class EmbedChatConversationController extends Controller
@@ -24,9 +26,11 @@ class EmbedChatConversationController extends Controller
         LiveChatVisitorIdentity $identity,
         LiveChatSpamGuard $spam,
         LiveChatLog $log,
+        LiveChatSubmitGuard $submitGuard,
     ): JsonResponse {
         abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
         abort_unless($settings->isOpenNow(), 409);
+        $submitGuard->assertStartAllowed($request, $settings);
         $spam->assertAllowed($request);
 
         $validated = $request->validate([
@@ -46,7 +50,7 @@ class EmbedChatConversationController extends Controller
             $visitor['name'],
             $visitor['email'],
             $validated['message'],
-            $request->headers->get('Origin') ?: $request->headers->get('Referer'),
+            EmbedParentOrigin::fromRequest($request),
             $visitor['user_id'],
         );
 
@@ -60,6 +64,7 @@ class EmbedChatConversationController extends Controller
             'public_id' => $started['conversation']->public_id,
             'token' => $started['token'],
             'messages' => $conversations->messagesAfter($started['conversation'], 0, false),
+            'status' => $started['conversation']->status,
         ], 201);
     }
 
@@ -72,6 +77,7 @@ class EmbedChatConversationController extends Controller
         $afterId = max(0, (int) $request->query('after_id', 0));
 
         return response()->json([
+            'status' => $conversation->status,
             'messages' => $conversations->messagesAfter($conversation, $afterId, false),
         ]);
     }
@@ -84,7 +90,12 @@ class EmbedChatConversationController extends Controller
         LiveChatLog $log,
     ): JsonResponse {
         $conversation = $this->visitorConversation($request, $publicId, $conversations);
-        abort_if($conversation->status === LiveChatConversation::STATUS_CLOSED, 409);
+        if ($conversation->status === LiveChatConversation::STATUS_CLOSED) {
+            return response()->json([
+                'message' => __('live_chat::ui.embed.closed'),
+                'status' => LiveChatConversation::STATUS_CLOSED,
+            ], 409);
+        }
         $spam->assertAllowed($request, (string) $request->headers->get('X-Live-Chat-Token', ''));
 
         $validated = $request->validate([

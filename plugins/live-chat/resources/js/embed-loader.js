@@ -6,8 +6,9 @@
 
     var configUrl = new URL('/embed/chat/config', script.src);
     var widgetOrigin = configUrl.origin;
+    var parentOrigin = window.location.origin;
 
-    fetch(configUrl.toString(), { credentials: 'omit' })
+    fetch(configUrl.toString(), { credentials: 'omit', headers: { Origin: parentOrigin } })
         .then(function (response) {
             if (!response.ok) {
                 return null;
@@ -38,17 +39,31 @@
             button.setAttribute('aria-controls', 'myapes-chat-frame');
             button.textContent = config.launcher_label || 'Chat with us';
 
+            var frameUrl = new URL(config.frame_url, script.src);
+            frameUrl.searchParams.set('parent_origin', parentOrigin);
+
             var frame = document.createElement('iframe');
             frame.id = 'myapes-chat-frame';
             frame.title = config.frame_title || 'Live chat';
-            frame.src = config.frame_url;
+            frame.src = frameUrl.toString();
             frame.hidden = true;
             frame.setAttribute('data-myapes-chat-frame', '');
             frame.setAttribute('tabindex', '0');
 
+            function notifyVisible(visible) {
+                if (!frame.contentWindow) {
+                    return;
+                }
+                frame.contentWindow.postMessage(
+                    { type: 'myapes-live-chat-visible', visible: visible },
+                    widgetOrigin,
+                );
+            }
+
             function setOpen(open) {
                 frame.hidden = !open;
                 button.setAttribute('aria-expanded', open ? 'true' : 'false');
+                notifyVisible(open);
                 if (open) {
                     frame.focus();
                 } else {

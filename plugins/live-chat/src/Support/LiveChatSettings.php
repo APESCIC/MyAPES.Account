@@ -36,7 +36,7 @@ final class LiveChatSettings
         return LiveChatSetting::query()->create([
             'widget_enabled' => true,
             'welcome_message' => 'Hello. How can we help you today?',
-            'offline_message' => 'We are away just now. Leave a message and we will reply when we are back.',
+            'offline_message' => 'We are away just now. Please try again during opening hours, or open a ticket on MyAPES Account.',
             'opening_hours' => self::defaultOpeningHours(),
             'ask_name' => true,
             'ask_email' => true,

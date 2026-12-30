@@ -64,6 +64,19 @@ final class ChatTicketWriterService implements ChatTicketWriter
         $service = $this->ticketServices->for('apes-cic');
 
         foreach ($this->categories->serviceAreas('apes-cic') as $area) {
+            if (($area['key'] ?? '') !== 'other') {
+                continue;
+            }
+
+            foreach ($area['subcategories'] ?? [] as $sub) {
+                $subKey = (string) ($sub['key'] ?? '');
+                if ($subKey === 'general_support' && ! ($sub['archived'] ?? false)) {
+                    return ['other', 'general_support'];
+                }
+            }
+        }
+
+        foreach ($this->categories->serviceAreas('apes-cic') as $area) {
             $areaKey = (string) ($area['key'] ?? '');
             if ($areaKey === '' || ! in_array($areaKey, $service->serviceAreas, true)) {
                 continue;

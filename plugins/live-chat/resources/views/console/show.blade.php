@@ -47,11 +47,13 @@
                 @endif
                 @if ($conversation->ticket_id)
                     <p>{{ __('live_chat::ui.console.ticket_linked', ['id' => $conversation->ticket_id]) }}</p>
-                @else
+                @elseif ($canTurnIntoTicket)
                     <form method="post" action="{{ route('live-chat.ticket', $conversation) }}">
                         @csrf
                         <button type="submit">{{ __('live_chat::ui.console.turn_into_ticket') }}</button>
                     </form>
+                @else
+                    <p>{{ __('live_chat::ui.console.ticket_needs_email') }}</p>
                 @endif
                 @if ($conversation->visitor_email)
                     <form method="post" action="{{ route('live-chat.transcript', $conversation) }}">

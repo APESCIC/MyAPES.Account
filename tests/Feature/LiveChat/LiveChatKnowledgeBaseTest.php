@@ -40,9 +40,9 @@ class LiveChatKnowledgeBaseTest extends LiveChatTestCase
             'title' => 'Reset your password',
         ]);
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'message' => 'I cannot sign in.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
         $conversation = LiveChatConversation::query()->firstOrFail();
 
         $this->actingAs($staff)
@@ -83,9 +83,9 @@ class LiveChatKnowledgeBaseTest extends LiveChatTestCase
             ->assertDontSee('Draft only', false)
             ->assertDontSee('Archived only', false);
 
-        $this->postJson('/embed/chat/conversations', [
+        $this->startVisitorChat([
             'message' => 'Hello.',
-        ], ['Origin' => 'https://www.apes.org.uk'])->assertCreated();
+        ])->assertCreated();
         $conversation = LiveChatConversation::query()->firstOrFail();
 
         $this->actingAs($staff)
