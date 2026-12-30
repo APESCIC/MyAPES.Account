@@ -44,12 +44,6 @@ final class ChatTicketWriterService implements ChatTicketWriter
                     'message' => 'Ticket created.',
                     'is_staff_note' => false,
                 ]);
-
-                $ticket->messages()->create([
-                    'user_id' => $chat['user_id'],
-                    'message' => $chat['transcript'],
-                    'is_staff_note' => false,
-                ]);
             }
 
             return (int) $ticket->id;

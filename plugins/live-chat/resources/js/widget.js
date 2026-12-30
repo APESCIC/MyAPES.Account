@@ -82,6 +82,14 @@
         }
     }
 
+    function showError(message) {
+        if (!closedBanner || state.closed) {
+            return;
+        }
+        closedBanner.hidden = false;
+        closedBanner.textContent = message || 'Something went wrong. Please try again.';
+    }
+
     function poll() {
         if (!state.publicId || !state.token || !state.visible || state.closed) {
             return;
@@ -165,6 +173,7 @@
                     email: data.get('email'),
                     company: data.get('company'),
                     message: message,
+                    parent_origin: data.get('parent_origin') || '',
                     embed_submit_token: submitField ? submitField.value : '',
                 }),
             }).then(function (response) {
@@ -207,11 +216,15 @@
         }
 
         request.then(function () {
+            if (closedBanner && !state.closed) {
+                closedBanner.hidden = true;
+            }
             form.querySelector('[name="message"]').value = '';
         }).catch(function (error) {
-            if (error && error.message !== 'closed') {
+            if (error && error.message === 'closed') {
                 return;
             }
+            showError(error && error.message ? error.message : '');
         });
     });
 

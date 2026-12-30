@@ -70,6 +70,49 @@ class LiveChatIdentityTicketTest extends LiveChatTestCase
             ->assertSee(__('live_chat::ui.embed.email'), false);
     }
 
+    public function test_turn_into_ticket_for_a_signed_in_visitor_does_not_duplicate_the_transcript(): void
+    {
+        $this->saveSettings();
+        $member = User::factory()->accessLevel(User::ROLE_SERVICE_USER)->create();
+        $staff = $this->staff();
+
+        $this->actingAs($member)
+            ->startVisitorChat(['message' => 'Signed-in chat line'])
+            ->assertCreated();
+
+        $conversation = LiveChatConversation::query()->firstOrFail();
+        LiveChatMessage::query()->create([
+            'live_chat_conversation_id' => $conversation->id,
+            'visibility' => LiveChatMessage::VISIBILITY_PUBLIC,
+            'body' => 'Agent follow-up',
+            'author_type' => 'agent',
+        ]);
+
+        $this->actingAs($staff)
+            ->post(route('live-chat.ticket', $conversation))
+            ->assertRedirect(route('live-chat.show', $conversation));
+
+        $ticket = SupportTicket::query()->findOrFail($conversation->fresh()->ticket_id);
+        $this->assertSame(1, $ticket->messages()->count());
+        $this->assertStringContainsString('Signed-in chat line', (string) $ticket->description);
+    }
+
+    public function test_a_guest_must_supply_email_when_settings_require_it(): void
+    {
+        $this->saveSettings(['ask_email' => true, 'ask_name' => false]);
+        $settings = app(\Plugins\LiveChat\Support\LiveChatSettings::class)->current();
+        $token = \App\Core\Embed\EmbedSubmitToken::mint($settings, 'https://www.apes.org.uk');
+
+        $this->postJson('/embed/chat/conversations', [
+            'message' => 'No email supplied',
+            'embed_submit_token' => $token,
+        ], ['Origin' => 'https://www.apes.org.uk'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['email']);
+
+        $this->assertSame(0, LiveChatConversation::query()->count());
+    }
+
     public function test_turn_into_ticket_creates_a_ticket_with_the_transcript(): void
     {
         $this->saveSettings();

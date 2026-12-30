@@ -30,14 +30,25 @@ class EmbedChatConversationController extends Controller
     ): JsonResponse {
         abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
         abort_unless($settings->isOpenNow(), 409);
-        $submitGuard->assertStartAllowed($request, $settings);
         $spam->assertAllowed($request);
+        $submitGuard->assertStartAllowed($request, $settings);
 
-        $validated = $request->validate([
+        $current = $settings->current();
+        $guest = $identity->signedInPublicUser($request) === null;
+
+        $rules = [
+            'message' => ['required', 'string', 'max:4000'],
             'name' => ['nullable', 'string', 'max:120'],
             'email' => ['nullable', 'email', 'max:255'],
-            'message' => ['required', 'string', 'max:4000'],
-        ]);
+        ];
+        if ($guest && $current->ask_name) {
+            $rules['name'] = ['required', 'string', 'max:120'];
+        }
+        if ($guest && $current->ask_email) {
+            $rules['email'] = ['required', 'email', 'max:255'];
+        }
+
+        $validated = $request->validate($rules);
 
         $visitor = $identity->resolve(
             $request,

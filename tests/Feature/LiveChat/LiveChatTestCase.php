@@ -63,7 +63,10 @@ abstract class LiveChatTestCase extends TestCase
     {
         $settings = app(LiveChatSettings::class)->current();
 
-        return $this->postJson('/embed/chat/conversations', array_merge($payload, [
+        return $this->postJson('/embed/chat/conversations', array_merge([
+            'name' => 'Test Visitor',
+            'email' => 'visitor@example.test',
+        ], $payload, [
             'embed_submit_token' => EmbedSubmitToken::mint($settings, $origin),
         ]), [
             'Origin' => $origin,
