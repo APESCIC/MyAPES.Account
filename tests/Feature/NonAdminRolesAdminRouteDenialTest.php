@@ -51,7 +51,7 @@ class NonAdminRolesAdminRouteDenialTest extends TestCase
      * Every /admin and legacy /superadmin route. A new admin route must raise
      * this number so it is covered by the denial matrix below.
      */
-    private const ADMIN_ROUTE_COUNT = 176;
+    private const ADMIN_ROUTE_COUNT = 178;
 
     /**
      * @var array<string, string>

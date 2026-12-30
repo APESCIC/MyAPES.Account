@@ -28,7 +28,7 @@ class ModuleRegistryTest extends TestCase
             array_keys($registry->subCores()),
         );
         $this->assertSame(
-            ['cases', 'consultations', 'knowledge-base', 'pet-profiles', 'recruitment', 'tickets'],
+            ['cases', 'consultations', 'knowledge-base', 'live-chat', 'pet-profiles', 'recruitment', 'tickets'],
             array_keys($registry->modules()),
         );
 
@@ -37,30 +37,33 @@ class ModuleRegistryTest extends TestCase
         $this->assertSame('/petcare', $registry->subCore('pet-care-clinic')->basePath);
     }
 
-    public function test_all_eighteen_matrix_cells_have_an_explicit_code_status(): void
+    public function test_all_twenty_one_matrix_cells_have_an_explicit_code_status(): void
     {
         $registry = app(ModuleRegistry::class);
         $matrix = collect($registry->matrix())
             ->mapWithKeys(fn ($cell): array => [$cell->key() => $cell->codeStatus])
             ->all();
 
-        $this->assertCount(18, $matrix);
+        $this->assertCount(21, $matrix);
         $this->assertSame([
             'apes-cic:cases' => ModuleCodeStatus::Shipped,
             'apes-cic:consultations' => ModuleCodeStatus::Incompatible,
             'apes-cic:knowledge-base' => ModuleCodeStatus::Shipped,
+            'apes-cic:live-chat' => ModuleCodeStatus::Shipped,
             'apes-cic:pet-profiles' => ModuleCodeStatus::Incompatible,
             'apes-cic:recruitment' => ModuleCodeStatus::Shipped,
             'apes-cic:tickets' => ModuleCodeStatus::Shipped,
             'pet-care-clinic:cases' => ModuleCodeStatus::Incompatible,
             'pet-care-clinic:consultations' => ModuleCodeStatus::Shipped,
             'pet-care-clinic:knowledge-base' => ModuleCodeStatus::Incompatible,
+            'pet-care-clinic:live-chat' => ModuleCodeStatus::Incompatible,
             'pet-care-clinic:pet-profiles' => ModuleCodeStatus::Shipped,
             'pet-care-clinic:recruitment' => ModuleCodeStatus::Incompatible,
             'pet-care-clinic:tickets' => ModuleCodeStatus::Shipped,
             'shelter-rescue:cases' => ModuleCodeStatus::Shipped,
             'shelter-rescue:consultations' => ModuleCodeStatus::Incompatible,
             'shelter-rescue:knowledge-base' => ModuleCodeStatus::Incompatible,
+            'shelter-rescue:live-chat' => ModuleCodeStatus::Incompatible,
             'shelter-rescue:pet-profiles' => ModuleCodeStatus::Shipped,
             'shelter-rescue:recruitment' => ModuleCodeStatus::Incompatible,
             'shelter-rescue:tickets' => ModuleCodeStatus::Shipped,
@@ -74,6 +77,7 @@ class ModuleRegistryTest extends TestCase
         $this->assertSame([
             'apes-cic:cases',
             'apes-cic:knowledge-base',
+            'apes-cic:live-chat',
             'apes-cic:recruitment',
             'apes-cic:tickets',
             'pet-care-clinic:consultations',
@@ -241,8 +245,8 @@ class ModuleRegistryTest extends TestCase
             $permissions,
         );
 
-        $this->assertCount(68, $permissions);
-        $this->assertCount(68, array_unique($names));
+        $this->assertCount(70, $permissions);
+        $this->assertCount(70, array_unique($names));
         $this->assertContains('shelter-rescue.cases.create-for-client', $names);
         $this->assertNotContains('pet-care-clinic.consultations.create-for-client', $names);
         $this->assertNotContains('pet-care-clinic.consultations.update-own', $names);
@@ -284,7 +288,7 @@ class ModuleRegistryTest extends TestCase
                 true,
             ) || (in_array($permission->moduleKey, ['recruitment', 'consultations'], true)
                 && $permission->ability === 'create')
-                || $permission->moduleKey === 'knowledge-base';
+                || in_array($permission->moduleKey, ['knowledge-base', 'live-chat'], true);
             $this->assertSame(
                 $expectsDirectoryContext,
                 $permission->requiresDirectoryContext,
@@ -372,7 +376,7 @@ class ModuleRegistryTest extends TestCase
         $this->assertTrue(
             $profile->isAdministratorOnlyPermission('admin.modules.manage'),
         );
-        $this->assertCount(102, $profile->permissions());
+        $this->assertCount(104, $profile->permissions());
         $this->assertFalse(
             $profile->isApplicationPermission('superadmin.access'),
         );

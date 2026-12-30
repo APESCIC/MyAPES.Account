@@ -138,6 +138,9 @@ Route::middleware('plugin.enabled:apes-cic,recruitment')->group(function (): voi
 Route::middleware('plugin.enabled:apes-cic,knowledge-base')->group(function (): void {
     require base_path('plugins/knowledge-base/routes/public.php');
 });
+Route::middleware('plugin.enabled:apes-cic,live-chat')->group(function (): void {
+    require base_path('plugins/live-chat/routes/embed.php');
+});
 require base_path('plugins/tickets/routes/public.php');
 require base_path('plugins/tickets/routes/embed.php');
 Route::get('/forms/c/{publicKey}', [PublicCustomFormController::class, 'show'])
@@ -962,6 +965,10 @@ Route::middleware([
             Route::middleware(['plugin.enabled:apes-cic,knowledge-base', 'can:apes-cic.knowledge-base.manage'])
                 ->group(function (): void {
                     require base_path('plugins/knowledge-base/routes/admin.php');
+                });
+            Route::middleware(['plugin.enabled:apes-cic,live-chat', 'can:apes-cic.live-chat.manage'])
+                ->group(function (): void {
+                    require base_path('plugins/live-chat/routes/admin.php');
                 });
             Route::get('/tickets/embed-forms', [AdminTicketEmbedFormController::class, 'index'])
                 ->middleware('can:admin.settings.manage')

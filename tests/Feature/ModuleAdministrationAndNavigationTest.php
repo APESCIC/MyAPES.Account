@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\ModuleLifecycleManager;
 use App\Core\Accounts\User;
 use App\Core\Extensions\Models\ModuleInstallation;
 use App\Services\AuthorizationProfile;
@@ -131,7 +132,7 @@ class ModuleAdministrationAndNavigationTest extends TestCase
         $response->assertSee(route('admin.modules.settings.edit', ['apes-cic', 'tickets']));
         $response->assertSeeText('Settings');
         $this->assertSame(
-            18,
+            21,
             substr_count($response->getContent(), 'data-module-cell='),
         );
         $this->assertSame(
@@ -199,6 +200,14 @@ class ModuleAdministrationAndNavigationTest extends TestCase
         $superAdmin = User::factory()
             ->protectedRole(AuthorizationProfile::ROLE_ADMINISTRATOR)
             ->create();
+        $this->actingAs($superAdmin);
+        $liveChat = $this->installation('apes-cic', 'live-chat');
+        app(ModuleLifecycleManager::class)->disable(
+            $superAdmin,
+            'apes-cic',
+            'live-chat',
+            (int) $liveChat->lock_version,
+        );
         $installation = $this->installation('apes-cic', 'tickets');
 
         $this->actingAs($superAdmin)

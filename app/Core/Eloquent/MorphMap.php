@@ -48,6 +48,7 @@ final class MorphMap
             'recruitment_application' => 'Plugins\\Recruitment\\Models\\RecruitmentApplication',
             'knowledge_base_article' => 'Plugins\\KnowledgeBase\\Models\\KnowledgeBaseArticle',
             'knowledge_base_category' => 'Plugins\\KnowledgeBase\\Models\\KnowledgeBaseCategory',
+            'live_chat_setting' => 'Plugins\\LiveChat\\Models\\LiveChatSetting',
             'maintenance_window' => MaintenanceWindow::class,
             'role' => Role::class,
             'permission' => Permission::class,

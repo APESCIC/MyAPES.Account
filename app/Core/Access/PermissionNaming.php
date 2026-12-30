@@ -33,6 +33,7 @@ final class PermissionNaming
         'consultations',
         'pet-profiles',
         'knowledge-base',
+        'live-chat',
     ];
 
     /**

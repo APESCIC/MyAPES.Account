@@ -4,11 +4,12 @@ namespace Tests\Feature\KnowledgeBase;
 
 use App\Core\Access\PermissionNaming;
 use App\Core\Accounts\AuditLog;
+use App\Core\Extensions\Models\ModuleInstallation;
 use App\Core\Extensions\Plugins\PluginEnablement;
-use Plugins\KnowledgeBase\KnowledgeBaseAbilities;
-use Plugins\KnowledgeBase\KnowledgeBaseAudit;
 use App\Http\Controllers\SitemapController;
 use Illuminate\Support\Facades\Cache;
+use Plugins\KnowledgeBase\KnowledgeBaseAbilities;
+use Plugins\KnowledgeBase\KnowledgeBaseAudit;
 use Plugins\KnowledgeBase\Models\KnowledgeBaseArticle;
 
 class KnowledgeBasePluginTest extends KnowledgeBaseTestCase
@@ -21,6 +22,12 @@ class KnowledgeBasePluginTest extends KnowledgeBaseTestCase
 
         $this->assertTrue($enablement->isEnabled('apes-cic', 'knowledge-base'));
         $this->actingAs($admin)->get(route('admin.knowledge-base.index'))->assertOk();
+
+        $liveChat = ModuleInstallation::query()
+            ->where('sub_core_key', 'apes-cic')
+            ->where('module_key', 'live-chat')
+            ->firstOrFail();
+        $enablement->disable($admin, 'apes-cic', 'live-chat', (int) $liveChat->lock_version);
 
         $disabled = $enablement->disable($admin, 'apes-cic', 'knowledge-base', (int) $this->installation()->lock_version);
         $this->assertFalse($enablement->isEnabled('apes-cic', 'knowledge-base'));
