@@ -85,10 +85,18 @@
             .catch(function () {});
     }
 
+    function hideSuggestions() {
+        var suggestions = document.querySelector('[data-live-chat-suggestions]');
+        if (suggestions) {
+            suggestions.hidden = true;
+        }
+    }
+
     function startPolling() {
         if (state.timer) {
             return;
         }
+        hideSuggestions();
         poll();
         state.timer = window.setInterval(poll, 2000);
     }

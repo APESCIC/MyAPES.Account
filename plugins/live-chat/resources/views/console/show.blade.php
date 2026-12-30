@@ -54,10 +54,23 @@
                 </select>
             @endif
 
+            @if ($articles !== [])
+                <form method="post" action="{{ route('live-chat.insert-article', $conversation) }}" class="stacked-form">
+                    @csrf
+                    <label for="live-chat-article">{{ __('live_chat::ui.console.insert_article') }}</label>
+                    <select id="live-chat-article" name="slug" required>
+                        @foreach ($articles as $article)
+                            <option value="{{ $article['slug'] }}">{{ $article['title'] }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit">{{ __('live_chat::ui.console.insert_article') }}</button>
+                </form>
+            @endif
+
             <form method="post" action="{{ route('live-chat.replies', $conversation) }}" class="stacked-form">
                 @csrf
                 <label for="live-chat-reply">{{ __('live_chat::ui.console.reply') }}</label>
-                <textarea id="live-chat-reply" name="message" rows="4" maxlength="4000" required data-live-chat-reply></textarea>
+                <textarea id="live-chat-reply" name="message" rows="4" maxlength="4000" required data-live-chat-reply>{{ old('message') }}</textarea>
                 <button type="submit">{{ __('live_chat::ui.console.send_reply') }}</button>
             </form>
         @endif

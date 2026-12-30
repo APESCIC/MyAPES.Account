@@ -9,7 +9,9 @@ use App\Core\Extensions\Plugins\PluginSettingsSchema;
 use App\Support\Navigation\AdminPluginNavigationItem;
 use App\Support\Navigation\AdminPluginNavigationRegistry;
 use Illuminate\Support\Facades\View;
+use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\KnowledgeBase\Dashboard\KnowledgeBaseActiveRecordDetector;
+use Plugins\KnowledgeBase\Support\ArticlePublishedLookup;
 use Plugins\KnowledgeBase\Support\KnowledgeBaseState;
 use Plugins\KnowledgeBase\View\HelpSearchSuggestionsComposer;
 use Plugins\KnowledgeBase\View\OpenTicketSuggestionsComposer;
@@ -17,6 +19,13 @@ use Plugins\KnowledgeBase\View\TicketReplyKnowledgeBaseComposer;
 
 class KnowledgeBaseServiceProvider extends PluginServiceProvider
 {
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(PublishedArticleLookup::class, ArticlePublishedLookup::class);
+    }
+
     public function boot(): void
     {
         parent::boot();

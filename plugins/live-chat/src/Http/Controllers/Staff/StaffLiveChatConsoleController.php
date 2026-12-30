@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\LiveChat\Models\LiveChatAgentPresence;
 use Plugins\LiveChat\Models\LiveChatConversation;
 use Plugins\LiveChat\Models\LiveChatMessage;
@@ -43,8 +44,12 @@ class StaffLiveChatConsoleController extends Controller
         ]);
     }
 
-    public function show(Request $request, LiveChatConversation $conversation, LiveChatConversationService $conversations): View
-    {
+    public function show(
+        Request $request,
+        LiveChatConversation $conversation,
+        LiveChatConversationService $conversations,
+        PublishedArticleLookup $articles,
+    ): View {
         $presence = LiveChatAgentPresence::query()->firstOrCreate(
             ['user_id' => (int) $request->user()?->id],
             ['online' => false],
@@ -55,7 +60,27 @@ class StaffLiveChatConsoleController extends Controller
             'messages' => $conversations->messagesAfter($conversation, 0, true),
             'savedReplies' => LiveChatSavedReply::query()->orderBy('sort_order')->orderBy('id')->get(),
             'presence' => $presence,
+            'articles' => $articles->suggest(null, 3),
         ]);
+    }
+
+    public function insertArticle(
+        Request $request,
+        LiveChatConversation $conversation,
+        PublishedArticleLookup $articles,
+    ): RedirectResponse {
+        abort_if($conversation->status === LiveChatConversation::STATUS_CLOSED, 409);
+
+        $validated = $request->validate([
+            'slug' => ['required', 'string', 'max:200'],
+        ]);
+
+        $article = $articles->findPublished($validated['slug']);
+        abort_if($article === null, 404);
+
+        return redirect()
+            ->route('live-chat.show', $conversation)
+            ->withInput(['message' => $article['insert_text']]);
     }
 
     public function reply(

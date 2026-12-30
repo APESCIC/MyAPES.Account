@@ -14,6 +14,18 @@
             <button type="button" data-live-chat-close data-live-chat-first>{{ __('live_chat::ui.embed.close') }}</button>
         </header>
         <p>{{ $open ? $settings->welcome_message : $settings->offline_message }}</p>
+        @if ($open && $suggestions !== [])
+            <section class="live-chat-suggestions" data-live-chat-suggestions aria-labelledby="live-chat-suggestions-heading">
+                <h2 id="live-chat-suggestions-heading">{{ __('live_chat::ui.embed.suggestions') }}</h2>
+                <ul>
+                    @foreach ($suggestions as $article)
+                        <li>
+                            <a href="{{ $article['url'] }}" target="_blank" rel="noopener">{{ $article['title'] }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
         @if ($open)
             <ol class="live-chat-transcript" data-live-chat-transcript></ol>
             <form class="stacked-form live-chat-start" data-live-chat-start>

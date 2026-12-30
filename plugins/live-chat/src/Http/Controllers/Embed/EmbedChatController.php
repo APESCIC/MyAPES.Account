@@ -7,6 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Plugins\KnowledgeBase\Contracts\PublishedArticleLookup;
 use Plugins\LiveChat\Support\LiveChatSettings;
 use Plugins\LiveChat\Support\LiveChatState;
 
@@ -51,7 +52,7 @@ class EmbedChatController extends Controller
             ->header('Vary', 'Origin');
     }
 
-    public function show(Request $request, LiveChatState $state, LiveChatSettings $settings): View
+    public function show(Request $request, LiveChatState $state, LiveChatSettings $settings, PublishedArticleLookup $articles): View
     {
         abort_unless($state->enabled() && $settings->current()->widget_enabled, 404);
 
@@ -66,6 +67,7 @@ class EmbedChatController extends Controller
             'settings' => $current,
             'open' => $settings->isOpenNow(),
             'privacyUrl' => url('/privacy'),
+            'suggestions' => $settings->isOpenNow() ? $articles->suggest(null, 3) : [],
         ]);
     }
 

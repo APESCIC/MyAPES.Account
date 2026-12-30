@@ -49,6 +49,7 @@ return [
         'name' => 'Your name',
         'email' => 'Your email',
         'start' => 'Start chat',
+        'suggestions' => 'Suggested articles',
     ],
     'console' => [
         'heading' => 'Live chat',
