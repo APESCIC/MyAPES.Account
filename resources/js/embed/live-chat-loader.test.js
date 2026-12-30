@@ -61,6 +61,7 @@ const runLoader = async (fetchImpl) => {
             },
         },
         window: {
+            location: { origin: 'https://www.apes.org.uk' },
             addEventListener(type, handler) {
                 if (type === 'message') {
                     messageListeners.push(handler);
@@ -97,6 +98,7 @@ test('the live chat loader adds a launcher when config is available', async () =
     assert.equal(button.getAttribute('aria-expanded'), 'false');
     assert.equal(frame.hidden, true);
     assert.equal(frame.title, 'Live chat');
+    assert.equal(frame.src.includes('parent_origin=https%3A%2F%2Fwww.apes.org.uk'), true);
 });
 
 test('the live chat loader adds nothing when the website is not allowed', async () => {
